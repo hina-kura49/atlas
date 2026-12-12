@@ -7,7 +7,8 @@ import { api, ApiError, type RecordRow, type RelationTitle } from '../api';
 import { useObject, useWorkspace } from '../context';
 import { FieldDisplay, isArtField, PropertyRow } from '../fields';
 import { Badge, deviceArt, Empty, fullDate, identifierOf, Md, optionOf, Popover, shortDate, titleOf, useToast } from '../ui';
-import { CreateRecordDialog, useUpdateRecord } from './RecordList';
+import { ProjectSummary } from '../projects';
+import { CreateRecordDialog, LinearBoard, useUpdateRecord } from './RecordList';
 
 type Detail = { record: RecordRow; backlinks: RecordRow[]; relations: Record<string, RelationTitle> };
 type TimelineEvent = { id: string; type: string; actorKind: string; actorUserId: string | null; payload: Record<string, unknown> & { changed?: string[]; restored?: boolean }; createdAt: string };
@@ -264,6 +265,8 @@ export const RecordDetailPage = () => {
         </div>
       </div>
 
+      {object.key === 'project' && <ProjectSummary project={record} />}
+
       <div className="tabs">
         {tabs.map((item) => (
           <button key={item.key} className={`tab ${tab === item.key ? 'active' : ''}`} onClick={() => setTab(item.key)}>
@@ -272,7 +275,7 @@ export const RecordDetailPage = () => {
         ))}
       </div>
 
-      <div className="detail-grid">
+      <div className={`detail-grid ${object.key === 'project' && tab === 'tasks' ? 'wide' : ''}`}>
         <div>
           {tab === 'overview' && (
             <>
@@ -334,7 +337,21 @@ export const RecordDetailPage = () => {
                 <h2>作業</h2>
                 {canEdit && taskLinkField && <div className="actions"><button className="btn" onClick={() => setCreatingTask({ [taskLinkField.key]: record.id, status: 'todo' })}><Plus /> 作業を足す</button></div>}
               </div>
-              {tasks.length && taskObject ? <RelatedTable object={taskObject} records={tasks} relations={relations} /> : <Empty image="/reflex/tools/logic-analyzer.svg" title="つながった作業はありません" />}
+              {tasks.length && taskObject ? (
+                object.key === 'project' ? (
+                  <LinearBoard
+                    object={taskObject}
+                    records={tasks}
+                    relations={relations}
+                    groupKey="status"
+                    display={{ cardFields: ['id', 'priority', 'assignee', 'finding', 'dueDate'], showEmpty: true }}
+                    onOpen={(task) => navigate(path(`/o/task/${task.id}`))}
+                    onCreate={(initial) => setCreatingTask({ ...initial, ...(taskLinkField ? { [taskLinkField.key]: record.id } : {}) })}
+                  />
+                ) : (
+                  <RelatedTable object={taskObject} records={tasks} relations={relations} />
+                )
+              ) : <Empty image="/reflex/tools/logic-analyzer.svg" title="つながった作業はありません" />}
             </>
           )}
 

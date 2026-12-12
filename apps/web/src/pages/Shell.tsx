@@ -6,7 +6,8 @@ import { NavLink, Outlet, useNavigate, useParams } from 'react-router';
 import { api, type RecordList } from '../api';
 import { useWorkspace } from '../context';
 import { identifierOf, objectIcon, titleOf } from '../ui';
-import { CreateRecordDialog } from './RecordList';
+import { ProgressRing, useProjectProgress } from '../projects';
+import { CreateRecordDialog, useRecords } from './RecordList';
 
 const CommandPalette = ({ onClose, onCreate }: { onClose: () => void; onCreate: (objectKey: string) => void }) => {
   const { workspaceId, objects, path } = useWorkspace();
@@ -76,6 +77,9 @@ export const Shell = () => {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [creating, setCreating] = useState<string | null>(null);
   const workspace = me.workspaces.find((candidate) => candidate.id === workspaceId);
+  const projectList = useRecords('project', { filters: [{ field: 'status', op: 'in', value: ['proposal', 'active', 'reporting'] }], sorts: [{ field: 'startDate', direction: 'desc' }] });
+  const projects = objects.some((object) => object.key === 'project') ? (projectList.data?.records ?? []).slice(0, 8) : [];
+  const progressOf = useProjectProgress();
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -121,6 +125,18 @@ export const Shell = () => {
             const Icon = objectIcon(object);
             return <NavLink key={object.key} to={path(`/o/${object.key}`)} className="nav-item"><Icon /> {object.labelPlural}</NavLink>;
           })}
+
+          {projects.length > 0 && (
+            <>
+              <div className="nav-section">進行中の案件</div>
+              {projects.map((project) => (
+                <NavLink key={project.id} to={path(`/o/project/${project.id}`)} className="nav-item nav-project">
+                  <ProgressRing progress={progressOf(project.id)} />
+                  <span className="nav-project-name">{String(project.data.name ?? '')}</span>
+                </NavLink>
+              ))}
+            </>
+          )}
 
           <div className="nav-section">自動化</div>
           <NavLink to={path('/automations')} className="nav-item"><Workflow /> 自動化</NavLink>

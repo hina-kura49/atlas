@@ -5,6 +5,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { api, ApiError, type RecordList as RecordListData, type RecordRow, type RelationTitle } from '../api';
 import { useObject, useWorkspace } from '../context';
+import { ProgressCell, useProjectProgress } from '../projects';
 import { FieldDisplay, FieldEditor, isArtField, KindPicker } from '../fields';
 import { Avatar, deviceArt, Dialog, Empty, identifierOf, OBJECT_ART, optionOf, Popover, PriorityIcon, shortDate, StatusIcon, titleOf, useToast } from '../ui';
 
@@ -216,6 +217,8 @@ const EditableCell = ({ field, record, relations, editable, onSave }: { field: F
 };
 
 const RecordTable = ({ object, records, relations, config, onSort, onOpen }: { object: ObjectDefinition; records: RecordRow[]; relations: Record<string, RelationTitle>; config: ViewConfig; onSort: (field: string) => void; onOpen: (record: RecordRow) => void }) => {
+  const progressOf = useProjectProgress();
+  const isProject = object.key === 'project';
   const { canEdit } = useWorkspace();
   const update = useUpdateRecord(object.key);
   const toast = useToast();
@@ -235,6 +238,7 @@ const RecordTable = ({ object, records, relations, config, onSort, onOpen }: { o
                 {field.label} {sortOf(field.key) && (sortOf(field.key)!.direction === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
               </th>
             ))}
+            {isProject && <th style={{ width: 150 }}>進み具合</th>}
             <th style={{ width: 76, textAlign: 'right' }}>更新</th>
           </tr>
         </thead>
@@ -254,6 +258,7 @@ const RecordTable = ({ object, records, relations, config, onSort, onOpen }: { o
                   onSave={(value) => update.mutate({ id: record.id, data: { [field.key]: value } }, { onError: (error) => toast.show(error instanceof ApiError ? error.message : '保存できませんでした') })}
                 />
               ))}
+              {isProject && <td><ProgressCell progress={progressOf(record.id)} /></td>}
               <td className="subdued" style={{ textAlign: 'right' }}>{shortDate(record.updatedAt)}</td>
             </tr>
           ))}

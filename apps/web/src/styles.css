@@ -494,3 +494,38 @@ body { font-size: 13px; line-height: 18px; }
 .display-chips button { height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border-control); background: var(--bg); color: var(--text-muted); font-size: 12px; cursor: pointer; }
 .display-chips button.on { background: var(--text-strong); border-color: var(--text-strong); color: #fff; }
 .display-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
+
+/* 案件（Linear のプロジェクトのように） */
+.nav-project .nav-project-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+.progress-cell { display: inline-flex; align-items: center; gap: 8px; }
+.project-summary { display: grid; grid-template-columns: minmax(240px, 2fr) repeat(3, minmax(120px, 1fr)); gap: 24px; align-items: start; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); margin: 4px 0 20px; }
+.project-summary-stat { display: flex; flex-direction: column; gap: 2px; }
+.project-summary-stat b { color: var(--text-strong); font-weight: 600; }
+.project-summary .overdue { color: var(--danger); }
+.progress-track { height: 6px; border-radius: 999px; background: #ececf1; margin-top: 8px; overflow: hidden; }
+.progress-track span { display: block; height: 100%; background: var(--brand); border-radius: 999px; transform-origin: left; animation: bar-grow 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) both; }
+@media (prefers-reduced-motion: reduce) { .progress-track span { animation: none; } }
+
+.detail-grid.wide { grid-template-columns: minmax(0, 1fr); }
+.detail-grid.wide > .detail-side { display: none; }
+
+/* パフォーマンス（cve.reflex-hs.jp に合わせる）: 灰色の台に白いカード */
+.dash-filters { display: flex; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin: 12px 0 16px; }
+.dash-pill { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--border-control); border-radius: 999px; background: var(--bg); color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer; }
+.dash-pill:hover { background: var(--bg-subtle); }
+.dash-pill select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.dash-pill-sep { width: 1px; height: 14px; background: var(--border-control); }
+.dash-pill-value { color: var(--brand); }
+.dash-grid { background: var(--bg-subtle); border-radius: var(--radius-lg); padding: 10px; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.dash-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 20px 14px; gap: 2px; }
+.dash-card-head h3 { font: 600 14px/20px var(--font); color: var(--text-strong); display: inline-flex; align-items: center; gap: 6px; }
+.dash-hint { color: var(--text-disabled); display: inline-flex; cursor: help; }
+.dash-value { font: 600 22px/30px var(--font); color: var(--text-strong); display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+.dash-value .delta { font-size: 13px; font-weight: 500; }
+.dash-sub { font-size: 12px; color: var(--text-subdued); }
+.dash-body { flex: 1; margin-top: 12px; min-height: 170px; display: flex; flex-direction: column; justify-content: flex-end; }
+.dash-empty { height: 170px; border: 1px dashed var(--border-control); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; }
+.dash-empty span { background: var(--bg-subtle); border-radius: 999px; padding: 4px 14px; font-size: 12px; color: var(--text-muted); }
+.dash-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12px; color: var(--text-subdued); }
+.link-quiet { border: none; background: none; padding: 0; color: var(--text-muted); font-size: 12px; cursor: pointer; }
+.link-quiet:hover { color: var(--brand); }

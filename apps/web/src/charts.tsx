@@ -30,10 +30,10 @@ export const formatNumber = (value: number) => new Intl.NumberFormat('ja-JP', { 
 // 1 本目（今の期間）は下を薄く塗って終わりに点、2 本目からは点線（cve.reflex-hs.jp のグラフに合わせる）
 type LineSeries = { name: string; values: (number | null)[]; color: string };
 
-export const LineChart = ({ labels, series, height = 160, formatLabel = (label) => label }: { labels: string[]; series: LineSeries[]; height?: number; formatLabel?: (label: string) => string }) => {
+export const LineChart = ({ labels, series, height = 160, formatLabel = (label) => label, endLabel }: { labels: string[]; series: LineSeries[]; height?: number; formatLabel?: (label: string) => string; endLabel?: (value: number) => string }) => {
   const { ref, width } = useWidth();
   const [hover, setHover] = useState<number | null>(null);
-  const padding = { top: 10, right: 8, bottom: 22, left: 28 };
+  const padding = { top: 14, right: endLabel ? 44 : 8, bottom: 22, left: 28 };
   const plotWidth = Math.max(width - padding.left - padding.right, 1);
   const plotHeight = height - padding.top - padding.bottom;
   const max = niceMax(Math.max(0, ...series.flatMap((item) => item.values.filter((value): value is number => value !== null))));
@@ -88,6 +88,11 @@ export const LineChart = ({ labels, series, height = 160, formatLabel = (label) 
           ))}
           {series[0] && hover === null && lastPoint(series[0].values) && (
             <circle className="chart-end" cx={x(lastPoint(series[0].values)!.index)} cy={y(lastPoint(series[0].values)!.value)} r="4" fill="#fff" stroke={series[0].color} strokeWidth="2" />
+          )}
+          {endLabel && series[0] && hover === null && lastPoint(series[0].values) && (
+            <text className="chart-end" x={x(lastPoint(series[0].values)!.index) + 9} y={y(lastPoint(series[0].values)!.value) + 4} fontSize="12" fill="var(--text-strong)">
+              {endLabel(lastPoint(series[0].values)!.value)}
+            </text>
           )}
           {hover !== null &&
             series.map((item) =>

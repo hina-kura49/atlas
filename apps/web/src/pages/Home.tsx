@@ -1,5 +1,5 @@
 import { SEVERITY_OPTIONS, type ObjectDefinition } from '@bench/shared';
-import { Table2, X } from 'lucide-react';
+import { ChevronDown, Info, Plus, Table2, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { RecordRow, RelationTitle } from '../api';
@@ -25,8 +25,10 @@ const hourLabel = (hour: string) => `${hour}:00`;
 const cumulative = (values: number[]) => values.reduce<number[]>((sums, value, index) => [...sums, (sums[index - 1] ?? 0) + value], []);
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-// 1 つの指標のカード。表で見るに切り替えられる
-const MetricCard = ({ title, pair, data, compare, upIsGood = true }: { title: string; pair: Pair; data: Dashboard; compare: boolean; upIsGood?: boolean }) => {
+// 1 つの指標のカード（cve.reflex-hs.jp の「パフォーマンス」のカードの形）。表で見るに切り替えられる
+const MetricCard = ({ title, hint, pair, data, compare, to, upIsGood = true }: { title: string; hint: string; pair: Pair; data: Dashboard; compare: boolean; to: string; upIsGood?: boolean }) => {
+  const { path } = useWorkspace();
+  const navigate = useNavigate();
   const [asTable, setAsTable] = useState(false);
   const current = sum(pair.current);
   const previous = sum(pair.previous);
@@ -37,44 +39,57 @@ const MetricCard = ({ title, pair, data, compare, upIsGood = true }: { title: st
   return (
     <div className="dash-card">
       <div className="dash-card-head">
-        <h3>{title}</h3>
+        <h3>{title} <span className="dash-hint" title={hint}><Info size={13} /></span></h3>
         <button className={`btn btn-ghost icon-btn ${asTable ? 'on' : ''}`} title="表で見る" onClick={() => setAsTable(!asTable)}><Table2 /></button>
       </div>
-      <div className="dash-value-row">
-        <span className="dash-value">{formatNumber(current)}</span>
-        {compare && <Delta current={current} previous={previous} upIsGood={upIsGood} />}
-        {compare && <span className="subdued">前の期間 {formatNumber(previous)}</span>}
+      <div className="dash-value">{formatNumber(current)} 件 {compare && <Delta current={current} previous={previous} upIsGood={upIsGood} />}</div>
+      {compare && <div className="dash-sub">前の期間: {formatNumber(previous)} 件</div>}
+      <div className="dash-body">
+        {current === 0 && previous === 0 ? (
+          <div className="dash-empty"><span>この期間の記録はありません</span></div>
+        ) : asTable ? (
+          <div className="dash-table">
+            <table className="table">
+              <thead><tr><th>日</th><th style={{ textAlign: 'right' }}>その日の数</th>{compare && <th style={{ textAlign: 'right' }}>前の期間</th>}</tr></thead>
+              <tbody>
+                {data.dates.map((date, index) => (
+                  <tr key={date}>
+                    <td>{dayLabel(date)}</td>
+                    <td className="tabular" style={{ textAlign: 'right' }}>{pair.current[index]}</td>
+                    {compare && <td className="tabular subdued" style={{ textAlign: 'right' }}>{pair.previous[index]}</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <LineChart labels={data.dates} series={series} formatLabel={dayLabel} height={170} endLabel={(value) => `${formatNumber(value)} 件`} />
+        )}
       </div>
-      {asTable ? (
-        <div className="dash-table">
-          <table className="table">
-            <thead><tr><th>日</th><th style={{ textAlign: 'right' }}>その日の数</th>{compare && <th style={{ textAlign: 'right' }}>前の期間</th>}</tr></thead>
-            <tbody>
-              {data.dates.map((date, index) => (
-                <tr key={date}>
-                  <td>{dayLabel(date)}</td>
-                  <td className="tabular" style={{ textAlign: 'right' }}>{pair.current[index]}</td>
-                  {compare && <td className="tabular subdued" style={{ textAlign: 'right' }}>{pair.previous[index]}</td>}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <LineChart labels={data.dates} series={series} formatLabel={dayLabel} height={150} />
-      )}
-      {compare && !asTable && <Legend items={series} />}
+      <div className="dash-foot">
+        <span>{formatNumber(current + previous)} 件から集計</span>
+        <button className="link-quiet" onClick={() => navigate(path(to))}>詳細を見る</button>
+      </div>
     </div>
   );
 };
 
-const BarCard = ({ title, total, children }: { title: string; total: number; children: ReactNode }) => (
-  <div className="dash-card">
-    <div className="dash-card-head"><h3>{title}</h3></div>
-    <div className="dash-value-row"><span className="dash-value">{formatNumber(total)}</span><span className="subdued">いま</span></div>
-    {children}
-  </div>
-);
+const BarCard = ({ title, hint, total, to, children }: { title: string; hint: string; total: number; to: string; children: ReactNode }) => {
+  const { path } = useWorkspace();
+  const navigate = useNavigate();
+  return (
+    <div className="dash-card">
+      <div className="dash-card-head"><h3>{title} <span className="dash-hint" title={hint}><Info size={13} /></span></h3></div>
+      <div className="dash-value">{formatNumber(total)} 件</div>
+      <div className="dash-sub">いまの数</div>
+      <div className="dash-body">{total === 0 ? <div className="dash-empty"><span>対応中のものはありません</span></div> : children}</div>
+      <div className="dash-foot">
+        <span>{formatNumber(total)} 件から集計</span>
+        <button className="link-quiet" onClick={() => navigate(path(to))}>詳細を見る</button>
+      </div>
+    </div>
+  );
+};
 
 const MiniTable = ({ object, records, relations, columns }: { object: ObjectDefinition; records: RecordRow[]; relations: Record<string, RelationTitle>; columns: string[] }) => {
   const navigate = useNavigate();
@@ -248,44 +263,48 @@ export const HomePage = () => {
       )}
 
       <div className="section-head" style={{ marginTop: 48 }}>
-        <h2 style={{ fontSize: 20, lineHeight: '28px' }}>詳しい数字</h2>
+        <h2 style={{ fontSize: 20, lineHeight: '28px' }}>パフォーマンス</h2>
       </div>
-      <div className="toolbar">
-        <div className="segmented">
-          {RANGES.map((range) => (
-            <button key={range.days} className={days === range.days ? 'active' : ''} onClick={() => setDays(range.days)}>{range.label}</button>
-          ))}
-        </div>
-        <label className="filter-pill on" style={{ cursor: 'pointer' }}>
-          <input type="checkbox" checked={compare} onChange={(event) => setCompare(event.target.checked)} style={{ accentColor: 'var(--brand)', margin: 0 }} />
-          前の期間と比べる
+      <div className="dash-filters">
+        <label className="dash-pill">
+          日付範囲<span className="dash-pill-sep" /><span className="dash-pill-value">{RANGES.find((range) => range.days === days)?.label}</span><ChevronDown size={14} />
+          <select value={days} onChange={(event) => setDays(Number(event.target.value))} aria-label="日付範囲">
+            {RANGES.map((range) => <option key={range.days} value={range.days}>{range.label}</option>)}
+          </select>
         </label>
+        <button className="dash-pill" onClick={() => setCompare(!compare)}>
+          {compare ? <X size={14} /> : <Plus size={14} />} 比較{compare && <><span className="dash-pill-sep" /><span className="dash-pill-value">前の期間</span></>}
+        </button>
       </div>
 
       {data && (
         <div className="dash-grid">
           <div className="dash-card">
-            <div className="dash-card-head"><h3>今日の動き</h3></div>
-            <div className="dash-value-row"><span className="dash-value">{formatNumber(sum(data.activity.today))}</span><span className="subdued">昨日のこの時刻まで {formatNumber(sum(data.activity.yesterday.slice(0, nowHour + 1)))}</span></div>
+            <div className="dash-card-head"><h3>今日の動き <span className="dash-hint" title="今日 0 時からの、記録の作成・変更・コメントなどの数"><Info size={13} /></span></h3></div>
+            <div className="dash-value">{formatNumber(sum(data.activity.today))} 件</div>
+            <div className="dash-sub">昨日のこの時刻まで: {formatNumber(sum(data.activity.yesterday.slice(0, nowHour + 1)))} 件</div>
+            <div className="dash-body">
             <LineChart
+              endLabel={(value) => `${formatNumber(value)} 件`}
               labels={Array.from({ length: 24 }, (_, hour) => String(hour))}
               series={[
                 { name: '今日', values: cumulative(data.activity.today).map((value, hour) => (hour <= nowHour ? value : null)), color: SERIES.current },
                 { name: '昨日', values: cumulative(data.activity.yesterday), color: SERIES.previous },
               ]}
               formatLabel={hourLabel}
-              height={150}
+              height={170}
             />
-            <Legend items={[{ name: '今日', color: SERIES.current }, { name: '昨日', color: SERIES.previous }]} />
+            </div>
+            <div className="dash-foot"><span>今日 {formatNumber(sum(data.activity.today))} 件から集計</span><span /></div>
           </div>
-          <MetricCard title="見つかった所見" pair={data.series.findingsFound} data={data} compare={compare} />
-          <MetricCard title="閉じた所見" pair={data.series.findingsClosed} data={data} compare={compare} />
-          <MetricCard title="終わった作業" pair={data.series.tasksDone} data={data} compare={compare} />
-          <MetricCard title="AI への依頼" pair={data.series.aiJobs} data={data} compare={compare} />
-          <BarCard title="対応中の所見（深刻度）" total={openFindings}>
+          <MetricCard title="見つかった所見" hint="この期間に作られた所見の数（累計）" to="/o/finding" pair={data.series.findingsFound} data={data} compare={compare} />
+          <MetricCard title="閉じた所見" hint="この期間に修正済み・対応しないになった所見の数（累計）" to="/o/finding" pair={data.series.findingsClosed} data={data} compare={compare} />
+          <MetricCard title="終わった作業" hint="この期間に完了になった作業の数（累計）" to="/o/task" pair={data.series.tasksDone} data={data} compare={compare} />
+          <MetricCard title="AI への依頼" hint="この期間に AI ランナーへ出した依頼の数（累計）" to="/ai" pair={data.series.aiJobs} data={data} compare={compare} />
+          <BarCard title="対応中の所見（深刻度）" hint="いま対応中の所見を深刻度で分けた数" to="/o/finding" total={openFindings}>
             <BarList rows={severityRows} />
           </BarCard>
-          <BarCard title="案件ごとの対応中の所見" total={openFindings}>
+          <BarCard title="案件ごとの対応中の所見" hint="いま対応中の所見を案件で分けた数" to="/o/project" total={openFindings}>
             {data.openFindingsByProject.length ? (
               <BarList rows={data.openFindingsByProject.map((row) => ({ key: row.id, label: row.title, value: row.count, onClick: () => navigate(path(`/o/project/${row.id}`)) }))} />
             ) : (
