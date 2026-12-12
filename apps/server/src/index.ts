@@ -13,6 +13,7 @@ import { authRoutes } from './routes/auth.js';
 import { runDueSchedules } from './automation/engine.js';
 import { automationRoutes, inboundHookRoutes } from './routes/automation.js';
 import { dashboardRoutes } from './routes/dashboard.js';
+import { mcpRoutes, mcpTokenRoutes } from './routes/mcp.js';
 import { recordRoutes } from './routes/records.js';
 import { runnerApiRoutes } from './routes/runnerApi.js';
 import { workspaceRoutes } from './routes/workspace.js';
@@ -43,6 +44,7 @@ export const buildApp = async () => {
 
   app.get('/api/health', async () => ({ ok: true }));
 
+  await app.register(mcpRoutes);
   await app.register(async (api) => {
     api.addHook('onRequest', resolveAuth);
     await api.register(authRoutes);
@@ -58,6 +60,7 @@ export const buildApp = async () => {
         await scoped.register(recordRoutes);
         await scoped.register(automationRoutes);
         await scoped.register(dashboardRoutes);
+        await scoped.register(mcpTokenRoutes);
       },
       { prefix: '/api/w/:workspaceId' },
     );

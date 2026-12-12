@@ -1,6 +1,6 @@
 import { FIELD_TYPES, TONES, type FieldType, type SelectOption } from '@bench/shared';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Copy, Plus, Trash2 } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { useState } from 'react';
 import { api, ApiError, type Role } from '../api';
@@ -194,10 +194,83 @@ const NewObject = () => {
   );
 };
 
+type McpToken = { id: string; name: string; lastUsedAt: string | null; createdAt: string };
+
+const when = (value: string | null) => (value ? new Date(value).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' }) : 'まだ使っていません');
+
+// Claude Code・Codex・Gemini CLI などから、このワークスペースを自分の権限で動かすための鍵
+const Mcp = () => {
+  const { workspaceId, me } = useWorkspace();
+  const workspace = me.workspaces.find((item) => item.id === workspaceId) ?? { name: '' };
+  const queryClient = useQueryClient();
+  const tokens = useQuery({ queryKey: [workspaceId, 'mcp-tokens'], queryFn: () => api<McpToken[]>(`/w/${workspaceId}/mcp-tokens`) });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: [workspaceId, 'mcp-tokens'] });
+  const [name, setName] = useState('Claude Code');
+  const [created, setCreated] = useState<string | null>(null);
+  const create = useMutation({ mutationFn: () => api<{ token: string }>(`/w/${workspaceId}/mcp-tokens`, { body: { name } }), onSuccess: (result) => { setCreated(result.token); void refresh(); } });
+  const remove = useMutation({ mutationFn: (id: string) => api(`/w/${workspaceId}/mcp-tokens/${id}`, { method: 'DELETE' }), onSuccess: refresh });
+  const url = `${window.location.origin}/api/mcp`;
+  const serverName = `reflex-bench-${workspace.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'workspace'}`;
+  const key = created ?? '<鍵>';
+  const commands = [
+    { label: 'Claude Code', text: `claude mcp add --transport http ${serverName} ${url} --header "Authorization: Bearer ${key}"` },
+    { label: 'Codex（~/.codex/config.toml）', text: `[mcp_servers.${serverName.replace(/-/g, '_')}]\nurl = "${url}"\nhttp_headers = { Authorization = "Bearer ${key}" }` },
+    { label: 'Gemini CLI（~/.gemini/settings.json の mcpServers）', text: `"${serverName}": { "httpUrl": "${url}", "headers": { "Authorization": "Bearer ${key}" } }` },
+  ];
+  return (
+    <>
+      <div className="card" style={{ marginBottom: 24 }}>
+        <div className="card-head"><h3>MCP の鍵</h3></div>
+        <div style={{ padding: '0 16px 16px' }}>
+          <p className="muted" style={{ marginBottom: 12 }}>
+            手元の Claude Code・Codex・Gemini CLI から、このワークスペースの案件・所見・作業を、あなたの権限で読み書きできるようにします。鍵はこのワークスペースとあなたに結びつき、メンバーから外れると使えなくなります。
+          </p>
+          <div className="row" style={{ gap: 8 }}>
+            <input className="input" style={{ maxWidth: 240 }} value={name} onChange={(event) => setName(event.target.value)} placeholder="鍵の名前（例: 仕事の Mac）" />
+            <button className="btn btn-primary" disabled={!name.trim() || create.isPending} onClick={() => create.mutate()}><Plus /> 鍵を作る</button>
+          </div>
+          {created && <p className="notice" style={{ marginTop: 12 }}>鍵はいまだけ表示します。下のコマンドに入っているので、そのまま手元で実行してください。</p>}
+          {(tokens.data?.length ?? 0) > 0 && (
+            <table className="table" style={{ marginTop: 12 }}>
+              <tbody>
+                {tokens.data!.map((token) => (
+                  <tr key={token.id}>
+                    <td>{token.name}</td>
+                    <td className="muted">作成 {when(token.createdAt)}</td>
+                    <td className="muted">最後に使用 {when(token.lastUsedAt)}</td>
+                    <td style={{ textAlign: 'right' }}>
+                      <button className="btn btn-ghost icon-btn" title="鍵を消す" onClick={() => window.confirm(`鍵「${token.name}」を消しますか？この鍵を使っている CLI は動かなくなります`) && remove.mutate(token.id)}><Trash2 /></button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+      <div className="card">
+        <div className="card-head"><h3>つなぎ方</h3></div>
+        <div style={{ padding: '0 16px 16px', display: 'grid', gap: 14 }}>
+          {commands.map((command) => (
+            <div key={command.label}>
+              <div className="row" style={{ justifyContent: 'space-between', marginBottom: 4 }}>
+                <span style={{ fontWeight: 500 }}>{command.label}</span>
+                <button className="btn btn-ghost" onClick={() => void navigator.clipboard.writeText(command.text)}><Copy /> 写す</button>
+              </div>
+              <pre className="code-block">{command.text}</pre>
+            </div>
+          ))}
+          <p className="muted">つないだら「PRJ-5 の High の所見を見て、作業に分けて」のように頼めます。道具: get_workspace・list_records・get_record・create_record・update_record・delete_record・add_comment。</p>
+        </div>
+      </div>
+    </>
+  );
+};
+
 export const SettingsPage = () => {
   const { isAdmin } = useWorkspace();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = (searchParams.get('tab') as 'members' | 'fields' | null) ?? 'members';
+  const tab = (searchParams.get('tab') as 'members' | 'fields' | 'mcp' | null) ?? 'members';
   const setTab = (next: string) => setSearchParams({ tab: next });
   return (
     <div className="page page-narrow">
@@ -205,8 +278,10 @@ export const SettingsPage = () => {
       <div className="tabs">
         <button className={`tab ${tab === 'members' ? 'active' : ''}`} onClick={() => setTab('members')}>メンバー</button>
         <button className={`tab ${tab === 'fields' ? 'active' : ''}`} onClick={() => setTab('fields')}>データの形</button>
+        <button className={`tab ${tab === 'mcp' ? 'active' : ''}`} onClick={() => setTab('mcp')}>MCP</button>
       </div>
       {tab === 'members' && <Members />}
+      {tab === 'mcp' && <Mcp />}
       {tab === 'fields' && (
         <>
           <Fields />

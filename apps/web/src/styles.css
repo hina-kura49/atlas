@@ -529,3 +529,4 @@ body { font-size: 13px; line-height: 18px; }
 .dash-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12px; color: var(--text-subdued); }
 .link-quiet { border: none; background: none; padding: 0; color: var(--text-muted); font-size: 12px; cursor: pointer; }
 .link-quiet:hover { color: var(--brand); }
+.card .code-block { white-space: pre-wrap; word-break: break-all; }
