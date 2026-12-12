@@ -4,20 +4,17 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { api, ApiError, type Me } from '../api';
 import { useMe } from '../context';
 
-const AuthLayout = ({ children }: { children: React.ReactNode }) => (
+// Stripe のログイン画面の形（斜めの色の帯・白いカード・下に別の導線）。色は Reflex の紫
+const AuthLayout = ({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) => (
   <div className="auth-page">
-    <div className="auth-side">
-      <div className="auth-brand">
-        <img src="/logo.svg" alt="" /> Reflex Bench
-      </div>
-      <img className="scene" src="/reflex/scenes/hero-uart-debug.svg" alt="" />
-      <h2>ハードウェア診断の案件を、ひとつの場所で。</h2>
-      <p>案件・対象機器・所見・作業をつなげて管理。自動化と、あなたのサブスクで動く AI で、診断の手を止めません。</p>
+    <div className="auth-stripes" aria-hidden="true">
+      <span className="s1" /><span className="s2" /><span className="s3" /><span className="s4" /><span className="s5" />
     </div>
-    <div className="auth-main">
-      <div className="auth-card">
-        {children}
-      </div>
+    <div className="auth-inner">
+      <Link to="/login" className="auth-brand"><img src="/logo.svg" alt="" /> Reflex Bench</Link>
+      <div className="auth-card">{children}</div>
+      {footer && <div className="auth-switch">{footer}</div>}
+      <div className="auth-legal">© Reflex Hardware Security</div>
     </div>
   </div>
 );
@@ -57,18 +54,15 @@ export const LoginPage = () => {
     await afterLogin(queryClient, navigate, next?.startsWith('/') && !next.startsWith('//') ? next : undefined);
   });
   return (
-    <AuthLayout>
-      <h1>ログイン</h1>
-      <p className="muted">
-        はじめての方は <Link to="/signup" className="link">ワークスペースを作る</Link>
-      </p>
+    <AuthLayout footer={<>アカウントをお持ちでない場合は <Link to={`/signup${location.search}`} className="link">ワークスペースを作る</Link></>}>
+      <h1>アカウントにログイン</h1>
       <form onSubmit={submit}>
-        <label className="label">メールアドレス</label>
-        <input className="input" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
-        <label className="label">パスワード</label>
-        <input className="input" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+        <label className="label" htmlFor="email">メールアドレス</label>
+        <input id="email" className="input" type="email" autoComplete="email" autoFocus required value={email} onChange={(event) => setEmail(event.target.value)} />
+        <label className="label" htmlFor="password">パスワード</label>
+        <input id="password" className="input" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
         {error && <div className="error">{error}</div>}
-        <button className="btn btn-primary" disabled={busy}>ログイン</button>
+        <button className="btn btn-primary" disabled={busy}>{busy ? 'ログインしています…' : 'ログイン'}</button>
       </form>
     </AuthLayout>
   );
@@ -85,22 +79,20 @@ export const SignupPage = () => {
   });
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: event.target.value });
   return (
-    <AuthLayout>
+    <AuthLayout footer={<>アカウントをお持ちの場合は <Link to={`/login${location.search}`} className="link">ログイン</Link></>}>
       <h1>ワークスペースを作る</h1>
-      <p className="muted">
-        登録済みの方は <Link to="/login" className="link">ログイン</Link>
-      </p>
       <form onSubmit={submit}>
-        <label className="label">お名前</label>
-        <input className="input" required value={form.name} onChange={set('name')} />
-        <label className="label">メールアドレス</label>
-        <input className="input" type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
-        <label className="label">パスワード（10 文字以上）</label>
-        <input className="input" type="password" autoComplete="new-password" minLength={10} required value={form.password} onChange={set('password')} />
-        <label className="label">チーム・会社の名前</label>
-        <input className="input" required value={form.workspaceName} onChange={set('workspaceName')} />
+        <label className="label" htmlFor="name">お名前</label>
+        <input id="name" className="input" autoComplete="name" autoFocus required value={form.name} onChange={set('name')} />
+        <label className="label" htmlFor="email">メールアドレス</label>
+        <input id="email" className="input" type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
+        <label className="label" htmlFor="password">パスワード</label>
+        <input id="password" className="input" type="password" autoComplete="new-password" minLength={10} required value={form.password} onChange={set('password')} />
+        <p className="auth-hint">10 文字以上</p>
+        <label className="label" htmlFor="workspace">チーム・会社の名前</label>
+        <input id="workspace" className="input" autoComplete="organization" required value={form.workspaceName} onChange={set('workspaceName')} />
         {error && <div className="error">{error}</div>}
-        <button className="btn btn-primary" disabled={busy}>作る</button>
+        <button className="btn btn-primary" disabled={busy}>{busy ? '作っています…' : 'ワークスペースを作る'}</button>
       </form>
     </AuthLayout>
   );
