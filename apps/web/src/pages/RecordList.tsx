@@ -8,6 +8,9 @@ import { useObject, useWorkspace } from '../context';
 import { FieldDisplay, FieldEditor, isArtField, KindPicker } from '../fields';
 import { Avatar, deviceArt, Dialog, Empty, identifierOf, OBJECT_ART, optionOf, Popover, PriorityIcon, shortDate, StatusIcon, titleOf, useToast } from '../ui';
 
+// 表は画面の幅に収める。題名の列が残りの幅を使い、ほかの列は種類ごとの幅にする
+const COLUMN_WIDTH: Partial<Record<FieldDefinition['type'], number>> = { select: 104, multiSelect: 140, user: 120, relation: 160, date: 100, number: 80, boolean: 72, url: 150, text: 140 };
+
 const LEAD_FIELDS: Record<string, string> = { finding: 'severity', task: 'priority' };
 
 const defaultConfig = (object: ObjectDefinition): ViewConfig => ({
@@ -203,18 +206,18 @@ const RecordTable = ({ object, records, relations, config, onSort, onOpen }: { o
   const titleField = object.fields.find((field) => field.key === object.titleField);
   return (
     <div className="table-wrap">
-      <table className="table">
+      <table className="table table-fit">
         <thead>
           <tr>
             {object.key === 'target' && <th style={{ width: 44 }} />}
-            <th>ID</th>
+            <th style={{ width: 68 }}>ID</th>
             <th className="sortable" onClick={() => onSort(object.titleField)}>{titleField?.label} {sortOf(object.titleField) && (sortOf(object.titleField)!.direction === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}</th>
             {columns.map((field) => (
-              <th key={field.key} className="sortable" onClick={() => onSort(field.key)}>
+              <th key={field.key} className="sortable" style={{ width: COLUMN_WIDTH[field.type] ?? 140 }} onClick={() => onSort(field.key)}>
                 {field.label} {sortOf(field.key) && (sortOf(field.key)!.direction === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
               </th>
             ))}
-            <th style={{ textAlign: 'right' }}>更新</th>
+            <th style={{ width: 76, textAlign: 'right' }}>更新</th>
           </tr>
         </thead>
         <tbody>

@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 // グラフの部品。線は 2px、格子は 1px の薄い灰、今の期間は紫、比べる期間は灰。
-export const SERIES = { current: '#533afd', previous: '#c0c8d2' };
+export const SERIES = { current: '#7c6cf7', previous: '#a3acba' };
 const GRID = '#ebeef1';
 const AXIS_TEXT = '#687385';
 
@@ -27,6 +27,7 @@ const niceMax = (value: number) => {
 
 export const formatNumber = (value: number) => new Intl.NumberFormat('ja-JP', { notation: value >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value);
 
+// 1 本目（今の期間）は下を薄く塗って終わりに点、2 本目からは点線（cve.reflex-hs.jp のグラフに合わせる）
 type LineSeries = { name: string; values: (number | null)[]; color: string };
 
 export const LineChart = ({ labels, series, height = 160, formatLabel = (label) => label }: { labels: string[]; series: LineSeries[]; height?: number; formatLabel?: (label: string) => string }) => {
@@ -46,6 +47,16 @@ export const LineChart = ({ labels, series, height = 160, formatLabel = (label) 
     });
     return d;
   };
+  const area = (values: (number | null)[]) => {
+    const points = values.map((value, index) => (value === null ? null : { index, value })).filter((point): point is { index: number; value: number } => point !== null);
+    if (points.length < 2) return '';
+    return `${path(values)}L${x(points[points.length - 1]!.index).toFixed(1)},${y(0).toFixed(1)}L${x(points[0]!.index).toFixed(1)},${y(0).toFixed(1)}Z`;
+  };
+  const lastPoint = (values: (number | null)[]) => {
+    for (let index = values.length - 1; index >= 0; index -= 1) if (values[index] !== null) return { index, value: values[index]! };
+    return null;
+  };
+  const gradientId = `area-${useId().replace(/:/g, '')}`;
   const onMove = (event: React.PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const ratio = (event.clientX - box.left - padding.left) / plotWidth;
@@ -58,15 +69,26 @@ export const LineChart = ({ labels, series, height = 160, formatLabel = (label) 
       {width > 0 && (
         <svg width={width} height={height} onPointerMove={onMove} onPointerLeave={() => setHover(null)} role="img" aria-label={series.map((item) => item.name).join('・')}>
           <line x1={padding.left} x2={width - padding.right} y1={y(0)} y2={y(0)} stroke={GRID} />
-          <line x1={padding.left} x2={width - padding.right} y1={y(max)} y2={y(max)} stroke={GRID} />
-          <text x={padding.left - 6} y={y(max) + 4} textAnchor="end" fontSize="11" fill={AXIS_TEXT} className="tabular">{formatNumber(max)}</text>
-          <text x={padding.left - 6} y={y(0) + 4} textAnchor="end" fontSize="11" fill={AXIS_TEXT} className="tabular">0</text>
+          <defs>
+            <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stopColor={series[0]?.color ?? SERIES.current} stopOpacity="0.16" />
+              <stop offset="100%" stopColor={series[0]?.color ?? SERIES.current} stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {series[0] && <path key={`area-${series[0].values.join(',')}`} className="chart-area" d={area(series[0].values)} fill={`url(#${gradientId})`} />}
           <text x={padding.left} y={height - 4} fontSize="11" fill={AXIS_TEXT}>{formatLabel(labels[0] ?? '')}</text>
           <text x={width - padding.right} y={height - 4} fontSize="11" fill={AXIS_TEXT} textAnchor="end">{formatLabel(labels[labels.length - 1] ?? '')}</text>
           {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={padding.top} y2={y(0)} stroke="#d8dee4" />}
           {[...series].reverse().map((item) => (
-            <path key={`${item.name}-${item.values.join(",")}`} className="chart-line" pathLength={1} d={path(item.values)} fill="none" stroke={item.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+            item === series[0] ? (
+              <path key={`${item.name}-${item.values.join(',')}`} className="chart-line" pathLength={1} d={path(item.values)} fill="none" stroke={item.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+            ) : (
+              <path key={`${item.name}-${item.values.join(',')}`} className="chart-fade" d={path(item.values)} fill="none" stroke={item.color} strokeWidth="1.5" strokeDasharray="4 4" strokeLinejoin="round" />
+            )
           ))}
+          {series[0] && hover === null && lastPoint(series[0].values) && (
+            <circle className="chart-end" cx={x(lastPoint(series[0].values)!.index)} cy={y(lastPoint(series[0].values)!.value)} r="4" fill="#fff" stroke={series[0].color} strokeWidth="2" />
+          )}
           {hover !== null &&
             series.map((item) =>
               item.values[hover] !== null && item.values[hover] !== undefined ? (

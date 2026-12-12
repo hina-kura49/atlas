@@ -438,3 +438,38 @@ body { font-size: 13px; line-height: 18px; }
 .tag svg { flex: none; }
 .rel { color: var(--text-strong); }
 .rel:hover { text-decoration: underline; }
+
+/* 一覧の表: 横にはみ出さず、長い文字は「…」で切る */
+.table-fit { table-layout: fixed; }
+.table-fit td { max-width: none; }
+.table-fit td .row { flex-wrap: nowrap; overflow: hidden; }
+
+.multi-values { flex-wrap: wrap; }
+.table-fit .multi-values { flex-wrap: nowrap; }
+.table-fit td a.rel, .table-fit td .tag { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.table-fit td .tag { display: flex; }
+/* ボード: 列を画面の幅に合わせて伸び縮みさせる */
+.lb-col { width: auto; flex: 1 1 0; min-width: 190px; max-width: 320px; }
+
+/* グラフ（cve.reflex-hs.jp に合わせる）: 塗りと点線はふわっと出す */
+.chart-area, .chart-fade { animation: chart-fade 0.8s ease-out both; }
+.chart-end { animation: chart-fade 0.3s ease-out 0.8s both; }
+@keyframes chart-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .chart-area, .chart-fade, .chart-end { animation: none; } }
+
+/* ホームの概要: 灰色の台にカードを並べ、右に「いまの状況」 */
+.ov-head { display: flex; align-items: center; justify-content: space-between; margin-top: 36px; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.ov-head h2 { font: 600 20px/28px var(--font); color: var(--text-strong); }
+.ov { grid-template-columns: minmax(0, 1fr) 320px; }
+@media (max-width: 1100px) { .ov { grid-template-columns: 1fr; } }
+.ov-main { background: var(--bg-subtle); border-radius: var(--radius-lg); padding: 10px; }
+.ov-stats { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.ov-side { background: var(--bg-subtle); border-radius: var(--radius-lg); padding: 20px; }
+.ov-side h3 { font: 600 15px/22px var(--font); color: var(--text-strong); margin-bottom: 8px; }
+.ov-side h3 + .ov-list { margin-top: 4px; }
+.ov-side .ov-note { color: var(--text); margin-bottom: 20px; }
+.ov-list-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-soft); color: var(--text-strong); cursor: pointer; }
+.ov-list-row:first-child { border-top: 1px solid var(--border-soft); }
+.ov-list-row:hover { color: var(--brand); }
+.ov-side-head { display: flex; justify-content: space-between; align-items: center; }
+.ov-close { border: none; background: none; color: var(--text-icon); cursor: pointer; padding: 2px; display: inline-flex; }

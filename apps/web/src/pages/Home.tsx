@@ -1,5 +1,5 @@
 import { SEVERITY_OPTIONS, type ObjectDefinition } from '@bench/shared';
-import { Table2 } from 'lucide-react';
+import { Table2, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import type { RecordRow, RelationTitle } from '../api';
@@ -165,6 +165,41 @@ const OverviewChart = ({ data }: { data: Dashboard }) => {
   );
 };
 
+// 右の「いまの状況」: 気をつけることと、案件ごとの対応中の所見
+const NowPanel = ({ data }: { data: Dashboard }) => {
+  const { path } = useWorkspace();
+  const navigate = useNavigate();
+  const [hidden, setHidden] = useState(false);
+  const critical = data.openFindingsBySeverity.find((row) => row.severity === 'critical')?.count ?? 0;
+  const notes = [
+    critical > 0 && `対応中の Critical が ${critical} 件あります。`,
+    data.overdueTasks > 0 && `期限を過ぎた作業が ${data.overdueTasks} 件あります。`,
+  ].filter(Boolean) as string[];
+  return (
+    <aside className="ov-side">
+      {!hidden && (
+        <>
+          <div className="ov-side-head">
+            <h3>いまの状況</h3>
+            <button className="ov-close" title="閉じる" onClick={() => setHidden(true)}><X size={16} /></button>
+          </div>
+          <p className="ov-note">{notes.length ? notes.join(' ') : 'いま気をつけることはありません。'}</p>
+        </>
+      )}
+      <h3>案件ごとの対応中</h3>
+      <div className="ov-list">
+        {data.openFindingsByProject.length === 0 && <p className="muted">対応中の所見はありません。</p>}
+        {data.openFindingsByProject.slice(0, 6).map((row) => (
+          <div key={row.id} className="ov-list-row" onClick={() => navigate(path(`/o/project/${row.id}`))}>
+            <span>{row.title}</span>
+            <span className="tabular">{row.count} 件</span>
+          </div>
+        ))}
+      </div>
+    </aside>
+  );
+};
+
 export const HomePage = () => {
   const { me, path } = useWorkspace();
   const navigate = useNavigate();
@@ -194,8 +229,9 @@ export const HomePage = () => {
     <div className="page dash" style={{ opacity: dashboard.isPlaceholderData ? 0.6 : 1 }}>
       <h1 className="date-title">{WEEKDAYS[now.getDay()]}、<span>{now.getMonth() + 1}月{now.getDate()}日</span></h1>
 
-      <div className="section-head" style={{ marginTop: 40 }}>
-        <h2 style={{ fontSize: 20, lineHeight: '28px' }}>概要</h2>
+      <div className="ov-head">
+        <h2>概要</h2>
+        <button className="btn" onClick={() => navigate(path('/o/finding'))}>対応中を開く</button>
       </div>
       {data && (
         <div className="ov">
@@ -207,6 +243,7 @@ export const HomePage = () => {
             </div>
             <OverviewChart key={days} data={data} />
           </div>
+          <NowPanel data={data} />
         </div>
       )}
 

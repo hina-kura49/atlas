@@ -28,7 +28,7 @@ export const FieldDisplay = ({ field, value, relations }: { field: FieldDefiniti
       return <Badge option={optionOf(field.config.options, value)} />;
     case 'multiSelect':
       return (
-        <span className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
+        <span className="row multi-values" style={{ gap: 4 }}>
           {(value as string[]).map((item) => (
             <Badge key={item} option={optionOf(field.config.options, item)} />
           ))}
