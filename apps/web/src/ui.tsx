@@ -16,7 +16,7 @@ const DEVICE_ART = new Set(['router', 'ip-camera', 'smart-lock', 'smart-speaker'
 export const hasDeviceArt = (value: unknown): boolean => typeof value === 'string' && (DEVICE_ART.has(value) || value === 'pcb');
 export const deviceArt = (kind: unknown): string => (typeof kind === 'string' && DEVICE_ART.has(kind) ? `/reflex/devices/${kind}.svg` : '/reflex/boards/pcb.svg');
 export const OBJECT_ART: Record<string, string> = {
-  project: '/reflex/scenes/hero-firmware-analysis.svg',
+  project: '/reflex/security/shield-lock.svg',
   target: '/reflex/devices/router.svg',
   finding: '/reflex/security/bug.svg',
   task: '/reflex/tools/logic-analyzer.svg',

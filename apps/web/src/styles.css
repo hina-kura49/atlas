@@ -262,7 +262,7 @@ kbd { font: 500 11px/16px var(--mono); padding: 0 5px; border-radius: 4px; borde
 
 /* ---------- 空・ログイン・ダイアログ ---------- */
 .empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 56px 24px; gap: 10px; color: var(--text-muted); }
-.empty img { width: 240px; height: auto; }
+.empty img { width: 240px; height: 170px; object-fit: contain; }
 .empty h2 { font: 700 16px/24px var(--font); color: var(--text-strong); margin-top: 6px; }
 .overlay { position: fixed; inset: 0; background: rgba(64, 68, 82, 0.3); display: flex; justify-content: center; align-items: flex-start; padding-top: 10vh; z-index: 40; }
 .dialog { width: min(560px, 92vw); max-height: 80vh; overflow-y: auto; background: var(--bg); border-radius: var(--radius-lg); box-shadow: var(--shadow-dialog); }
