@@ -518,12 +518,17 @@ body { font-size: 13px; line-height: 18px; }
 /* ログイン（Stripe のログイン画面の形。色は Reflex の紫） */
 .auth-page { position: relative; min-height: 100vh; background: #f6f9fc; overflow: hidden; }
 .auth-stripes { position: absolute; inset: 0 0 auto 0; height: 640px; transform: skewY(-12deg); transform-origin: 0 0; pointer-events: none; }
-.auth-stripes span { position: absolute; height: 48px; border-radius: 2px; }
-.auth-stripes .s1 { top: 288px; left: 0; width: 22%; background: #7c6cf7; animation: auth-slide 900ms cubic-bezier(.2,.7,.2,1) both; }
-.auth-stripes .s2 { top: 336px; left: 22%; width: 18%; background: #b9b0fb; animation: auth-slide 900ms 80ms cubic-bezier(.2,.7,.2,1) both; }
-.auth-stripes .s3 { top: 432px; left: 0; width: 9%; background: #533afd; animation: auth-slide 900ms 160ms cubic-bezier(.2,.7,.2,1) both; }
-.auth-stripes .s4 { top: 480px; right: 0; width: 26%; background: #e0dcfd; animation: auth-slide-r 900ms 120ms cubic-bezier(.2,.7,.2,1) both; }
-.auth-stripes .s5 { top: 528px; right: 14%; width: 12%; background: #9a8cf9; animation: auth-slide-r 900ms 200ms cubic-bezier(.2,.7,.2,1) both; }
+.auth-stripes span { position: absolute; height: 44px; }
+/* 3 段・同じ太さ・隙間なし。色は上から薄→濃、長さは左右で点対称（左は下ほど短く、右は下ほど長く） */
+.auth-stripes .l1, .auth-stripes .r1 { top: 400px; background: #e4e0fe; }
+.auth-stripes .l2, .auth-stripes .r2 { top: 444px; background: #a89cfa; }
+.auth-stripes .l3, .auth-stripes .r3 { top: 488px; background: #533afd; }
+.auth-stripes .l1 { left: 0; width: 30%; } .auth-stripes .l2 { left: 0; width: 20%; } .auth-stripes .l3 { left: 0; width: 10%; }
+.auth-stripes .r1 { right: 0; width: 10%; } .auth-stripes .r2 { right: 0; width: 20%; } .auth-stripes .r3 { right: 0; width: 30%; }
+.auth-stripes [class^="l"] { animation: auth-slide 800ms cubic-bezier(.2,.7,.2,1) both; }
+.auth-stripes [class^="r"] { animation: auth-slide-r 800ms cubic-bezier(.2,.7,.2,1) both; }
+.auth-stripes .l2, .auth-stripes .r2 { animation-delay: 70ms; }
+.auth-stripes .l3, .auth-stripes .r3 { animation-delay: 140ms; }
 @keyframes auth-slide { from { transform: translateX(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes auth-slide-r { from { transform: translateX(100%); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .auth-stripes span { animation: none; } }

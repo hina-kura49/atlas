@@ -8,7 +8,7 @@ import { useMe } from '../context';
 const AuthLayout = ({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) => (
   <div className="auth-page">
     <div className="auth-stripes" aria-hidden="true">
-      <span className="s1" /><span className="s2" /><span className="s3" /><span className="s4" /><span className="s5" />
+      <span className="l1" /><span className="l2" /><span className="l3" /><span className="r1" /><span className="r2" /><span className="r3" />
     </div>
     <div className="auth-inner">
       <Link to="/login" className="auth-brand"><img src="/logo.svg" alt="" /> Reflex Bench</Link>
