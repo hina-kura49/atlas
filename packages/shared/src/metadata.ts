@@ -231,6 +231,7 @@ export const STANDARD_OBJECTS: StandardObject[] = [
       field('assignee', '担当', 'user'),
       field('project', '案件', 'relation', { config: { relationObject: 'project' } }),
       field('finding', '所見', 'relation', { config: { relationObject: 'finding' } }),
+      field('target', '対象機器', 'relation', { config: { relationObject: 'target' } }),
       field('dueDate', '期限', 'date'),
       field('description', '内容', 'longText'),
     ],

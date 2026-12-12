@@ -6,16 +6,19 @@ import { useMe } from '../context';
 
 const AuthLayout = ({ children }: { children: React.ReactNode }) => (
   <div className="auth-page">
-    <div className="auth-art">
-      <img className="scene" src="/reflex/scenes/hero-uart-debug.svg" alt="" />
-      <p>案件・対象機器・所見・作業を一つの場所で。自動化と AI で、診断の手を止めない。</p>
-      <img className="probe" src="/probe/hero.svg" alt="" />
-    </div>
-    <div className="auth-form">
-      <div className="brand">
+    <div className="auth-side">
+      <div className="auth-brand">
         <img src="/probe/simple-light.svg" alt="" /> Reflex Bench
       </div>
-      {children}
+      <img className="scene" src="/reflex/scenes/hero-uart-debug.svg" alt="" />
+      <h2>ハードウェア診断の案件を、ひとつの場所で。</h2>
+      <p>案件・対象機器・所見・作業をつなげて管理。自動化と、あなたのサブスクで動く AI で、診断の手を止めません。</p>
+    </div>
+    <div className="auth-main">
+      <div className="auth-card">
+        <img src="/probe/hero.svg" alt="" style={{ width: 72 }} />
+        {children}
+      </div>
     </div>
   </div>
 );
@@ -58,7 +61,7 @@ export const LoginPage = () => {
     <AuthLayout>
       <h1>ログイン</h1>
       <p className="muted">
-        はじめての方は <Link to="/signup" style={{ color: 'var(--accent)' }}>ワークスペースを作る</Link>
+        はじめての方は <Link to="/signup" className="link">ワークスペースを作る</Link>
       </p>
       <form onSubmit={submit}>
         <label className="label">メールアドレス</label>
@@ -86,7 +89,7 @@ export const SignupPage = () => {
     <AuthLayout>
       <h1>ワークスペースを作る</h1>
       <p className="muted">
-        登録済みの方は <Link to="/login" style={{ color: 'var(--accent)' }}>ログイン</Link>
+        登録済みの方は <Link to="/login" className="link">ログイン</Link>
       </p>
       <form onSubmit={submit}>
         <label className="label">お名前</label>
@@ -131,8 +134,8 @@ export const InvitePage = () => {
             </form>
           ) : (
             <p className="muted">
-              <Link to={`/login?next=${here}`} style={{ color: 'var(--accent)' }}>ログイン</Link> するか、
-              <Link to={`/signup?next=${here}`} style={{ color: 'var(--accent)' }}>アカウントを作って</Link> から参加してください。
+              <Link to={`/login?next=${here}`} className="link">ログイン</Link> するか、
+              <Link to={`/signup?next=${here}`} className="link">アカウントを作って</Link> から参加してください。
             </p>
           )}
         </>

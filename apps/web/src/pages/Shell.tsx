@@ -1,29 +1,36 @@
-import { useQueries, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Command } from 'cmdk';
-import { Bot, House, LogOut, Moon, Plus, Search, Settings, Sun, Workflow } from 'lucide-react';
+import { Bot, House, LayoutList, LogOut, Plus, Search, Settings, Star, Trash2, Workflow } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router';
 import { api, type RecordList } from '../api';
 import { useWorkspace } from '../context';
 import { identifierOf, objectIcon, titleOf } from '../ui';
-import { CreateRecordModal } from './RecordList';
+import { CreateRecordDialog } from './RecordList';
 
-export const useTheme = () => {
-  const [theme, setTheme] = useState(() => localStorage.getItem('bench-theme') ?? 'light');
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('bench-theme', theme);
-  }, [theme]);
-  return { theme, toggle: () => setTheme((current) => (current === 'dark' ? 'light' : 'dark')) };
+export type Favorite = {
+  id: string;
+  recordId: string | null;
+  viewId: string | null;
+  recordObjectKey: string | null;
+  recordNumber: number | null;
+  recordData: Record<string, unknown> | null;
+  viewName: string | null;
+  viewObjectKey: string | null;
 };
 
-const CommandPalette = ({ onClose, onCreate, onToggleTheme }: { onClose: () => void; onCreate: (objectKey: string) => void; onToggleTheme: () => void }) => {
+export const useFavorites = () => {
+  const { workspaceId } = useWorkspace();
+  return useQuery({ queryKey: [workspaceId, 'favorites'], queryFn: () => api<Favorite[]>(`/w/${workspaceId}/favorites`) });
+};
+
+const CommandPalette = ({ onClose, onCreate }: { onClose: () => void; onCreate: (objectKey: string) => void }) => {
   const { workspaceId, objects, path } = useWorkspace();
   const navigate = useNavigate();
   const lists = useQueries({
     queries: objects.map((object) => ({
-      queryKey: [workspaceId, 'records', object.key, ''],
-      queryFn: () => api<RecordList>(`/w/${workspaceId}/records/${object.key}`),
+      queryKey: [workspaceId, 'records', object.key, 'palette'],
+      queryFn: () => api<RecordList>(`/w/${workspaceId}/records/${object.key}?limit=300`),
     })),
   });
   const go = (to: string) => {
@@ -31,36 +38,28 @@ const CommandPalette = ({ onClose, onCreate, onToggleTheme }: { onClose: () => v
     onClose();
   };
   return (
-    <div className="palette-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <Command label="コマンド" onKeyDown={(event) => event.key === 'Escape' && onClose()} loop>
-        <Command.Input autoFocus placeholder="移動・作成・記録を探す…" />
+    <div className="palette-overlay" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <Command label="探す" onKeyDown={(event) => event.key === 'Escape' && onClose()} loop>
+        <Command.Input autoFocus placeholder="記録・画面を探す、作る…" />
         <Command.List>
           <Command.Empty>見つかりません</Command.Empty>
-          <Command.Group heading="作成">
-            {objects.map((object) => {
-              const Icon = objectIcon(object);
-              return (
-                <Command.Item key={`new-${object.key}`} onSelect={() => { onClose(); onCreate(object.key); }}>
-                  <Plus /> {object.labelSingular}を作る
-                  <Icon style={{ marginLeft: 'auto' }} />
-                </Command.Item>
-              );
-            })}
+          <Command.Group heading="作る">
+            {objects.map((object) => (
+              <Command.Item key={`new-${object.key}`} onSelect={() => { onClose(); onCreate(object.key); }}>
+                <Plus /> {object.labelSingular}を作る
+              </Command.Item>
+            ))}
           </Command.Group>
           <Command.Group heading="移動">
             <Command.Item onSelect={() => go(path(''))}><House /> ホーム</Command.Item>
             {objects.map((object) => {
               const Icon = objectIcon(object);
-              return (
-                <Command.Item key={`go-${object.key}`} onSelect={() => go(path(`/o/${object.key}`))}>
-                  <Icon /> {object.labelPlural}
-                </Command.Item>
-              );
+              return <Command.Item key={`go-${object.key}`} onSelect={() => go(path(`/o/${object.key}`))}><Icon /> {object.labelPlural}</Command.Item>;
             })}
             <Command.Item onSelect={() => go(path('/automations'))}><Workflow /> 自動化</Command.Item>
             <Command.Item onSelect={() => go(path('/ai'))}><Bot /> AI ランナー</Command.Item>
+            <Command.Item onSelect={() => go(path('/trash'))}><Trash2 /> ごみ箱</Command.Item>
             <Command.Item onSelect={() => go(path('/settings'))}><Settings /> 設定</Command.Item>
-            <Command.Item onSelect={() => { onToggleTheme(); onClose(); }}><Moon /> 明るさを切り替える</Command.Item>
           </Command.Group>
           {objects.map((object, index) => {
             const Icon = objectIcon(object);
@@ -69,13 +68,9 @@ const CommandPalette = ({ onClose, onCreate, onToggleTheme }: { onClose: () => v
             return (
               <Command.Group key={`records-${object.key}`} heading={object.labelPlural}>
                 {records.map((record) => (
-                  <Command.Item
-                    key={record.id}
-                    value={`${identifierOf(object, record)} ${titleOf(object, record)}`}
-                    onSelect={() => go(path(`/o/${object.key}/${record.id}`))}
-                  >
+                  <Command.Item key={record.id} value={`${identifierOf(object, record)} ${titleOf(object, record)}`} onSelect={() => go(path(`/o/${object.key}/${record.id}`))}>
                     <Icon />
-                    <span className="mono faint">{identifierOf(object, record)}</span>
+                    <span className="mono subdued">{identifierOf(object, record)}</span>
                     {titleOf(object, record)}
                   </Command.Item>
                 ))}
@@ -93,7 +88,7 @@ export const Shell = () => {
   const { objectKey } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { theme, toggle } = useTheme();
+  const favorites = useFavorites();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [creating, setCreating] = useState<string | null>(null);
 
@@ -121,55 +116,61 @@ export const Shell = () => {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="workspace-switch">
-          <img src={theme === 'dark' ? '/probe/simple-dark.svg' : '/probe/simple-light.svg'} alt="" />
+        <div className="account">
+          <img src="/probe/simple-light.svg" alt="" />
           <select value={workspaceId} onChange={(event) => navigate(`/w/${event.target.value}`)} aria-label="ワークスペース">
-            {me.workspaces.map((workspace) => (
-              <option key={workspace.id} value={workspace.id}>
-                {workspace.name}
-              </option>
-            ))}
+            {me.workspaces.map((workspace) => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}
           </select>
         </div>
-        <button className="search-button" onClick={() => setPaletteOpen(true)}>
-          <Search size={14} /> 探す・作る <kbd>⌘K</kbd>
-        </button>
-        <NavLink end to={path('')} className="nav-link">
-          <House /> ホーム
-        </NavLink>
-        <div className="nav-section">診断</div>
+        <NavLink end to={path('')} className="nav-item"><House /> ホーム</NavLink>
         {objects.map((object) => {
           const Icon = objectIcon(object);
+          return <NavLink key={object.key} to={path(`/o/${object.key}`)} className="nav-item"><Icon /> {object.labelPlural}</NavLink>;
+        })}
+
+        {(favorites.data?.length ?? 0) > 0 && <div className="nav-section">お気に入り</div>}
+        {favorites.data?.map((favorite) => {
+          const object = objects.find((candidate) => candidate.key === (favorite.recordObjectKey ?? favorite.viewObjectKey));
+          if (favorite.viewId) {
+            return (
+              <NavLink key={favorite.id} to={path(`/o/${favorite.viewObjectKey}?view=${favorite.viewId}`)} className="nav-item">
+                <LayoutList /> <span className="nav-sub">{favorite.viewName}</span>
+              </NavLink>
+            );
+          }
+          const title = String(favorite.recordData?.[object?.titleField ?? 'name'] ?? '');
           return (
-            <NavLink key={object.key} to={path(`/o/${object.key}`)} className="nav-link">
-              <Icon /> {object.labelPlural}
+            <NavLink key={favorite.id} to={path(`/o/${favorite.recordObjectKey}/${favorite.recordId}`)} className="nav-item">
+              <Star /> <span className="nav-sub">{title || `${object?.prefix}-${favorite.recordNumber}`}</span>
             </NavLink>
           );
         })}
+
         <div className="nav-section">自動化</div>
-        <NavLink to={path('/automations')} className="nav-link">
-          <Workflow /> 自動化
-        </NavLink>
-        <NavLink to={path('/ai')} className="nav-link">
-          <Bot /> AI ランナー
-        </NavLink>
-        <div className="sidebar-footer">
-          <NavLink to={path('/settings')} className="nav-link">
-            <Settings /> 設定
-          </NavLink>
-          <button className="nav-link btn-ghost" style={{ border: 'none', cursor: 'pointer' }} onClick={toggle}>
-            {theme === 'dark' ? <Sun /> : <Moon />} {theme === 'dark' ? '明るい表示' : '暗い表示'}
-          </button>
-          <button className="nav-link btn-ghost" style={{ border: 'none', cursor: 'pointer' }} onClick={logout}>
-            <LogOut /> ログアウト（{me.user.name}）
-          </button>
+        <NavLink to={path('/automations')} className="nav-item"><Workflow /> 自動化</NavLink>
+        <NavLink to={path('/ai')} className="nav-item"><Bot /> AI ランナー</NavLink>
+
+        <div className="sidebar-foot">
+          <NavLink to={path('/trash')} className="nav-item"><Trash2 /> ごみ箱</NavLink>
+          <NavLink to={path('/settings')} className="nav-item"><Settings /> 設定</NavLink>
+          <button className="nav-item" onClick={logout}><LogOut /> ログアウト <span className="nav-sub">{me.user.name}</span></button>
         </div>
       </aside>
       <main className="main">
-        <Outlet />
+        <div className="topbar">
+          <button className="search" onClick={() => setPaletteOpen(true)}>
+            <Search size={16} /> <span>探す</span> <kbd>⌘K</kbd>
+          </button>
+          <span className="spacer" />
+          <button className="top-icon brand" title="作る（C）" onClick={() => setCreating(objectKey ?? 'task')}><Plus size={18} /></button>
+          <button className="top-icon" title="設定" onClick={() => navigate(path('/settings'))}><Settings size={18} /></button>
+        </div>
+        <div className="content">
+          <Outlet />
+        </div>
       </main>
-      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onCreate={setCreating} onToggleTheme={toggle} />}
-      {creating && <CreateRecordModal objectKey={creating} onClose={() => setCreating(null)} />}
+      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onCreate={setCreating} />}
+      {creating && <CreateRecordDialog objectKey={creating} onClose={() => setCreating(null)} />}
     </div>
   );
 };

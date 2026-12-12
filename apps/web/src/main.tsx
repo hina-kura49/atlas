@@ -11,9 +11,8 @@ import { RecordDetailPage } from './pages/RecordDetail';
 import { RecordListPage } from './pages/RecordList';
 import { SettingsPage } from './pages/Settings';
 import { Shell } from './pages/Shell';
+import { TrashPage } from './pages/Trash';
 import './styles.css';
-
-document.documentElement.dataset.theme = localStorage.getItem('bench-theme') ?? 'light';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 10_000, refetchOnWindowFocus: true } } });
 
@@ -59,6 +58,7 @@ const router = createBrowserRouter([
       { path: 'automations', element: <AutomationsPage /> },
       { path: 'ai', element: <AiPage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'trash', element: <TrashPage /> },
     ],
   },
 ]);

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { filterSchema, sortSchema, type FieldDefinition, type ObjectDefinition, type ViewFilter, type ViewSort } from '@bench/shared';
 import { z } from 'zod';
 import { addComment } from '../activity.js';
 import { HttpError, requireRole, requireUser } from '../auth.js';
@@ -55,7 +56,61 @@ const relationTitles = async (workspaceId: string, records: RecordRow[]) => {
   );
 };
 
-const RESERVED_QUERY = new Set(['q', 'limit', 'sort']);
+const RESERVED_QUERY = new Set(['q', 'limit', 'sort', 'filter', 'deleted']);
+
+const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
+
+// 値を項目の型に合わせる（URL から来た文字の値も比べられるように）
+const typed = (field: FieldDefinition, value: unknown): unknown => {
+  if (field.type === 'number') return typeof value === 'number' ? value : Number(value);
+  if (field.type === 'boolean') return value === true || value === 'true';
+  return value;
+};
+
+// 絞り込みを SQL にする。項目のキーは定義と照合し、値はすべて引数として渡す。
+const filterSql = (object: ObjectDefinition, filter: ViewFilter) => {
+  const field = object.fields.find((candidate) => candidate.key === filter.field);
+  if (!field) throw new HttpError(400, `項目「${filter.field}」はありません`);
+  const key = field.key;
+  const text = sql`(data->>${key})`;
+  const empty = sql`(data->${key} is null or data->${key} = 'null'::jsonb or data->>${key} = '' or data->${key} = '[]'::jsonb)`;
+  const contains = (value: unknown) => sql`data @> ${sql.json({ [key]: field.type === 'multiSelect' ? [value] : typed(field, value) } as never)}`;
+  switch (filter.op) {
+    case 'eq':
+      return contains(filter.value);
+    case 'neq':
+      return sql`not ${contains(filter.value)}`;
+    case 'in': {
+      const values = (Array.isArray(filter.value) ? filter.value : [filter.value]).map(String);
+      return field.type === 'multiSelect' ? sql`(data->${key}) ?| ${values}` : sql`${text} = any(${values})`;
+    }
+    case 'contains':
+      return sql`${text} ilike ${`%${escapeLike(String(filter.value ?? ''))}%`}`;
+    case 'isEmpty':
+      return empty;
+    case 'isNotEmpty':
+      return sql`not ${empty}`;
+    case 'gte':
+    case 'lte': {
+      const left = field.type === 'number' ? sql`(data->>${key})::numeric` : text;
+      const right = field.type === 'number' ? Number(filter.value) : String(filter.value ?? '');
+      return filter.op === 'gte' ? sql`${left} >= ${right}` : sql`${left} <= ${right}`;
+    }
+  }
+};
+
+// select の項目は、選択肢の並び（深刻度なら Critical が先）で並べる
+const sortSql = (object: ObjectDefinition, sort: ViewSort) => {
+  const field = object.fields.find((candidate) => candidate.key === sort.field);
+  if (!field) throw new HttpError(400, `項目「${sort.field}」はありません`);
+  const direction = sort.direction === 'asc' ? sql`asc` : sql`desc`;
+  if (field.type === 'number') return sql`(data->>${field.key})::numeric ${direction} nulls last`;
+  if (field.type === 'select') {
+    const order = (field.config.options ?? []).map((option) => option.value);
+    return sql`array_position(${order}::text[], data->>${field.key}) ${direction} nulls last`;
+  }
+  return sql`(data->>${field.key}) ${direction} nulls last`;
+};
 
 export const recordRoutes = async (app: FastifyInstance): Promise<void> => {
   app.get<{ Params: WorkspaceParams & { objectKey: string }; Querystring: Record<string, string> }>('/records/:objectKey', async (request) => {
@@ -63,24 +118,58 @@ export const recordRoutes = async (app: FastifyInstance): Promise<void> => {
     const object = await loadObject(workspaceId, request.params.objectKey);
     const query = request.query;
 
-    // ?status=todo のように項目名で絞る。値は JSON の包含で比べるので、キーも値も SQL に直接は入らない。
-    const containment: Record<string, unknown> = {};
+    // ?status=todo のように項目名で絞る（API 向けの簡単な形）
+    const filters: ViewFilter[] = [];
     for (const [key, raw] of Object.entries(query)) {
       if (RESERVED_QUERY.has(key)) continue;
-      const field = object.fields.find((candidate) => candidate.key === key);
-      if (!field) throw new HttpError(400, `項目「${key}」はありません`);
-      containment[key] = field.type === 'multiSelect' ? [raw] : field.type === 'number' ? Number(raw) : field.type === 'boolean' ? raw === 'true' : raw;
+      filters.push({ field: key, op: 'eq', value: raw });
     }
+    if (query.filter) filters.push(...parse(z.array(filterSchema).max(20), JSON.parse(query.filter)));
+    const sorts = query.sort && query.sort.startsWith('[') ? parse(z.array(sortSchema).max(3), JSON.parse(query.sort)) : [];
     const search = query.q?.trim();
-    const limit = Math.min(Math.max(Number(query.limit ?? 500) || 500, 1), 1000);
+    const limit = Math.min(Math.max(Number(query.limit ?? 1000) || 1000, 1), 2000);
+    const deleted = query.deleted === '1';
+
     const records = await sql<RecordRow[]>`
       select ${recordColumns} from records
-      where workspace_id = ${workspaceId} and object_key = ${object.key} and deleted_at is null
-        ${Object.keys(containment).length ? sql`and data @> ${sql.json(containment as never)}` : sql``}
-        ${search ? sql`and (data->>${object.titleField}) ilike ${`%${search.replace(/[\\%_]/g, '\\$&')}%`}` : sql``}
-      order by ${query.sort === 'number' ? sql`number desc` : sql`updated_at desc`}
+      where workspace_id = ${workspaceId} and object_key = ${object.key}
+        and ${deleted ? sql`deleted_at is not null` : sql`deleted_at is null`}
+        ${filters.length ? filters.map((filter) => sql`and ${filterSql(object, filter)}`) : sql``}
+        ${search ? sql`and (data->>${object.titleField}) ilike ${`%${escapeLike(search)}%`}` : sql``}
+      order by ${sorts.length ? sorts.map((sort, index) => sql`${index ? sql`,` : sql``} ${sortSql(object, sort)}`) : query.sort === 'number' ? sql`number desc` : deleted ? sql`deleted_at desc` : sql`updated_at desc`}
       limit ${limit}`;
     return { records, relations: await relationTitles(workspaceId, records) };
+  });
+
+  app.post<{ Params: WorkspaceParams & { objectKey: string } }>('/records/:objectKey/bulk', async (request) => {
+    const { workspaceId } = requireRole(request, 'member');
+    const { records } = parse(z.object({ records: z.array(z.record(z.string(), z.unknown())).min(1).max(500) }), request.body);
+    const actor = actorOf(request);
+    const results: { row: number; id?: string; error?: string }[] = [];
+    for (const [row, data] of records.entries()) {
+      try {
+        const created = await createRecord(workspaceId, request.params.objectKey, data, actor);
+        results.push({ row, id: created.id });
+      } catch (error) {
+        results.push({ row, error: error instanceof Error ? error.message : String(error) });
+      }
+    }
+    return { created: results.filter((result) => result.id).length, results };
+  });
+
+  app.post<{ Params: RecordParams }>('/records/:objectKey/:recordId/restore', async (request) => {
+    const { workspaceId } = requireRole(request, 'member');
+    const recordId = assertUuid(request.params.recordId);
+    const actor = actorOf(request);
+    await sql.begin(async (tx) => {
+      const [row] = await tx`
+        update records set deleted_at = null, updated_at = now()
+        where id = ${recordId} and workspace_id = ${workspaceId} and object_key = ${request.params.objectKey} and deleted_at is not null
+        returning id`;
+      if (!row) throw new HttpError(404, 'ごみ箱に見つかりません');
+      await emitEvent(tx, { workspaceId, type: 'record.updated', objectKey: request.params.objectKey, recordId, actor, payload: { restored: true, changed: [] } });
+    });
+    return { ok: true };
   });
 
   app.post<{ Params: WorkspaceParams & { objectKey: string } }>('/records/:objectKey', async (request) => {

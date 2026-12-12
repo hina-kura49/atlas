@@ -1,6 +1,6 @@
 import { FIELD_TYPES, TONES, type FieldType, type SelectOption } from '@bench/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { KeyRound, Plus, Settings, Trash2 } from 'lucide-react';
+import { KeyRound, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { api, ApiError, type Role } from '../api';
 import { useWorkspace } from '../context';
@@ -38,9 +38,9 @@ const Members = () => {
   const remove = useMutation({ mutationFn: (id: string) => api(`/w/${workspaceId}/members/${id}`, { method: 'DELETE' }), onSuccess: invalidate });
   const invite = useMutation({ mutationFn: () => api<{ url: string }>(`/w/${workspaceId}/invites`, { body: { role: inviteRole } }), onSuccess: (result) => setInviteUrl(result.url) });
   return (
-    <div className="card-block">
-      <header><h2>メンバー</h2></header>
-      <table className="table">
+    <div className="card" style={{ marginBottom: 24 }}>
+      <div className="card-head"><h3>メンバー</h3></div>
+      <table className="table" style={{ margin: '0 16px', width: 'calc(100% - 32px)' }}>
         <tbody>
           {members.map((member) => (
             <tr key={member.id}>
@@ -65,7 +65,7 @@ const Members = () => {
         </tbody>
       </table>
       {isAdmin && (
-        <div className="body stack">
+        <div className="card-body stack">
           <div className="row">
             <select className="select" style={{ width: 'auto' }} value={inviteRole} onChange={(event) => setInviteRole(event.target.value as Role)}>
               {(['admin', 'member', 'viewer'] as Role[]).map((role) => <option key={role} value={role}>{ROLE_LABELS[role]}として</option>)}
@@ -75,7 +75,7 @@ const Members = () => {
           {inviteUrl && (
             <>
               <div className="secret">{inviteUrl}</div>
-              <span className="faint" style={{ fontSize: 12 }}>7 日間・1 回だけ使えます。</span>
+              <span className="subdued" style={{ fontSize: 12 }}>7 日間・1 回だけ使えます。</span>
             </>
           )}
         </div>
@@ -115,20 +115,20 @@ const Fields = () => {
     await invalidate();
   };
   return (
-    <div className="card-block">
-      <header>
-        <h2>項目</h2>
+    <div className="card" style={{ marginBottom: 24 }}>
+      <div className="card-head">
+        <h3>項目</h3>
         <select className="select" style={{ width: 'auto', marginLeft: 'auto' }} value={objectKey} onChange={(event) => setObjectKey(event.target.value)}>
           {objects.map((candidate) => <option key={candidate.key} value={candidate.key}>{candidate.labelPlural}</option>)}
         </select>
-      </header>
-      <table className="table">
+      </div>
+      <table className="table" style={{ margin: '0 16px', width: 'calc(100% - 32px)' }}>
         <thead><tr><th>名前</th><th>キー</th><th>種類</th><th /></tr></thead>
         <tbody>
           {object?.fields.map((field) => (
             <tr key={field.key}>
-              <td>{field.label}{field.required && <span className="faint">（必須）</span>}</td>
-              <td className="mono faint">{field.key}</td>
+              <td>{field.label}{field.required && <span className="subdued">（必須）</span>}</td>
+              <td className="mono subdued">{field.key}</td>
               <td className="muted">{TYPE_LABELS[field.type]}{field.config.relationObject ? ` → ${field.config.relationObject}` : ''}</td>
               <td style={{ textAlign: 'right' }}>
                 {isAdmin && !field.isStandard && <button className="btn btn-ghost icon-btn" onClick={() => void remove(field.key)}><Trash2 /></button>}
@@ -138,7 +138,7 @@ const Fields = () => {
         </tbody>
       </table>
       {isAdmin && (
-        <div className="body stack">
+        <div className="card-body stack">
           <div className="row">
             <input className="input" placeholder="名前（例: チップの型番）" value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} />
             <input className="input mono" placeholder="キー（例: chipModel）" value={form.key} onChange={(event) => setForm({ ...form, key: event.target.value })} />
@@ -178,9 +178,9 @@ const NewObject = () => {
     }
   };
   return (
-    <div className="card-block">
-      <header><h2>オブジェクトを足す</h2></header>
-      <div className="body stack">
+    <div className="card" style={{ marginBottom: 24 }}>
+      <div className="card-head"><h3>オブジェクトを足す</h3></div>
+      <div className="card-body stack">
         <p className="muted" style={{ margin: 0 }}>案件・対象機器・所見・作業のほかに、独自の種類の記録を作れます（例: 機材・CVE 申請・顧客）。</p>
         <div className="row">
           <input className="input" placeholder="名前（例: 機材）" value={form.labelSingular} onChange={(event) => setForm({ ...form, labelSingular: event.target.value })} />
@@ -202,16 +202,16 @@ const ApiTokens = () => {
   const tokens = useQuery({ queryKey: [workspaceId, 'api-tokens'], queryFn: () => api<{ id: string; name: string; lastUsedAt: string | null; createdAt: string }[]>(`/w/${workspaceId}/api-tokens`) });
   const refresh = () => queryClient.invalidateQueries({ queryKey: [workspaceId, 'api-tokens'] });
   return (
-    <div className="card-block">
-      <header><KeyRound size={14} /><h2>API トークン</h2></header>
-      <div className="body stack">
+    <div className="card" style={{ marginBottom: 24 }}>
+      <div className="card-head"><KeyRound size={14} /><h3>API トークン</h3></div>
+      <div className="card-body stack">
         <p className="muted" style={{ margin: 0 }}>
           スクリプトや CI から <code>Authorization: Bearer …</code> で <code>/api/w/{workspaceId}/…</code> を呼べます。権限はあなたと同じで、このワークスペースの中だけで使えます。
         </p>
         {tokens.data?.map((item) => (
-          <div key={item.id} className="file">
+          <div key={item.id} className="file-row">
             <KeyRound size={13} className="muted" /> {item.name}
-            <span className="faint">作成 {fullDate(item.createdAt)}・最後の利用 {item.lastUsedAt ? fullDate(item.lastUsedAt) : 'なし'}</span>
+            <span className="subdued">作成 {fullDate(item.createdAt)}・最後の利用 {item.lastUsedAt ? fullDate(item.lastUsedAt) : 'なし'}</span>
             <button className="btn btn-ghost icon-btn" style={{ marginLeft: 'auto' }} onClick={async () => { await api(`/w/${workspaceId}/api-tokens/${item.id}`, { method: 'DELETE' }); await refresh(); }}><Trash2 /></button>
           </div>
         ))}
@@ -227,20 +227,26 @@ const ApiTokens = () => {
 
 export const SettingsPage = () => {
   const { isAdmin, canEdit } = useWorkspace();
+  const [tab, setTab] = useState<'members' | 'fields' | 'api'>('members');
   return (
-    <>
-      <div className="topbar"><h1><Settings size={15} /> 設定</h1></div>
-      <div className="content">
-        <div className="page">
-          <Members />
+    <div className="page page-narrow">
+      <div className="page-head"><h1 className="page-title">設定</h1></div>
+      <div className="tabs">
+        <button className={`tab ${tab === 'members' ? 'active' : ''}`} onClick={() => setTab('members')}>メンバー</button>
+        <button className={`tab ${tab === 'fields' ? 'active' : ''}`} onClick={() => setTab('fields')}>データの形</button>
+        {canEdit && <button className={`tab ${tab === 'api' ? 'active' : ''}`} onClick={() => setTab('api')}>API</button>}
+      </div>
+      {tab === 'members' && <Members />}
+      {tab === 'fields' && (
+        <>
           <Fields />
           {isAdmin && <NewObject />}
-          {canEdit && <ApiTokens />}
-          <p className="faint" style={{ fontSize: 12 }}>
-            図版: Reflex Design（Reflex Hardware Security, CC BY 4.0）。プローブくん © Reflex Hardware Security.
-          </p>
-        </div>
-      </div>
-    </>
+        </>
+      )}
+      {tab === 'api' && canEdit && <ApiTokens />}
+      <p className="help">
+        図版: Reflex Design（Reflex Hardware Security, CC BY 4.0）。プローブくん © Reflex Hardware Security. 画面の部品の値: Stripe の UI Toolkit を作り変えたもの（CC BY 4.0）。
+      </p>
+    </div>
   );
 };

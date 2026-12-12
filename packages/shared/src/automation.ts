@@ -52,6 +52,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('comment'), body: z.string().min(1).max(10_000) }),
   z.object({ type: z.literal('webhook'), url: z.string().url().max(2000) }),
+  z.object({ type: z.literal('deleteRecord') }),
   z.object({
     type: z.literal('aiJob'),
     provider: z.enum([...AI_PROVIDERS, 'any']).default('any'),
@@ -61,13 +62,19 @@ export const actionSchema = z.discriminatedUnion('type', [
 ]);
 export type AutomationAction = z.infer<typeof actionSchema>;
 
+// きっかけ。Twenty のワークフローと同じく、出来事・手動・定期・外からの Webhook の 4 つ。
+export const triggerSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('event'), event: z.enum(EVENT_TYPES), objectKey: z.string().min(1).max(40) }),
+  z.object({ type: z.literal('manual'), objectKey: z.string().min(1).max(40) }),
+  z.object({ type: z.literal('schedule'), everyMinutes: z.number().int().min(5).max(60 * 24 * 7) }),
+  z.object({ type: z.literal('webhook') }),
+]);
+export type AutomationTrigger = z.infer<typeof triggerSchema>;
+
 export const automationInputSchema = z.object({
   name: z.string().min(1).max(120),
   enabled: z.boolean().default(true),
-  trigger: z.object({
-    event: z.enum(EVENT_TYPES),
-    objectKey: z.string().min(1).max(40),
-  }),
+  trigger: triggerSchema,
   conditions: z.array(conditionSchema).max(20).default([]),
   actions: z.array(actionSchema).min(1).max(10),
 });

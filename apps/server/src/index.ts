@@ -9,10 +9,12 @@ import { HttpError, resolveAuth, resolveMember } from './auth.js';
 import { env } from './env.js';
 import { migrate } from './migrate.js';
 import { authRoutes } from './routes/auth.js';
-import { automationRoutes } from './routes/automation.js';
+import { runDueSchedules } from './automation/engine.js';
+import { automationRoutes, inboundHookRoutes } from './routes/automation.js';
 import { recordRoutes } from './routes/records.js';
 import { reportRoutes } from './routes/report.js';
 import { runnerApiRoutes } from './routes/runnerApi.js';
+import { viewRoutes } from './routes/views.js';
 import { workspaceRoutes } from './routes/workspace.js';
 import { assertUuid } from './validation.js';
 
@@ -45,6 +47,7 @@ export const buildApp = async () => {
     api.addHook('onRequest', resolveAuth);
     await api.register(authRoutes);
     await api.register(runnerApiRoutes);
+    await api.register(inboundHookRoutes);
     await api.register(
       async (scoped) => {
         scoped.addHook('preHandler', async (request) => {
@@ -55,6 +58,7 @@ export const buildApp = async () => {
         await scoped.register(recordRoutes);
         await scoped.register(automationRoutes);
         await scoped.register(reportRoutes);
+        await scoped.register(viewRoutes);
       },
       { prefix: '/api/w/:workspaceId' },
     );
@@ -77,4 +81,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const app = await buildApp();
   await app.listen({ port: env.port, host: env.production ? '0.0.0.0' : '127.0.0.1' });
   console.log(`Reflex Bench サーバー: http://localhost:${env.port}`);
+  // 定期のきっかけを 1 分ごとに見る
+  setInterval(() => void runDueSchedules().catch((error) => console.error('定期の自動化で失敗', error)), 60_000);
 }
