@@ -8,7 +8,7 @@ export type Dashboard = {
   today: string;
   dates: string[];
   previousDates: string[];
-  series: { findingsFound: Pair; findingsClosed: Pair; tasksDone: Pair; aiJobs: Pair };
+  series: { findingsFound: Pair; findingsClosed: Pair; tasksDone: Pair };
   activity: { today: number[]; yesterday: number[] };
   openFindingsBySeverity: { severity: string | null; count: number }[];
   openFindingsByProject: { id: string; number: number; title: string; count: number }[];

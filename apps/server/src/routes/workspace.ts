@@ -49,7 +49,6 @@ export const workspaceRoutes = async (app: FastifyInstance): Promise<void> => {
     const [removed] = await sql`delete from members where workspace_id = ${workspaceId} and user_id = ${userId} and role <> 'owner' returning 1`;
     if (!removed) throw new HttpError(400, 'このメンバーは外せません');
     // 外した人のランナーと API トークンも止める
-    await sql`delete from runners where workspace_id = ${workspaceId} and owner_user_id = ${userId}`;
     return { ok: true };
   });
 

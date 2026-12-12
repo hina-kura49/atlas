@@ -1,6 +1,6 @@
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { Command } from 'cmdk';
-import { Bot, ChevronDown, House, LogOut, Plus, Search, Settings, Workflow } from 'lucide-react';
+import { ChevronDown, House, LogOut, Plus, Search, Settings, Workflow } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router';
 import { api, type RecordList } from '../api';
@@ -42,7 +42,6 @@ const CommandPalette = ({ onClose, onCreate }: { onClose: () => void; onCreate: 
               return <Command.Item key={`go-${object.key}`} onSelect={() => go(path(`/o/${object.key}`))}><Icon /> {object.labelPlural}</Command.Item>;
             })}
             <Command.Item onSelect={() => go(path('/automations'))}><Workflow /> 自動化</Command.Item>
-            <Command.Item onSelect={() => go(path('/ai'))}><Bot /> AI ランナー</Command.Item>
             <Command.Item onSelect={() => go(path('/settings'))}><Settings /> 設定</Command.Item>
           </Command.Group>
           {objects.map((object, index) => {
@@ -140,7 +139,6 @@ export const Shell = () => {
 
           <div className="nav-section">自動化</div>
           <NavLink to={path('/automations')} className="nav-item"><Workflow /> 自動化</NavLink>
-          <NavLink to={path('/ai')} className="nav-item"><Bot /> AI ランナー</NavLink>
 
           <div className="sidebar-foot">
             <NavLink to={path('/settings')} className="nav-item"><Settings /> 設定</NavLink>

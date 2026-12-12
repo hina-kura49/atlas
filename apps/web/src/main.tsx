@@ -3,7 +3,6 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider, useLocation, useParams } from 'react-router';
 import { WorkspaceProvider, useMe } from './context';
-import { AiPage } from './pages/Ai';
 import { InvitePage, LoginPage, SignupPage } from './pages/Auth';
 import { AutomationsPage } from './pages/Automations';
 import { HomePage } from './pages/Home';
@@ -55,7 +54,6 @@ const router = createBrowserRouter([
       { path: 'o/:objectKey', element: <RecordListPage /> },
       { path: 'o/:objectKey/:recordId', element: <RecordDetailPage /> },
       { path: 'automations', element: <AutomationsPage /> },
-      { path: 'ai', element: <AiPage /> },
       { path: 'settings', element: <SettingsPage /> },
     ],
   },

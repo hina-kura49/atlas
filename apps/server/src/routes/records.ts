@@ -182,17 +182,15 @@ export const recordRoutes = async (app: FastifyInstance): Promise<void> => {
   app.get<{ Params: WorkspaceParams & { recordId: string } }>('/timeline/:recordId', async (request) => {
     const { workspaceId } = requireRole(request, 'viewer');
     const record = await getRecord(workspaceId, assertUuid(request.params.recordId));
-    const [events, comments, files, jobs] = await Promise.all([
+    const [events, comments, files] = await Promise.all([
       sql`select id, type, actor_kind, actor_user_id, payload, created_at from events
           where record_id = ${record.id} and workspace_id = ${workspaceId} and type <> 'comment.created' order by created_at`,
-      sql`select id, author_kind, author_user_id, ai_job_id, body, created_at from comments
+      sql`select id, author_kind, author_user_id, body, created_at from comments
           where record_id = ${record.id} and workspace_id = ${workspaceId} order by created_at`,
       sql`select id, name, mime, size, sha256, uploaded_by, created_at from files
           where record_id = ${record.id} and workspace_id = ${workspaceId} order by created_at`,
-      sql`select id, provider, used_provider, status, error, requested_by, origin, created_at, finished_at from ai_jobs
-          where record_id = ${record.id} and workspace_id = ${workspaceId} order by created_at`,
     ]);
-    return { events, comments, files, jobs };
+    return { events, comments, files };
   });
 
   app.post<{ Params: WorkspaceParams & { recordId: string } }>('/comments/:recordId', async (request) => {

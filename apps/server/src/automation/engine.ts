@@ -7,7 +7,7 @@ import {
   type Condition,
   type TemplateContext,
 } from '@bench/shared';
-import { addComment, enqueueAiJob } from '../activity.js';
+import { addComment } from '../activity.js';
 import { sql } from '../db.js';
 import { loadObject } from '../metadata.js';
 import { createRecord, deleteRecord, getRecord, identifierOf, updateRecord, type Actor, type RecordRow } from '../records.js';
@@ -178,15 +178,6 @@ const runAction = async (action: AutomationAction, context: RunContext, template
       const status = await safePost(action.url, body, { 'x-bench-timestamp': timestamp, 'x-bench-signature': `sha256=${signature}` });
       if (status >= 400) throw new Error(`Webhook が ${status} を返した`);
       return `Webhook ${status}`;
-    }
-    case 'aiJob': {
-      const job = await enqueueAiJob(
-        workspaceId,
-        { recordId: record?.id ?? null, provider: action.provider, prompt: action.prompt.replace(/\{\{\s*payload[^}]*\}\}/g, (token) => renderTemplate(token, template)), writeBack: action.writeBack },
-        automation.createdBy,
-        'automation',
-      );
-      return `AI の依頼を登録 (${job.id.slice(0, 8)})`;
     }
   }
 };

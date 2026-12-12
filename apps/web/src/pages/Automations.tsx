@@ -47,10 +47,9 @@ const ACTION_LABELS: Record<AutomationAction['type'], string> = {
   deleteRecord: '記録を消す',
   comment: 'コメントを付ける',
   webhook: 'Webhook を送る',
-  aiJob: 'AI に頼む',
 };
 // 記録が無いきっかけ（定期・外からの Webhook）では使えないこと
-const RECORD_ACTIONS = new Set<AutomationAction['type']>(['setField', 'deleteRecord', 'comment', 'aiJob']);
+const RECORD_ACTIONS = new Set<AutomationAction['type']>(['setField', 'deleteRecord', 'comment']);
 const INTERVALS = [
   { minutes: 15, label: '15 分ごと' },
   { minutes: 60, label: '1 時間ごと' },
@@ -86,8 +85,6 @@ const describeAction = (action: AutomationAction): string => {
       return `「${action.body.slice(0, 30)}」`;
     case 'webhook':
       return action.url;
-    case 'aiJob':
-      return `${action.provider} に「${action.prompt.slice(0, 30)}…」`;
   }
 };
 
@@ -105,8 +102,6 @@ const defaultAction = (type: AutomationAction['type'], triggerType: TriggerType)
       return { type, body: '' };
     case 'webhook':
       return { type, url: 'https://' };
-    case 'aiJob':
-      return { type, provider: 'any', prompt: '次の記録を読み、次に確かめることを 3 つ挙げてください。\n\n{{record}}', writeBack: { type: 'comment' } };
   }
 };
 
@@ -322,18 +317,6 @@ const AutomationEditor = ({ onClose }: { onClose: () => void }) => {
               <textarea className="textarea" style={{ minHeight: 60 }} value={action.body} onChange={(event_) => updateAction(index, { ...action, body: event_.target.value })} placeholder="{{record.identifier}} などが使えます" />
             )}
             {action.type === 'webhook' && <input className="input" value={action.url} onChange={(event_) => updateAction(index, { ...action, url: event_.target.value })} />}
-            {action.type === 'aiJob' && (
-              <>
-                <select className="select" value={action.provider} onChange={(event_) => updateAction(index, { ...action, provider: event_.target.value as typeof action.provider })}>
-                  <option value="any">どれでも</option>
-                  <option value="claude">Claude Code</option>
-                  <option value="codex">Codex</option>
-                  <option value="gemini">Gemini</option>
-                </select>
-                <textarea className="textarea" style={{ minHeight: 80 }} value={action.prompt} onChange={(event_) => updateAction(index, { ...action, prompt: event_.target.value })} />
-                <span className="help">自動化を作った人の AI ランナーが、その人のサブスクで処理します。</span>
-              </>
-            )}
           </div></div>
         ))}
         <button className="btn btn-ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setActions([...actions, defaultAction(hasRecord ? 'comment' : 'webhook', triggerType)])}><Plus /> することを足す</button>
@@ -395,7 +378,7 @@ export const AutomationsPage = () => {
         <img src="/reflex/scenes/hero-iot-to-cloud.svg" alt="" />
         <div>
           <h2>きっかけ → 条件 → すること</h2>
-          <p className="muted">記録の出来事・手での実行・定期・外からの Webhook をきっかけに、項目の変更・記録の作成・Webhook・AI への依頼を順に行います。自動化は作った人の権限で動きます。</p>
+          <p className="muted">記録の出来事・手での実行・定期・外からの Webhook をきっかけに、項目の変更・記録の作成・コメント・Webhook を順に行います。自動化は作った人の権限で動きます。</p>
         </div>
       </div>
       {automations.data?.length === 0 ? (

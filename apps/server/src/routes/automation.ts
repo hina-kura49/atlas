@@ -1,7 +1,6 @@
-import { aiJobInputSchema, AI_PROVIDERS, automationInputSchema, type AutomationInput } from '@bench/shared';
+import { automationInputSchema, type AutomationInput } from '@bench/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { enqueueAiJob } from '../activity.js';
 import { HttpError, requireRole, requireUser } from '../auth.js';
 import { hashToken, newToken, randomSecret } from '../crypto.js';
 import { sql } from '../db.js';
@@ -135,76 +134,4 @@ export const automationRoutes = async (app: FastifyInstance): Promise<void> => {
       where a.id = ${assertUuid(request.params.automationId, '自動化')} and a.workspace_id = ${workspaceId}
       order by r.created_at desc limit 100`;
   });
-
-  // ---- AI の依頼 ----
-
-  app.get<{ Params: WorkspaceParams }>('/ai-jobs', async (request) => {
-    const { workspaceId } = requireRole(request, 'viewer');
-    return sql`
-      select j.id, j.record_id, j.provider, j.used_provider, j.status, j.origin, j.error, j.requested_by, j.created_at, j.finished_at,
-             u.name as requested_by_name, rn.name as runner_name, r.object_key as record_object_key
-      from ai_jobs j join users u on u.id = j.requested_by left join runners rn on rn.id = j.runner_id
-        left join records r on r.id = j.record_id and r.workspace_id = j.workspace_id
-      where j.workspace_id = ${workspaceId} order by j.created_at desc limit 200`;
-  });
-
-  app.get<{ Params: WorkspaceParams & { jobId: string } }>('/ai-jobs/:jobId', async (request) => {
-    const { workspaceId } = requireRole(request, 'viewer');
-    const [job] = await sql`
-      select id, record_id, provider, used_provider, status, origin, prompt, result, error, created_at, finished_at
-      from ai_jobs where id = ${assertUuid(request.params.jobId, '依頼')} and workspace_id = ${workspaceId}`;
-    if (!job) throw new HttpError(404, '依頼が見つかりません');
-    return job;
-  });
-
-  app.post<{ Params: WorkspaceParams }>('/ai-jobs', async (request) => {
-    const { workspaceId } = requireRole(request, 'member');
-    const auth = requireUser(request);
-    const input = parse(aiJobInputSchema, request.body);
-    return enqueueAiJob(workspaceId, input, auth.userId, 'user');
-  });
-
-  app.post<{ Params: WorkspaceParams & { jobId: string } }>('/ai-jobs/:jobId/cancel', async (request) => {
-    const { workspaceId } = requireRole(request, 'member');
-    const auth = requireUser(request);
-    const [row] = await sql`
-      update ai_jobs set status = 'canceled', finished_at = now()
-      where id = ${assertUuid(request.params.jobId, '依頼')} and workspace_id = ${workspaceId}
-        and requested_by = ${auth.userId} and status in ('queued', 'running') returning id`;
-    if (!row) throw new HttpError(404, '取り消せる依頼がありません');
-    return { ok: true };
-  });
-
-  // ---- ランナー（各自の Mac で動き、各自のサブスクの CLI で依頼を処理する） ----
-
-  app.get<{ Params: WorkspaceParams }>('/runners', async (request) => {
-    const { workspaceId } = requireRole(request, 'viewer');
-    return sql`
-      select r.id, r.name, r.providers, r.last_seen_at, r.created_at, r.owner_user_id, u.name as owner_name
-      from runners r join users u on u.id = r.owner_user_id
-      where r.workspace_id = ${workspaceId} order by r.created_at`;
-  });
-
-  app.post<{ Params: WorkspaceParams }>('/runners', async (request) => {
-    const { workspaceId } = requireRole(request, 'member');
-    const auth = requireUser(request);
-    const { name } = parse(z.object({ name: z.string().trim().min(1).max(80) }), request.body);
-    const { token, hash } = newToken('runner');
-    const [row] = await sql<{ id: string }[]>`
-      insert into runners (workspace_id, owner_user_id, name, token_hash) values (${workspaceId}, ${auth.userId}, ${name}, ${hash}) returning id`;
-    return { id: row!.id, token };
-  });
-
-  app.delete<{ Params: WorkspaceParams & { runnerId: string } }>('/runners/:runnerId', async (request) => {
-    const { workspaceId, role } = requireRole(request, 'member');
-    const auth = requireUser(request);
-    const isAdmin = role === 'admin' || role === 'owner';
-    const [row] = await sql`
-      delete from runners where id = ${assertUuid(request.params.runnerId, 'ランナー')} and workspace_id = ${workspaceId}
-        ${isAdmin ? sql`` : sql`and owner_user_id = ${auth.userId}`} returning id`;
-    if (!row) throw new HttpError(404, 'ランナーが見つかりません');
-    return { ok: true };
-  });
-
-  app.get('/ai-providers', async () => AI_PROVIDERS);
 };

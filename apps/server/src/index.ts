@@ -15,7 +15,6 @@ import { automationRoutes, inboundHookRoutes } from './routes/automation.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { mcpRoutes, mcpTokenRoutes } from './routes/mcp.js';
 import { recordRoutes } from './routes/records.js';
-import { runnerApiRoutes } from './routes/runnerApi.js';
 import { workspaceRoutes } from './routes/workspace.js';
 import { assertUuid } from './validation.js';
 
@@ -48,7 +47,6 @@ export const buildApp = async () => {
   await app.register(async (api) => {
     api.addHook('onRequest', resolveAuth);
     await api.register(authRoutes);
-    await api.register(runnerApiRoutes);
     await api.register(inboundHookRoutes);
     await api.register(
       async (scoped) => {

@@ -239,9 +239,6 @@ kbd { font: 500 11px/16px var(--mono); padding: 0 5px; border-radius: 4px; borde
 .dropzone { border: 1px dashed var(--border-control); border-radius: var(--radius-md); padding: 18px; text-align: center; color: var(--text-muted); cursor: pointer; margin-top: 12px; }
 .dropzone.over { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
 
-.ai-card .preset { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 8px; border: none; background: none; border-radius: var(--radius); cursor: pointer; color: var(--text); text-align: left; }
-.ai-card .preset:hover { background: var(--bg-subtle); color: var(--brand); }
-.ai-card .preset svg { width: 14px; height: 14px; color: var(--brand); }
 
 /* ---------- Linear のボード ---------- */
 .lb { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 16px; align-items: flex-start; min-height: 60vh; }

@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 // 記録の変化を「出来事」として残し、自動化・Webhook・タイムラインはすべてこれを読む。
-export const EVENT_TYPES = ['record.created', 'record.updated', 'record.deleted', 'comment.created', 'file.uploaded', 'ai.completed'] as const;
+export const EVENT_TYPES = ['record.created', 'record.updated', 'record.deleted', 'comment.created', 'file.uploaded'] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
-export const ACTOR_KINDS = ['user', 'api', 'automation', 'runner'] as const;
+export const ACTOR_KINDS = ['user', 'api', 'automation'] as const;
 export type ActorKind = (typeof ACTOR_KINDS)[number];
 
 export type BenchEvent = {
@@ -24,21 +24,12 @@ export type BenchEvent = {
   createdAt: string;
 };
 
-export const AI_PROVIDERS = ['claude', 'codex', 'gemini'] as const;
-export type AiProvider = (typeof AI_PROVIDERS)[number];
-
 export const conditionSchema = z.object({
   field: z.string().min(1).max(40),
   op: z.enum(['eq', 'neq', 'in', 'isEmpty', 'isNotEmpty', 'changedTo']),
   value: z.unknown().optional(),
 });
 export type Condition = z.infer<typeof conditionSchema>;
-
-const writeBackSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('comment') }),
-  z.object({ type: z.literal('field'), field: z.string().min(1).max(40) }),
-]);
-export type AiWriteBack = z.infer<typeof writeBackSchema>;
 
 export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('setField'), field: z.string().min(1).max(40), value: z.unknown() }),
@@ -53,12 +44,6 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('comment'), body: z.string().min(1).max(10_000) }),
   z.object({ type: z.literal('webhook'), url: z.string().url().max(2000) }),
   z.object({ type: z.literal('deleteRecord') }),
-  z.object({
-    type: z.literal('aiJob'),
-    provider: z.enum([...AI_PROVIDERS, 'any']).default('any'),
-    prompt: z.string().min(1).max(20_000),
-    writeBack: writeBackSchema.default({ type: 'comment' }),
-  }),
 ]);
 export type AutomationAction = z.infer<typeof actionSchema>;
 
@@ -79,49 +64,3 @@ export const automationInputSchema = z.object({
   actions: z.array(actionSchema).min(1).max(10),
 });
 export type AutomationInput = z.infer<typeof automationInputSchema>;
-
-export const aiJobInputSchema = z.object({
-  recordId: z.string().uuid().nullable().default(null),
-  provider: z.enum([...AI_PROVIDERS, 'any']).default('any'),
-  prompt: z.string().min(1).max(20_000),
-  writeBack: writeBackSchema.default({ type: 'comment' }),
-});
-export type AiJobInput = z.infer<typeof aiJobInputSchema>;
-
-// 記録の画面の「AI に頼む」に並べる定型の依頼
-export const AI_PRESETS: { key: string; label: string; objectKey: string; prompt: string }[] = [
-  {
-    key: 'finding-report',
-    label: '報告書向けに書き直す',
-    objectKey: 'finding',
-    prompt:
-      '次の所見を、依頼元に渡す診断報告書の 1 節として日本語で書き直してください。見出しは「概要」「影響」「再現手順」「対策」。事実にない内容は足さず、不明な点は「要確認」と書いてください。\n\n{{record}}',
-  },
-  {
-    key: 'finding-cvss',
-    label: 'CVSS v3.1 の案を出す',
-    objectKey: 'finding',
-    prompt:
-      '次の所見について、CVSS v3.1 のベクトルと点数の案を 1 つ出し、各指標をそう選んだ理由を 1 行ずつ日本語で書いてください。判断に足りない情報は挙げてください。\n\n{{record}}',
-  },
-  {
-    key: 'finding-next',
-    label: '次に試すことを挙げる',
-    objectKey: 'finding',
-    prompt:
-      'ハードウェアセキュリティの診断者として、次の所見を深めるために次に試すことを、優先度の高い順に 5 つまで日本語で挙げてください。それぞれ、必要な道具と期待する結果を添えてください。\n\n{{record}}',
-  },
-  {
-    key: 'target-plan',
-    label: '診断の計画を立てる',
-    objectKey: 'target',
-    prompt:
-      '次の機器のハードウェア診断の計画を日本語で立ててください。攻撃面ごとに、確かめること・道具・かかる時間の目安を表にしてください。\n\n{{record}}',
-  },
-  {
-    key: 'project-summary',
-    label: '進み具合をまとめる',
-    objectKey: 'project',
-    prompt: '次の案件の状況を、依頼元への週次の報告として日本語で 5 行以内にまとめてください。\n\n{{record}}',
-  },
-];

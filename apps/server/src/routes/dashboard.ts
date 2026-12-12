@@ -37,7 +37,7 @@ export const dashboardRoutes = async (app: FastifyInstance): Promise<void> => {
     const localDay = (column: ReturnType<typeof sql>) => sql`to_char((${column} at time zone ${tz})::date, 'YYYY-MM-DD')`;
     const inRange = (column: ReturnType<typeof sql>) => sql`(${column} at time zone ${tz})::date >= ${since}::date`;
 
-    const [found, closed, tasksDone, aiJobs, todayHours, severity, byProject, taskStatus, overdue] = await Promise.all([
+    const [found, closed, tasksDone, todayHours, severity, byProject, taskStatus, overdue] = await Promise.all([
       sql<{ day: string; count: number }[]>`
         select ${localDay(sql`created_at`)} as day, count(*)::int as count from records
         where workspace_id = ${workspaceId} and object_key = 'finding' and deleted_at is null and ${inRange(sql`created_at`)}
@@ -51,10 +51,6 @@ export const dashboardRoutes = async (app: FastifyInstance): Promise<void> => {
         select ${localDay(sql`created_at`)} as day, count(*)::int as count from events
         where workspace_id = ${workspaceId} and type = 'record.updated' and object_key = 'task'
           and payload->'after'->>'status' = 'done' and ${inRange(sql`created_at`)}
-        group by 1`,
-      sql<{ day: string; count: number }[]>`
-        select ${localDay(sql`created_at`)} as day, count(*)::int as count from ai_jobs
-        where workspace_id = ${workspaceId} and ${inRange(sql`created_at`)}
         group by 1`,
       // 今日と昨日の、時間ごとの動き（記録の作成・変更・コメント・ファイル）
       sql<{ day: string; hour: number; count: number }[]>`
@@ -100,7 +96,6 @@ export const dashboardRoutes = async (app: FastifyInstance): Promise<void> => {
         findingsFound: split(toSeries(found, dates)),
         findingsClosed: split(toSeries(closed, dates)),
         tasksDone: split(toSeries(tasksDone, dates)),
-        aiJobs: split(toSeries(aiJobs, dates)),
       },
       activity: { today: hours(today), yesterday: hours(yesterday) },
       openFindingsBySeverity: severity.map((row) => ({ severity: row.severity, count: Number(row.count) })),

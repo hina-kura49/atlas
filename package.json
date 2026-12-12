@@ -10,7 +10,6 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "db:migrate": "pnpm --filter @bench/server db:migrate",
-    "db:seed": "pnpm --filter @bench/server db:seed",
-    "runner": "pnpm --filter @bench/runner start"
+    "db:seed": "pnpm --filter @bench/server db:seed"
   }
 }

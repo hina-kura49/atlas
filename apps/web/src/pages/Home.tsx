@@ -139,7 +139,6 @@ const METRICS: { key: keyof Dashboard['series']; label: string }[] = [
   { key: 'findingsFound', label: '見つかった所見' },
   { key: 'findingsClosed', label: '閉じた所見' },
   { key: 'tasksDone', label: '終わった作業' },
-  { key: 'aiJobs', label: 'AI への依頼' },
 ];
 
 // 概要の大きなグラフ。指標を選べる
@@ -300,7 +299,6 @@ export const HomePage = () => {
           <MetricCard title="見つかった所見" hint="この期間に作られた所見の数（累計）" to="/o/finding" pair={data.series.findingsFound} data={data} compare={compare} />
           <MetricCard title="閉じた所見" hint="この期間に修正済み・対応しないになった所見の数（累計）" to="/o/finding" pair={data.series.findingsClosed} data={data} compare={compare} />
           <MetricCard title="終わった作業" hint="この期間に完了になった作業の数（累計）" to="/o/task" pair={data.series.tasksDone} data={data} compare={compare} />
-          <MetricCard title="AI への依頼" hint="この期間に AI ランナーへ出した依頼の数（累計）" to="/ai" pair={data.series.aiJobs} data={data} compare={compare} />
           <BarCard title="対応中の所見（深刻度）" hint="いま対応中の所見を深刻度で分けた数" to="/o/finding" total={openFindings}>
             <BarList rows={severityRows} />
           </BarCard>

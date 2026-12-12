@@ -1,6 +1,6 @@
-import { AI_PRESETS, type AutomationTrigger, type FieldDefinition, type ObjectDefinition } from '@bench/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bot, Download, FileText, MessageSquare, Paperclip, Pencil, Play, Plus, Sparkles, Trash2, Workflow, Zap } from 'lucide-react';
+import { type AutomationTrigger, type FieldDefinition, type ObjectDefinition } from '@bench/shared';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Bot, Download, FileText, MessageSquare, Paperclip, Pencil, Play, Plus, Sparkles, Trash2, Workflow } from 'lucide-react';
 import { useEffect, useState, type DragEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, ApiError, type RecordRow, type RelationTitle } from '../api';
@@ -14,8 +14,7 @@ type Detail = { record: RecordRow; backlinks: RecordRow[]; relations: Record<str
 type TimelineEvent = { id: string; type: string; actorKind: string; actorUserId: string | null; payload: Record<string, unknown> & { changed?: string[]; restored?: boolean }; createdAt: string };
 type Comment = { id: string; authorKind: 'user' | 'ai' | 'automation'; authorUserId: string | null; body: string; createdAt: string };
 type FileRow = { id: string; name: string; size: number; sha256: string; createdAt: string };
-type Job = { id: string; provider: string; status: string; error: string | null; createdAt: string };
-type Timeline = { events: TimelineEvent[]; comments: Comment[]; files: FileRow[]; jobs: Job[] };
+type Timeline = { events: TimelineEvent[]; comments: Comment[]; files: FileRow[] };
 type Automation = { id: string; name: string; enabled: boolean; trigger: AutomationTrigger };
 type Tab = 'overview' | 'activity' | 'tasks' | 'files';
 
@@ -58,54 +57,9 @@ const describeEvent = (event: TimelineEvent, object: ObjectDefinition): string =
       return `${(event.payload.changed ?? []).map((key) => object.fields.find((field) => field.key === key)?.label ?? key).join('・')}を変更`;
     case 'file.uploaded':
       return `「${String(event.payload.name ?? '')}」を添付`;
-    case 'ai.completed':
-      return `AI の依頼が${event.payload.status === 'succeeded' ? '完了' : '失敗'}`;
     default:
       return event.type;
   }
-};
-
-const AiCard = ({ record, object }: { record: RecordRow; object: ObjectDefinition }) => {
-  const { workspaceId, canEdit, path } = useWorkspace();
-  const queryClient = useQueryClient();
-  const [custom, setCustom] = useState('');
-  const [provider, setProvider] = useState('any');
-  const [message, setMessage] = useState<string | null>(null);
-  const request = useMutation({
-    mutationFn: (prompt: string) => api(`/w/${workspaceId}/ai-jobs`, { body: { recordId: record.id, provider, prompt, writeBack: { type: 'comment' } } }),
-    onSuccess: () => {
-      setMessage('依頼しました。あなたのランナーが処理すると「動き」に届きます。');
-      setCustom('');
-      void queryClient.invalidateQueries({ queryKey: [workspaceId, 'timeline', record.id] });
-    },
-    onError: (error) => setMessage(error instanceof ApiError ? error.message : '依頼できませんでした'),
-  });
-  if (!canEdit) return null;
-  return (
-    <div className="card ai-card" style={{ marginTop: 24 }}>
-      <div className="card-head">
-        <Sparkles size={15} color="var(--brand)" />
-        <h3>AI に頼む</h3>
-        <select className="select" style={{ marginLeft: 'auto', width: 'auto', height: 26, fontSize: 12 }} value={provider} onChange={(event) => setProvider(event.target.value)}>
-          <option value="any">どれでも</option>
-          <option value="claude">Claude Code</option>
-          <option value="codex">Codex</option>
-          <option value="gemini">Gemini</option>
-        </select>
-      </div>
-      <div className="card-body" style={{ padding: 8 }}>
-        {AI_PRESETS.filter((preset) => preset.objectKey === object.key).map((preset) => (
-          <button key={preset.key} className="preset" disabled={request.isPending} onClick={() => request.mutate(preset.prompt)}><Zap /> {preset.label}</button>
-        ))}
-        <textarea className="textarea" style={{ minHeight: 64, marginTop: 6 }} placeholder="自由に頼む（この記録の内容が添えられます）" value={custom} onChange={(event) => setCustom(event.target.value)} />
-        <div className="row" style={{ marginTop: 8 }}>
-          <button className="btn" disabled={!custom.trim() || request.isPending} onClick={() => request.mutate(custom)}><Bot /> 頼む</button>
-          <Link to={path('/ai')} className="link" style={{ marginLeft: 'auto', fontSize: 12 }}>ランナー</Link>
-        </div>
-        {message && <p className="help" style={{ marginTop: 8 }}>{message}</p>}
-      </div>
-    </div>
-  );
 };
 
 const RelatedTable = ({ object, records, relations }: { object: ObjectDefinition; records: RecordRow[]; relations: Record<string, RelationTitle> }) => {
@@ -146,7 +100,6 @@ export const RecordDetailPage = () => {
   const timeline = useQuery({
     queryKey: [workspaceId, 'timeline', recordId],
     queryFn: () => api<Timeline>(`/w/${workspaceId}/timeline/${recordId}`),
-    refetchInterval: (query) => (query.state.data?.jobs.some((job) => job.status === 'queued' || job.status === 'running') ? 3000 : false),
   });
   const automations = useQuery({ queryKey: [workspaceId, 'automations'], queryFn: () => api<Automation[]>(`/w/${workspaceId}/automations`) });
   const update = useUpdateRecord(objectKey);
@@ -205,7 +158,6 @@ export const RecordDetailPage = () => {
     ...(timeline.data?.events ?? []).map((event) => ({ at: event.createdAt, kind: 'event' as const, event })),
     ...(timeline.data?.comments ?? []).map((item) => ({ at: item.createdAt, kind: 'comment' as const, comment: item })),
   ].sort((left, right) => right.at.localeCompare(left.at));
-  const pendingJobs = (timeline.data?.jobs ?? []).filter((job) => job.status === 'queued' || job.status === 'running');
   const tabs: { key: Tab; label: string; count?: number }[] = [
     { key: 'overview', label: '概要' },
     { key: 'activity', label: '動き', count: timeline.data?.comments.length },
@@ -299,18 +251,12 @@ export const RecordDetailPage = () => {
                 </div>
               )}
               <div className="timeline">
-                {pendingJobs.map((job) => (
-                  <div key={job.id} className="tl-item">
-                    <span className="tl-icon brand"><Bot /></span>
-                    <div><div className="tl-title">AI の依頼を{job.status === 'queued' ? 'ランナー待ち' : '処理中'}</div><div className="tl-time">{fullDate(job.createdAt)}</div></div>
-                  </div>
-                ))}
                 {entries.map((entry) =>
                   entry.kind === 'event' ? (
                     <div key={entry.event.id} className="tl-item">
-                      <span className="tl-icon">{entry.event.actorKind === 'automation' ? <Workflow /> : entry.event.actorKind === 'runner' ? <Bot /> : entry.event.type === 'file.uploaded' ? <Paperclip /> : <Pencil />}</span>
+                      <span className="tl-icon">{entry.event.actorKind === 'automation' ? <Workflow /> : entry.event.actorKind === 'api' ? <Bot /> : entry.event.type === 'file.uploaded' ? <Paperclip /> : <Pencil />}</span>
                       <div>
-                        <div className="tl-title">{entry.event.actorKind === 'automation' ? '自動化' : entry.event.actorKind === 'runner' ? 'AI ランナー' : memberName(entry.event.actorUserId)} が{describeEvent(entry.event, object)}</div>
+                        <div className="tl-title">{entry.event.actorKind === 'automation' ? '自動化' : entry.event.actorKind === 'api' ? `${memberName(entry.event.actorUserId)}（MCP）` : memberName(entry.event.actorUserId)} が{describeEvent(entry.event, object)}</div>
                         <div className="tl-time">{fullDate(entry.event.createdAt)}</div>
                       </div>
                     </div>
@@ -391,7 +337,6 @@ export const RecordDetailPage = () => {
             <div className="k">ID</div><div className="v mono">{identifierOf(object, record)}</div>
             <div className="k">作成</div><div className="v subdued">{fullDate(record.createdAt)}</div>
           </div>
-          <AiCard record={record} object={object} />
         </aside>
       </div>
       {creatingTask && <CreateRecordDialog objectKey="task" initial={creatingTask} onClose={() => setCreatingTask(null)} />}
