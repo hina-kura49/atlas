@@ -1,6 +1,6 @@
-import type { AutomationAction, AutomationTrigger, Condition, EventType } from '@bench/shared';
+import { AUTOMATION_TEMPLATES, type AutomationAction, type AutomationInput, type AutomationTemplate, type AutomationTrigger, type Condition, type EventType } from '@bench/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Clock, Hand, Plus, Radio, Trash2, Webhook, Zap } from 'lucide-react';
+import { Check, Clock, Hand, Plus, Radio, Settings2, Trash2, Webhook, Zap } from 'lucide-react';
 import { useState } from 'react';
 import { api, ApiError } from '../api';
 import { useWorkspace } from '../context';
@@ -112,16 +112,17 @@ const TEMPLATE_HELP: Record<TriggerType, string> = {
   webhook: '届いた JSON を {{payload.<キー>}} で使えます（例: {{payload.title}}・{{payload.device.model}}）',
 };
 
-const AutomationEditor = ({ onClose }: { onClose: () => void }) => {
+const AutomationEditor = ({ onClose, initial }: { onClose: () => void; initial?: AutomationInput }) => {
   const { workspaceId, objects } = useWorkspace();
   const queryClient = useQueryClient();
-  const [name, setName] = useState('');
-  const [triggerType, setTriggerType] = useState<TriggerType>('event');
-  const [event, setEvent] = useState<EventType>('record.created');
-  const [objectKey, setObjectKey] = useState('finding');
-  const [everyMinutes, setEveryMinutes] = useState(1440);
-  const [conditions, setConditions] = useState<Condition[]>([]);
-  const [actions, setActions] = useState<AutomationAction[]>([defaultAction('comment', 'event')]);
+  const start = initial?.trigger;
+  const [name, setName] = useState(initial?.name ?? '');
+  const [triggerType, setTriggerType] = useState<TriggerType>(start?.type ?? 'event');
+  const [event, setEvent] = useState<EventType>(start?.type === 'event' ? start.event : 'record.created');
+  const [objectKey, setObjectKey] = useState(start?.type === 'event' || start?.type === 'manual' ? start.objectKey : 'finding');
+  const [everyMinutes, setEveryMinutes] = useState(start?.type === 'schedule' ? start.everyMinutes : 1440);
+  const [conditions, setConditions] = useState<Condition[]>(initial?.conditions ?? []);
+  const [actions, setActions] = useState<AutomationAction[]>(initial?.actions ?? [defaultAction('comment', 'event')]);
   const [dataText, setDataText] = useState<Record<number, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<{ webhookSecret: string | null; inboundUrl: string | null } | null>(null);
@@ -348,10 +349,59 @@ const RunsDialog = ({ automation, onClose }: { automation: Automation; onClose: 
   );
 };
 
+// ひな形の一覧。そのまま使えるものは 1 回押すだけで作り、設定が要るものは編集画面を開く
+const TemplateGallery = ({ existing, onCustomize }: { existing: string[]; onCustomize: (template: AutomationTemplate) => void }) => {
+  const { workspaceId, objects, isAdmin } = useWorkspace();
+  const queryClient = useQueryClient();
+  const [message, setMessage] = useState<string | null>(null);
+  const use = useMutation({
+    mutationFn: (template: AutomationTemplate) => api(`/w/${workspaceId}/automations`, { body: template.input }),
+    onSuccess: (_result, template) => {
+      setMessage(`「${template.title}」を作りました。`);
+      void queryClient.invalidateQueries({ queryKey: [workspaceId, 'automations'] });
+    },
+    onError: (error) => setMessage(error instanceof ApiError ? error.message : '作れませんでした'),
+  });
+  const available = AUTOMATION_TEMPLATES.filter((template) => template.objectKeys.every((key) => objects.some((object) => object.key === key)));
+  if (!isAdmin || available.length === 0) return null;
+  return (
+    <section className="tpl">
+      <div className="tpl-head">
+        <h2>ひな形から作る</h2>
+        {message && <span className="muted" style={{ fontSize: 13 }}>{message}</span>}
+      </div>
+      <div className="tpl-grid">
+        {available.map((template) => {
+          const added = existing.includes(template.input.name);
+          return (
+            <div key={template.key} className="tpl-card">
+              <img src={template.image} alt="" />
+              <div className="tpl-text">
+                <h3>{template.title}</h3>
+                <p>{template.description}</p>
+              </div>
+              <div className="tpl-foot">
+                {added ? (
+                  <span className="tpl-added"><Check size={14} /> 追加済み</span>
+                ) : template.setup ? (
+                  <button className="btn" title={template.setup} onClick={() => onCustomize(template)}><Settings2 /> 設定して使う</button>
+                ) : (
+                  <button className="btn btn-primary" disabled={use.isPending} onClick={() => use.mutate(template)}><Plus /> 使う</button>
+                )}
+                {!added && !template.setup && <button className="btn btn-ghost" onClick={() => onCustomize(template)}>変えて使う</button>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
+
 export const AutomationsPage = () => {
   const { workspaceId, objects, isAdmin } = useWorkspace();
   const queryClient = useQueryClient();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState<boolean | AutomationInput>(false);
   const [viewingRuns, setViewingRuns] = useState<Automation | null>(null);
   const automations = useQuery({ queryKey: [workspaceId, 'automations'], queryFn: () => api<Automation[]>(`/w/${workspaceId}/automations`) });
   const toggle = useMutation({
@@ -382,9 +432,7 @@ export const AutomationsPage = () => {
         </div>
       </div>
       {automations.data?.length === 0 ? (
-        <Empty image="/reflex/tools/jumper-wires.svg" title="自動化はまだありません">
-          {isAdmin && <button className="btn btn-primary" onClick={() => setEditing(true)}><Plus /> 最初の自動化を作る</button>}
-        </Empty>
+        isAdmin ? null : <Empty image="/reflex/tools/jumper-wires.svg" title="自動化はまだありません" />
       ) : (
         <table className="table">
           <thead>
@@ -421,7 +469,8 @@ export const AutomationsPage = () => {
           </tbody>
         </table>
       )}
-      {editing && <AutomationEditor onClose={() => setEditing(false)} />}
+      <TemplateGallery existing={(automations.data ?? []).map((automation) => automation.name)} onCustomize={(template) => setEditing(template.input)} />
+      {editing && <AutomationEditor initial={typeof editing === 'object' ? editing : undefined} onClose={() => setEditing(false)} />}
       {viewingRuns && <RunsDialog automation={viewingRuns} onClose={() => setViewingRuns(null)} />}
     </div>
   );

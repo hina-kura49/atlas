@@ -617,3 +617,17 @@ button.account.open { background: #efefef; }
 .ws-menu-role { font-size: 12px; color: var(--text-subdued); flex: none; }
 .ws-menu-check { color: var(--brand) !important; }
 .ws-menu-sep { height: 1px; background: var(--border); margin: 6px 4px; }
+
+/* 自動化のひな形 */
+.tpl { margin-top: 36px; }
+.tpl-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.tpl-head h2 { font: 600 16px/24px var(--font); color: var(--text-strong); }
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.tpl-card { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; background: var(--bg); transition: border-color 150ms; }
+.tpl-card:hover { border-color: #d6d1fe; }
+.tpl-card img { width: 64px; height: 58px; object-fit: contain; margin-bottom: 10px; }
+.tpl-text { flex: 1; }
+.tpl-text h3 { font: 600 14px/20px var(--font); color: var(--text-strong); margin-bottom: 4px; }
+.tpl-text p { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.tpl-foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.tpl-added { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--brand); font-weight: 500; }
