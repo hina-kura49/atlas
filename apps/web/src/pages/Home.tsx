@@ -302,7 +302,7 @@ export const HomePage = () => {
             <div className="actions"><button className="link" onClick={() => navigate(path('/o/target'))}>すべて見る</button></div>
           </div>
           <div className="device-strip">
-            {targets.data!.records.slice(0, 8).map((record) => (
+            {targets.data!.records.slice(0, 20).map((record) => (
               <button key={record.id} className="device-card" onClick={() => navigate(path(`/o/target/${record.id}`))}>
                 <img src={deviceArt(record.data.kind)} alt="" />
                 <span className="mono subdued">{identifierOf(targetObject, record)}</span>

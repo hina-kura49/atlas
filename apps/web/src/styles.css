@@ -473,3 +473,8 @@ body { font-size: 13px; line-height: 18px; }
 .ov-list-row:hover { color: var(--brand); }
 .ov-side-head { display: flex; justify-content: space-between; align-items: center; }
 .ov-close { border: none; background: none; color: var(--text-icon); cursor: pointer; padding: 2px; display: inline-flex; }
+
+/* ホームの対象機器: 一列に並べて横にスクロール（カードの端で止まる） */
+.device-strip { display: flex; grid-template-columns: none; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: thin; }
+.device-strip .device-card { flex: 0 0 220px; scroll-snap-align: start; }
+.device-strip .device-card img { height: 150px; }
