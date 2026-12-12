@@ -66,6 +66,21 @@ export const authRoutes = async (app: FastifyInstance): Promise<void> => {
     return { ok: true };
   });
 
+  // ログイン中の人が、新しいワークスペースを作る（Linear のように何個でも。ただし作りすぎは止める）
+  app.post('/api/workspaces', async (request) => {
+    const auth = requireUser(request);
+    const { name } = parse(z.object({ name: z.string().trim().min(1, '名前を入れてください').max(80) }), request.body);
+    const [owned] = await sql<{ count: number }[]>`select count(*)::int as count from members where user_id = ${auth.userId} and role = 'owner'`;
+    if ((owned?.count ?? 0) >= 20) throw new HttpError(400, '持ち主になれるワークスペースは 20 個までです');
+    const workspaceId = await sql.begin(async (tx) => {
+      const [workspace] = await tx<{ id: string }[]>`insert into workspaces (name) values (${name}) returning id`;
+      await tx`insert into members (workspace_id, user_id, role) values (${workspace!.id}, ${auth.userId}, 'owner')`;
+      await seedStandardObjects(tx, workspace!.id);
+      return workspace!.id;
+    });
+    return { workspaceId };
+  });
+
   app.get('/api/me', async (request) => {
     const auth = requireUser(request);
     const [user] = await sql<{ id: string; email: string; name: string }[]>`select id, email, name from users where id = ${auth.userId}`;

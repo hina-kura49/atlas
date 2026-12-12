@@ -1,11 +1,11 @@
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { Command } from 'cmdk';
-import { ChevronDown, House, LogOut, Plus, Search, Settings, Workflow } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Check, ChevronDown, House, LogOut, Plus, Search, Settings, Workflow } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router';
-import { api, type RecordList } from '../api';
+import { api, ApiError, type RecordList } from '../api';
 import { useWorkspace } from '../context';
-import { identifierOf, objectIcon, titleOf } from '../ui';
+import { Dialog, identifierOf, objectIcon, Popover, titleOf } from '../ui';
 import { ProgressRing, useProjectProgress } from '../projects';
 import { CreateRecordDialog, useRecords } from './RecordList';
 
@@ -68,14 +68,98 @@ const CommandPalette = ({ onClose, onCreate }: { onClose: () => void; onCreate: 
 
 const ROLE_LABEL: Record<string, string> = { owner: '所有者', admin: '管理者', member: 'メンバー', viewer: '閲覧のみ' };
 
+// ワークスペースの頭文字の四角。名前から色を決めるので、同じワークスペースはいつも同じ色
+const WS_COLORS = ['#533afd', '#0e7490', '#b45309', '#15803d', '#be185d', '#4338ca', '#0f766e', '#a21caf'];
+const WorkspaceMark = ({ name, size = 22 }: { name: string; size?: number }) => {
+  const hash = [...name].reduce((total, char) => total + char.codePointAt(0)!, 0);
+  return (
+    <span className="ws-mark" style={{ width: size, height: size, background: WS_COLORS[hash % WS_COLORS.length], fontSize: size * 0.5 }}>
+      {[...name.trim()][0]?.toUpperCase() ?? '?'}
+    </span>
+  );
+};
+
+// Linear のようなワークスペースの切り替え。ここから新しく作れる
+const WorkspaceSwitcher = () => {
+  const { workspaceId, me, role } = useWorkspace();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [creating, setCreating] = useState(false);
+  const [name, setName] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const workspace = me.workspaces.find((candidate) => candidate.id === workspaceId);
+  const create = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await api<{ workspaceId: string }>('/workspaces', { body: { name } });
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      setCreating(false);
+      setName('');
+      navigate(`/w/${result.workspaceId}?welcome=1`);
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : '作れませんでした');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <Popover
+        trigger={(toggle, open) => (
+          <button className={`account ${open ? 'open' : ''}`} onClick={toggle} aria-label="ワークスペースを切り替える">
+            <WorkspaceMark name={workspace?.name ?? ''} />
+            <span className="account-text">
+              <span className="account-name">{workspace?.name}</span>
+              <span className="account-role">{ROLE_LABEL[role]}</span>
+            </span>
+            <ChevronDown size={14} className="account-chevron" />
+          </button>
+        )}
+      >
+        {(close) => (
+          <div className="ws-menu">
+            <div className="ws-menu-email">{me.user.email}</div>
+            {me.workspaces.map((candidate) => (
+              <button key={candidate.id} className="ws-menu-item" onClick={() => { close(); navigate(`/w/${candidate.id}`); }}>
+                <WorkspaceMark name={candidate.name} size={20} />
+                <span className="ws-menu-name">{candidate.name}</span>
+                <span className="ws-menu-role">{ROLE_LABEL[candidate.role]}</span>
+                {candidate.id === workspaceId && <Check size={14} className="ws-menu-check" />}
+              </button>
+            ))}
+            <div className="ws-menu-sep" />
+            <button className="ws-menu-item" onClick={() => { close(); setCreating(true); }}><Plus size={16} /> ワークスペースを作る</button>
+          </div>
+        )}
+      </Popover>
+      {creating && (
+        <Dialog
+          title="ワークスペースを作る"
+          onClose={() => setCreating(false)}
+          footer={<><button className="btn" onClick={() => setCreating(false)}>やめる</button><button className="btn btn-primary" form="new-workspace" disabled={busy || !name.trim()}>作る</button></>}
+        >
+          <form id="new-workspace" onSubmit={create}>
+            <p className="muted" style={{ marginBottom: 12 }}>チームや会社、お客さんごとに分けて使えます。案件・所見・メンバー・自動化は、ワークスペースごとに別々です。</p>
+            <label className="label" htmlFor="workspace-name">名前</label>
+            <input id="workspace-name" className="input" autoFocus maxLength={80} placeholder="例: Reflex 診断チーム" value={name} onChange={(event) => setName(event.target.value)} />
+            {error && <div className="error" style={{ marginTop: 10 }}>{error}</div>}
+          </form>
+        </Dialog>
+      )}
+    </>
+  );
+};
+
 export const Shell = () => {
-  const { me, workspaceId, objects, path, role } = useWorkspace();
+  const { me, objects, path } = useWorkspace();
   const { objectKey } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [creating, setCreating] = useState<string | null>(null);
-  const workspace = me.workspaces.find((candidate) => candidate.id === workspaceId);
   const projectList = useRecords('project', { filters: [{ field: 'status', op: 'in', value: ['proposal', 'active', 'reporting'] }], sorts: [{ field: 'startDate', direction: 'desc' }] });
   const projects = objects.some((object) => object.key === 'project') ? (projectList.data?.records ?? []).slice(0, 8) : [];
   const progressOf = useProjectProgress();
@@ -109,16 +193,7 @@ export const Shell = () => {
             <img src="/logo.svg" alt="" width={26} height={26} />
             <span>Reflex Atlas</span>
           </div>
-          <label className="account">
-            <span className="account-text">
-              <span className="account-name">{workspace?.name}</span>
-              <span className="account-role">{ROLE_LABEL[role]}</span>
-            </span>
-            <ChevronDown size={14} className="account-chevron" />
-            <select value={workspaceId} onChange={(event) => navigate(`/w/${event.target.value}`)} aria-label="ワークスペース">
-              {me.workspaces.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-            </select>
-          </label>
+          <WorkspaceSwitcher />
           <NavLink end to={path('')} className="nav-item"><House /> ホーム</NavLink>
           {objects.map((object) => {
             const Icon = objectIcon(object);

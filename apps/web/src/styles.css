@@ -602,3 +602,18 @@ body { font-size: 13px; line-height: 18px; }
 .nav-section { margin: 26px 10px 6px; }
 .sidebar-foot { padding-top: 20px; }
 .sidebar .account { margin-bottom: 10px; }
+
+/* ワークスペースの切り替え（Linear のようなメニュー） */
+.sidebar .popover-anchor { position: relative; }
+button.account { width: 100%; background: none; font: inherit; text-align: left; cursor: pointer; }
+button.account.open { background: #efefef; }
+.ws-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: #fff; font-weight: 700; line-height: 1; }
+.sidebar .popover { left: 0; right: 0; width: auto; min-width: 0; padding: 6px; }
+.ws-menu-email { padding: 6px 8px 8px; font-size: 12px; color: var(--text-subdued); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 8px; border: none; background: none; border-radius: var(--radius); font: inherit; font-size: 13px; color: var(--text); cursor: pointer; text-align: left; }
+.ws-menu-item:hover { background: var(--bg-subtle); }
+.ws-menu-item svg { color: var(--text-icon); flex: none; }
+.ws-menu-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.ws-menu-role { font-size: 12px; color: var(--text-subdued); flex: none; }
+.ws-menu-check { color: var(--brand) !important; }
+.ws-menu-sep { height: 1px; background: var(--border); margin: 6px 4px; }
