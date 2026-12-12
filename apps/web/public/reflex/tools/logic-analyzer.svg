@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="Logic analyzer with a waveform">
+  <title>Logic analyzer with a waveform</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-lav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efebff"/><stop offset="1" stop-color="#c7bcf8"/></linearGradient><linearGradient id="rx-purple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b86ff"/><stop offset="1" stop-color="#6d58f0"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M110 7 L50 37 L50 79 L110 49Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M46 35 L50 37 L50 79 L46 77Z" fill="#cbc1f8" stroke="#cbc1f8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M106 5 L110 7 L50 37 L46 35Z" fill="url(#rx-lav)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path transform="matrix(1 -.5 0 1 54 39)" d="M0 20 L5.2 20 L5.2 8 L10.4 8 L10.4 8 L15.6 8 L15.6 20 L20.8 20 L20.8 8 L26 8 L26 20 L31.2 20 L31.2 20 L36.4 20 L36.4 8 L41.6 8 L41.6 8 L46.8 8 L46.8 20 L52 20" fill="none" stroke="#6d58f0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path transform="matrix(1 -.5 0 1 54 39)" d="M0 32 H8 V26 H20 V32 H30 V26 H36 V32 H52" fill="none" stroke="#ff4d6d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M142 121 L102 141 L102 155 L142 135Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M42 111 L102 141 L102 155 L42 125Z" fill="#7461f0" stroke="#7461f0" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M82 91 L142 121 L102 141 L42 111Z" fill="url(#rx-purple)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M82 100.8 L116 117.8 L96 127.8 L62 110.8Z" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity=".6"/>
+  <ellipse cx="126" cy="120.8" rx="3.4" ry="1.7" fill="#2ee6a8"/>
+  <path transform="matrix(1 .5 -1 .5 76 107.7)" d="M0 0 h5 v-5 h6 v5 h4 v-5 h8 v5 h5" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M136 132 C146 136 160 144 166 162" fill="none" stroke="#ff4d6d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="163" y="160" width="6" height="10" rx="3" fill="#ff4d6d"/>
+  <path d="M166 170 v4" stroke="#c9c1ee" stroke-width="2" stroke-linecap="round"/>
+  <path d="M127 136.5 C137 140.5 153 146.5 159 164.5" fill="none" stroke="#ff7a93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="156" y="162.5" width="6" height="10" rx="3" fill="#ff7a93"/>
+  <path d="M159 172.5 v4" stroke="#c9c1ee" stroke-width="2" stroke-linecap="round"/>
+  <path d="M118 141 C128 145 146 149 152 167" fill="none" stroke="#e23a5c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="149" y="165" width="6" height="10" rx="3" fill="#e23a5c"/>
+  <path d="M152 175 v4" stroke="#c9c1ee" stroke-width="2" stroke-linecap="round"/>
+  <path d="M109 145.5 C119 149.5 139 151.5 145 169.5" fill="none" stroke="#6d58f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="142" y="167.5" width="6" height="10" rx="3" fill="#6d58f0"/>
+  <path d="M145 177.5 v4" stroke="#c9c1ee" stroke-width="2" stroke-linecap="round"/>
+</svg>

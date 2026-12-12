@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="I2C EEPROM (DIP-8) on a breakout board">
+  <title>I2C EEPROM (DIP-8) on a breakout board</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d4ad8"/><stop offset="1" stop-color="#4433b8"/></linearGradient><linearGradient id="rx-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efecff"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M174 119 L114 149 L114 153 L174 123Z" fill="#dcd5f7" stroke="#dcd5f7" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M26 105 L114 149 L114 153 L26 109Z" fill="#ece8fb" stroke="#ece8fb" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M86 75 L174 119 L114 149 L26 105Z" fill="url(#rx-top)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <ellipse cx="98" cy="98" rx="2.8" ry="1.4" fill="#dcd5f7"/>
+  <ellipse cx="72" cy="111" rx="2.8" ry="1.4" fill="#dcd5f7"/>
+  <ellipse cx="108" cy="103" rx="2.8" ry="1.4" fill="#dcd5f7"/>
+  <ellipse cx="82" cy="116" rx="2.8" ry="1.4" fill="#dcd5f7"/>
+  <ellipse cx="118" cy="108" rx="2.8" ry="1.4" fill="#dcd5f7"/>
+  <ellipse cx="92" cy="121" rx="2.8" ry="1.4" fill="#dcd5f7"/>
+  <ellipse cx="128" cy="113" rx="2.8" ry="1.4" fill="#dcd5f7"/>
+  <ellipse cx="102" cy="126" rx="2.8" ry="1.4" fill="#dcd5f7"/>
+  <path d="M134 107 L114 117 L114 126 L134 116Z" fill="#342992" stroke="#342992" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M66 93 L114 117 L114 126 L66 102Z" fill="#4033ad" stroke="#4033ad" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M86 83 L134 107 L114 117 L66 93Z" fill="url(#rx-chip)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M76.6 103.3 L73.6 104.8 L73.6 111.8 L76.6 110.3Z" fill="#c3bbea"/>
+  <path d="M70.4 103.2 L73.6 104.8 L73.6 111.8 L70.4 110.2Z" fill="#d9d3f4"/>
+  <path d="M73.4 101.7 L76.6 103.3 L73.6 104.8 L70.4 103.2Z" fill="#f3f0ff"/>
+  <path d="M86.6 108.3 L83.6 109.8 L83.6 116.8 L86.6 115.3Z" fill="#c3bbea"/>
+  <path d="M80.4 108.2 L83.6 109.8 L83.6 116.8 L80.4 115.2Z" fill="#d9d3f4"/>
+  <path d="M83.4 106.7 L86.6 108.3 L83.6 109.8 L80.4 108.2Z" fill="#f3f0ff"/>
+  <path d="M96.6 113.3 L93.6 114.8 L93.6 121.8 L96.6 120.3Z" fill="#c3bbea"/>
+  <path d="M90.4 113.2 L93.6 114.8 L93.6 121.8 L90.4 120.2Z" fill="#d9d3f4"/>
+  <path d="M93.4 111.7 L96.6 113.3 L93.6 114.8 L90.4 113.2Z" fill="#f3f0ff"/>
+  <path d="M106.6 118.3 L103.6 119.8 L103.6 126.8 L106.6 125.3Z" fill="#c3bbea"/>
+  <path d="M100.4 118.2 L103.6 119.8 L103.6 126.8 L100.4 125.2Z" fill="#d9d3f4"/>
+  <path d="M103.4 116.7 L106.6 118.3 L103.6 119.8 L100.4 118.2Z" fill="#f3f0ff"/>
+  <ellipse cx="80" cy="89.9" rx="4.2" ry="2.1" fill="#4033ad"/>
+  <text transform="matrix(1 .5 -1 .5 84 95.9)" x="0" y="0" font-family="JetBrains Mono,ui-monospace,Menlo,Consolas,monospace" font-size="7.5" font-weight="700" fill="#8b77ff">24C02</text>
+  <path d="M159 116.5 L119 136.5 L119 141.5 L159 121.5Z" fill="#342992" stroke="#342992" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M112 133 L119 136.5 L119 141.5 L112 138Z" fill="#4033ad" stroke="#4033ad" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M152 113 L159 116.5 L119 136.5 L112 133Z" fill="#4f3fc9" stroke="#4f3fc9" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M150.5 117.2 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M140.5 122.2 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M130.5 127.2 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M120.5 132.2 v-11" stroke="#c9c1ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M47 102.5 L42 105 L42 108 L47 105.5Z" fill="#1fc48e"/>
+  <path d="M37 102.5 L42 105 L42 108 L37 105.5Z" fill="#2ee6a8"/>
+  <path d="M42 100 L47 102.5 L42 105 L37 102.5Z" fill="#7ff2c9"/>
+</svg>

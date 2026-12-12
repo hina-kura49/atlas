@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="eMMC lifted for a chip-off read">
+  <title>eMMC lifted for a chip-off read</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-board" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ece7ff"/><stop offset="1" stop-color="#cfc5fa"/></linearGradient><linearGradient id="rx-chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d4ad8"/><stop offset="1" stop-color="#4433b8"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M186 122 L106 162 L106 167 L186 127Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M14 116 L106 162 L106 167 L14 121Z" fill="#cbc1f8" stroke="#cbc1f8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M94 76 L186 122 L106 162 L14 116Z" fill="url(#rx-board)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M98 99.9 L138 119.9 L102 137.9 L62 117.9Z" fill="#cbc1f8" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
+  <ellipse cx="97" cy="106.3" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="89.6" cy="110" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="82.2" cy="113.7" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="74.8" cy="117.4" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="104" cy="109.8" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="96.6" cy="113.5" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="89.2" cy="117.2" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="81.8" cy="120.9" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="111" cy="113.3" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="103.6" cy="117" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="96.2" cy="120.7" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="88.8" cy="124.4" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="118" cy="116.8" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="110.6" cy="120.5" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="103.2" cy="124.2" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="95.8" cy="127.9" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="125" cy="120.3" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="117.6" cy="124" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="110.2" cy="127.7" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <ellipse cx="102.8" cy="131.4" rx="2.3" ry="1.1" fill="#c9c1ee"/>
+  <path d="M96 84.4 L92.4 86.2 L92.4 88.8 L96 87Z" fill="#8574e6"/>
+  <path d="M86.4 83.2 L92.4 86.2 L92.4 88.8 L86.4 85.8Z" fill="#9d8ef0"/>
+  <path d="M90 81.4 L96 84.4 L92.4 86.2 L86.4 83.2Z" fill="#b7aaf6"/>
+  <path d="M91.4 81.9 L87.8 83.7 L87.8 86.5 L91.4 84.7Z" fill="#c3bbea"/>
+  <path d="M86.4 83 L87.8 83.7 L87.8 86.5 L86.4 85.8Z" fill="#d9d3f4"/>
+  <path d="M90 81.2 L91.4 81.9 L87.8 83.7 L86.4 83Z" fill="#f3f0ff"/>
+  <path d="M96 84.2 L92.4 86 L92.4 88.8 L96 87Z" fill="#c3bbea"/>
+  <path d="M91 85.3 L92.4 86 L92.4 88.8 L91 88.1Z" fill="#d9d3f4"/>
+  <path d="M94.6 83.5 L96 84.2 L92.4 86 L91 85.3Z" fill="#f3f0ff"/>
+  <path d="M166 117.4 L162.4 119.2 L162.4 121.8 L166 120Z" fill="#8574e6"/>
+  <path d="M156.4 116.2 L162.4 119.2 L162.4 121.8 L156.4 118.8Z" fill="#9d8ef0"/>
+  <path d="M160 114.4 L166 117.4 L162.4 119.2 L156.4 116.2Z" fill="#b7aaf6"/>
+  <path d="M161.4 114.9 L157.8 116.7 L157.8 119.5 L161.4 117.7Z" fill="#c3bbea"/>
+  <path d="M156.4 116 L157.8 116.7 L157.8 119.5 L156.4 118.8Z" fill="#d9d3f4"/>
+  <path d="M160 114.2 L161.4 114.9 L157.8 116.7 L156.4 116Z" fill="#f3f0ff"/>
+  <path d="M166 117.2 L162.4 119 L162.4 121.8 L166 120Z" fill="#c3bbea"/>
+  <path d="M161 118.3 L162.4 119 L162.4 121.8 L161 121.1Z" fill="#d9d3f4"/>
+  <path d="M164.6 116.5 L166 117.2 L162.4 119 L161 118.3Z" fill="#f3f0ff"/>
+  <path d="M110 147.4 L106.4 149.2 L106.4 151.8 L110 150Z" fill="#8574e6"/>
+  <path d="M100.4 146.2 L106.4 149.2 L106.4 151.8 L100.4 148.8Z" fill="#9d8ef0"/>
+  <path d="M104 144.4 L110 147.4 L106.4 149.2 L100.4 146.2Z" fill="#b7aaf6"/>
+  <path d="M105.4 144.9 L101.8 146.7 L101.8 149.5 L105.4 147.7Z" fill="#c3bbea"/>
+  <path d="M100.4 146 L101.8 146.7 L101.8 149.5 L100.4 148.8Z" fill="#d9d3f4"/>
+  <path d="M104 144.2 L105.4 144.9 L101.8 146.7 L100.4 146Z" fill="#f3f0ff"/>
+  <path d="M110 147.2 L106.4 149 L106.4 151.8 L110 150Z" fill="#c3bbea"/>
+  <path d="M105 148.3 L106.4 149 L106.4 151.8 L105 151.1Z" fill="#d9d3f4"/>
+  <path d="M108.6 146.5 L110 147.2 L106.4 149 L105 148.3Z" fill="#f3f0ff"/>
+  <path d="M66 118 L66 85" stroke="#8b77ff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <path d="M102 136 L102 103" stroke="#8b77ff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <path d="M134 82 L102 98 L102 103 L134 87Z" fill="#342992" stroke="#342992" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M66 80 L102 98 L102 103 L66 85Z" fill="#4033ad" stroke="#4033ad" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M98 64 L134 82 L102 98 L66 80Z" fill="url(#rx-chip)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <ellipse cx="98" cy="69.9" rx="2.5" ry="1.3" fill="#4033ad"/>
+  <text transform="matrix(1 .5 -1 .5 88 78.9)" x="0" y="0" font-family="JetBrains Mono,ui-monospace,Menlo,Consolas,monospace" font-size="8" font-weight="700" fill="#8b77ff">eMMC</text>
+  <path d="M152 94 v-18 m-6 6 l6 -6 l6 6" fill="none" stroke="#ff4d6d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

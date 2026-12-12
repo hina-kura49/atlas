@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="Smart speaker">
+  <title>Smart speaker</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-deep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a796ff"/><stop offset="1" stop-color="#7a66f2"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M57.6 80 V142 A42.4 21.2 0 0 0 142.4 142 V80Z" fill="#cbc1f8"/>
+  <path d="M100 101.2 V163.2 A42.4 21.2 0 0 0 142.4 142 V80 A42.4 21.2 0 0 1 100 101.2Z" fill="#b3a6f2"/>
+  <ellipse cx="100" cy="80" rx="42.4" ry="21.2" fill="url(#rx-deep)" stroke="#ffffff" stroke-opacity=".85"/>
+  <path d="M60.6 132 A39.4 19.7 0 0 0 139.4 132" fill="none" stroke="#e3ddfd" stroke-width="1.6" stroke-dasharray="1.5 4" stroke-linecap="round" opacity=".9"/>
+  <path d="M60.6 125 A39.4 19.7 0 0 0 139.4 125" fill="none" stroke="#e3ddfd" stroke-width="1.6" stroke-dasharray="1.5 4" stroke-linecap="round" opacity=".9"/>
+  <path d="M60.6 118 A39.4 19.7 0 0 0 139.4 118" fill="none" stroke="#e3ddfd" stroke-width="1.6" stroke-dasharray="1.5 4" stroke-linecap="round" opacity=".9"/>
+  <path d="M60.6 111 A39.4 19.7 0 0 0 139.4 111" fill="none" stroke="#e3ddfd" stroke-width="1.6" stroke-dasharray="1.5 4" stroke-linecap="round" opacity=".9"/>
+  <path d="M60.6 104 A39.4 19.7 0 0 0 139.4 104" fill="none" stroke="#e3ddfd" stroke-width="1.6" stroke-dasharray="1.5 4" stroke-linecap="round" opacity=".9"/>
+  <path d="M60.6 97 A39.4 19.7 0 0 0 139.4 97" fill="none" stroke="#e3ddfd" stroke-width="1.6" stroke-dasharray="1.5 4" stroke-linecap="round" opacity=".9"/>
+  <path d="M60.6 90 A39.4 19.7 0 0 0 139.4 90" fill="none" stroke="#e3ddfd" stroke-width="1.6" stroke-dasharray="1.5 4" stroke-linecap="round" opacity=".9"/>
+  <ellipse cx="100" cy="80" rx="31.1" ry="15.6" fill="none" stroke="#8b77ff" stroke-width="4" stroke-opacity=".5"/>
+  <ellipse cx="100" cy="80" rx="31.1" ry="15.6" fill="none" stroke="#ffffff" stroke-width="1.6"/>
+  <ellipse cx="88" cy="80" rx="2.6" ry="3.4" fill="#ffffff"/>
+  <ellipse cx="112" cy="80" rx="2.6" ry="3.4" fill="#ffffff"/>
+  <path d="M162 92 a10 10 0 0 1 0 20" fill="none" stroke="#8b77ff" stroke-width="2.4" stroke-linecap="round" opacity="1.0"/>
+  <path d="M168 84 a18 18 0 0 1 0 36" fill="none" stroke="#8b77ff" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+</svg>

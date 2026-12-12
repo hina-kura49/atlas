@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="Warning sign">
+  <title>Warning sign</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-alert" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8aa0"/><stop offset="1" stop-color="#e23a5c"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path transform="matrix(1 .5 0 1 66 7)" d="M36 6 Q42 -3 48 6 L82 66 Q87 76 76 76 H8 Q-3 76 2 66Z" fill="#e23a5c" stroke="#e23a5c" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 65 7.5)" d="M36 6 Q42 -3 48 6 L82 66 Q87 76 76 76 H8 Q-3 76 2 66Z" fill="#e23a5c" stroke="#e23a5c" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 64 8)" d="M36 6 Q42 -3 48 6 L82 66 Q87 76 76 76 H8 Q-3 76 2 66Z" fill="#e23a5c" stroke="#e23a5c" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 63 8.5)" d="M36 6 Q42 -3 48 6 L82 66 Q87 76 76 76 H8 Q-3 76 2 66Z" fill="#e23a5c" stroke="#e23a5c" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 62 9)" d="M36 6 Q42 -3 48 6 L82 66 Q87 76 76 76 H8 Q-3 76 2 66Z" fill="#e23a5c" stroke="#e23a5c" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 61 9.5)" d="M36 6 Q42 -3 48 6 L82 66 Q87 76 76 76 H8 Q-3 76 2 66Z" fill="#e23a5c" stroke="#e23a5c" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 60 10)" d="M36 6 Q42 -3 48 6 L82 66 Q87 76 76 76 H8 Q-3 76 2 66Z" fill="#e23a5c" stroke="#e23a5c" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 59 10.5)" d="M36 6 Q42 -3 48 6 L82 66 Q87 76 76 76 H8 Q-3 76 2 66Z" fill="#e23a5c" stroke="#e23a5c" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 58 11)" d="M36 6 Q42 -3 48 6 L82 66 Q87 76 76 76 H8 Q-3 76 2 66Z" fill="url(#rx-alert)" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 58 11)" d="M42 28 V52" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <circle transform="matrix(1 .5 0 1 58 11)" cx="42" cy="65" r="4.6" fill="#ffffff"/>
+</svg>

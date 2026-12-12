@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="Breadboard with jumper wires">
+  <title>Breadboard with jumper wires</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efecff"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M192 130 L124 164 L124 172 L192 138Z" fill="#dcd5f7" stroke="#dcd5f7" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M8 106 L124 164 L124 172 L8 114Z" fill="#ece8fb" stroke="#ece8fb" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M76 72 L192 130 L124 164 L8 106Z" fill="url(#rx-top)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M48 89.9 L156 143.9 L152 145.9 L44 91.9Z" fill="#dcd5f7" stroke-linejoin="round"/>
+  <ellipse cx="78" cy="80.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="84" cy="83.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="90" cy="86.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="96" cy="89.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="102" cy="92.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="108" cy="95.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="114" cy="98.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="120" cy="101.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="126" cy="104.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="132" cy="107.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="138" cy="110.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="144" cy="113.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="150" cy="116.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="156" cy="119.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="162" cy="122.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="168" cy="125.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="174" cy="128.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="72" cy="83.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="78" cy="86.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="84" cy="89.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="90" cy="92.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="96" cy="95.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="102" cy="98.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="108" cy="101.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="114" cy="104.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="120" cy="107.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="126" cy="110.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="132" cy="113.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="138" cy="116.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="144" cy="119.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="150" cy="122.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="156" cy="125.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="162" cy="128.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="168" cy="131.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="66" cy="86.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="72" cy="89.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="78" cy="92.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="84" cy="95.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="90" cy="98.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="96" cy="101.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="102" cy="104.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="108" cy="107.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="114" cy="110.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="120" cy="113.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="126" cy="116.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="132" cy="119.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="138" cy="122.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="144" cy="125.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="150" cy="128.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="156" cy="131.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="162" cy="134.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="60" cy="89.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="66" cy="92.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="72" cy="95.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="78" cy="98.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="84" cy="101.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="90" cy="104.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="96" cy="107.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="102" cy="110.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="108" cy="113.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="114" cy="116.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="120" cy="119.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="126" cy="122.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="132" cy="125.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="138" cy="128.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="144" cy="131.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="150" cy="134.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="156" cy="137.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="44" cy="97.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="50" cy="100.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="56" cy="103.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="62" cy="106.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="68" cy="109.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="74" cy="112.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="80" cy="115.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="86" cy="118.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="92" cy="121.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="98" cy="124.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="104" cy="127.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="110" cy="130.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="116" cy="133.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="122" cy="136.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="128" cy="139.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="134" cy="142.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="140" cy="145.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="38" cy="100.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="44" cy="103.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="50" cy="106.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="56" cy="109.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="62" cy="112.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="68" cy="115.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="74" cy="118.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="80" cy="121.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="86" cy="124.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="92" cy="127.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="98" cy="130.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="104" cy="133.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="110" cy="136.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="116" cy="139.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="122" cy="142.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="128" cy="145.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="134" cy="148.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="32" cy="103.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="38" cy="106.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="44" cy="109.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="50" cy="112.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="56" cy="115.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="62" cy="118.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="68" cy="121.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="74" cy="124.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="80" cy="127.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="86" cy="130.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="92" cy="133.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="98" cy="136.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="104" cy="139.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="110" cy="142.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="116" cy="145.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="122" cy="148.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="128" cy="151.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="26" cy="106.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="32" cy="109.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="38" cy="112.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="44" cy="115.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="50" cy="118.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="56" cy="121.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="62" cy="124.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="68" cy="127.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="74" cy="130.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="80" cy="133.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="86" cy="136.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="92" cy="139.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="98" cy="142.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="104" cy="145.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="110" cy="148.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="116" cy="151.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <ellipse cx="122" cy="154.9" rx="1.8" ry="0.9" fill="#cbc1f8"/>
+  <path d="M78 87 C78 55.6 62 81.6 62 113" fill="none" stroke="#ff4d6d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="75.6" y="80" width="4.8" height="7" rx="1.4" fill="#4f3fc9"/>
+  <rect x="59.6" y="106" width="4.8" height="7" rx="1.4" fill="#4f3fc9"/>
+  <path d="M96 90 C96 53.2 132 71.2 132 108" fill="none" stroke="#6d58f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="93.6" y="83" width="4.8" height="7" rx="1.4" fill="#4f3fc9"/>
+  <rect x="129.6" y="101" width="4.8" height="7" rx="1.4" fill="#4f3fc9"/>
+  <path d="M96 108 C96 73 98 102 98 137" fill="none" stroke="#2ee6a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="93.6" y="101" width="4.8" height="7" rx="1.4" fill="#4f3fc9"/>
+  <rect x="95.6" y="130" width="4.8" height="7" rx="1.4" fill="#4f3fc9"/>
+  <path d="M126 117 C126 83.8 128 106.8 128 140" fill="none" stroke="#ff7a93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="123.6" y="110" width="4.8" height="7" rx="1.4" fill="#4f3fc9"/>
+  <rect x="125.6" y="133" width="4.8" height="7" rx="1.4" fill="#4f3fc9"/>
+  <path d="M150 123 C150 93.4 116 122.4 116 152" fill="none" stroke="#e23a5c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="147.6" y="116" width="4.8" height="7" rx="1.4" fill="#4f3fc9"/>
+  <rect x="113.6" y="145" width="4.8" height="7" rx="1.4" fill="#4f3fc9"/>
+  <path d="M180 124 L174 127 L174 131 L180 128Z" fill="#1fc48e"/>
+  <path d="M168 124 L174 127 L174 131 L168 128Z" fill="#2ee6a8"/>
+  <path d="M174 121 L180 124 L174 127 L168 124Z" fill="#7ff2c9"/>
+</svg>

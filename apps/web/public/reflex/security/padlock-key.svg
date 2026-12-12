@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="Padlock and key">
+  <title>Padlock and key</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-deep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a796ff"/><stop offset="1" stop-color="#7a66f2"/></linearGradient><linearGradient id="rx-purple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b86ff"/><stop offset="1" stop-color="#6d58f0"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path transform="matrix(1 .5 -1 .5 134 120)" d="M0 10 A10 10 0 1 0 20 10 A10 10 0 1 0 0 10Z M6 10 A4 4 0 1 0 14 10 A4 4 0 1 0 6 10Z M19 7 H52 V13 H48 V19 H43 V13 H38 V18 H33 V13 H19Z" fill-rule="evenodd" fill="#8574e6"/>
+  <path transform="matrix(1 .5 -1 .5 134 119)" d="M0 10 A10 10 0 1 0 20 10 A10 10 0 1 0 0 10Z M6 10 A4 4 0 1 0 14 10 A4 4 0 1 0 6 10Z M19 7 H52 V13 H48 V19 H43 V13 H38 V18 H33 V13 H19Z" fill-rule="evenodd" fill="#8574e6"/>
+  <path transform="matrix(1 .5 -1 .5 134 118)" d="M0 10 A10 10 0 1 0 20 10 A10 10 0 1 0 0 10Z M6 10 A4 4 0 1 0 14 10 A4 4 0 1 0 6 10Z M19 7 H52 V13 H48 V19 H43 V13 H38 V18 H33 V13 H19Z" fill-rule="evenodd" fill="#8574e6"/>
+  <path transform="matrix(1 .5 -1 .5 134 117)" d="M0 10 A10 10 0 1 0 20 10 A10 10 0 1 0 0 10Z M6 10 A4 4 0 1 0 14 10 A4 4 0 1 0 6 10Z M19 7 H52 V13 H48 V19 H43 V13 H38 V18 H33 V13 H19Z" fill-rule="evenodd" fill="#8574e6"/>
+  <path transform="matrix(1 .5 -1 .5 134 116)" d="M0 10 A10 10 0 1 0 20 10 A10 10 0 1 0 0 10Z M6 10 A4 4 0 1 0 14 10 A4 4 0 1 0 6 10Z M19 7 H52 V13 H48 V19 H43 V13 H38 V18 H33 V13 H19Z" fill-rule="evenodd" fill="url(#rx-deep)" stroke="#ffffff" stroke-opacity=".6" stroke-width="1"/>
+  <path transform="matrix(1 .5 0 1 66 12)" d="M12 44 V24 a16 16 0 0 1 32 0 V44" fill="none" stroke="#c3bbea" stroke-width="8" stroke-linecap="round"/>
+  <path transform="matrix(1 .5 0 1 62 14)" d="M12 44 V24 a16 16 0 0 1 32 0 V44" fill="none" stroke="#d9d3f4" stroke-width="8" stroke-linecap="round"/>
+  <path transform="matrix(1 .5 0 1 58 16)" d="M12 44 V24 a16 16 0 0 1 32 0 V44" fill="none" stroke="#f3f0ff" stroke-width="8" stroke-linecap="round"/>
+  <path transform="matrix(1 .5 0 1 70 46)" d="M9 0 H47 A9 9 0 0 1 56 9 V37 A9 9 0 0 1 47 46 H9 A9 9 0 0 1 0 37 V9 A9 9 0 0 1 9 0Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 69 46.5)" d="M9 0 H47 A9 9 0 0 1 56 9 V37 A9 9 0 0 1 47 46 H9 A9 9 0 0 1 0 37 V9 A9 9 0 0 1 9 0Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 68 47)" d="M9 0 H47 A9 9 0 0 1 56 9 V37 A9 9 0 0 1 47 46 H9 A9 9 0 0 1 0 37 V9 A9 9 0 0 1 9 0Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 67 47.5)" d="M9 0 H47 A9 9 0 0 1 56 9 V37 A9 9 0 0 1 47 46 H9 A9 9 0 0 1 0 37 V9 A9 9 0 0 1 9 0Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 66 48)" d="M9 0 H47 A9 9 0 0 1 56 9 V37 A9 9 0 0 1 47 46 H9 A9 9 0 0 1 0 37 V9 A9 9 0 0 1 9 0Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 65 48.5)" d="M9 0 H47 A9 9 0 0 1 56 9 V37 A9 9 0 0 1 47 46 H9 A9 9 0 0 1 0 37 V9 A9 9 0 0 1 9 0Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 64 49)" d="M9 0 H47 A9 9 0 0 1 56 9 V37 A9 9 0 0 1 47 46 H9 A9 9 0 0 1 0 37 V9 A9 9 0 0 1 9 0Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 63 49.5)" d="M9 0 H47 A9 9 0 0 1 56 9 V37 A9 9 0 0 1 47 46 H9 A9 9 0 0 1 0 37 V9 A9 9 0 0 1 9 0Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 62 50)" d="M9 0 H47 A9 9 0 0 1 56 9 V37 A9 9 0 0 1 47 46 H9 A9 9 0 0 1 0 37 V9 A9 9 0 0 1 9 0Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 61 50.5)" d="M9 0 H47 A9 9 0 0 1 56 9 V37 A9 9 0 0 1 47 46 H9 A9 9 0 0 1 0 37 V9 A9 9 0 0 1 9 0Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 60 51)" d="M9 0 H47 A9 9 0 0 1 56 9 V37 A9 9 0 0 1 47 46 H9 A9 9 0 0 1 0 37 V9 A9 9 0 0 1 9 0Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 59 51.5)" d="M9 0 H47 A9 9 0 0 1 56 9 V37 A9 9 0 0 1 47 46 H9 A9 9 0 0 1 0 37 V9 A9 9 0 0 1 9 0Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 58 52)" d="M9 0 H47 A9 9 0 0 1 56 9 V37 A9 9 0 0 1 47 46 H9 A9 9 0 0 1 0 37 V9 A9 9 0 0 1 9 0Z" fill="url(#rx-purple)" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.4" stroke-linejoin="round"/>
+  <circle transform="matrix(1 .5 0 1 58 52)" cx="28" cy="19" r="5" fill="#ffffff"/>
+  <path transform="matrix(1 .5 0 1 58 52)" d="M28 20 v11" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="Cloud with connected devices">
+  <title>Cloud with connected devices</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-lav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efebff"/><stop offset="1" stop-color="#c7bcf8"/></linearGradient><linearGradient id="rx-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efecff"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M66 67 L26 119" stroke="#8b77ff" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
+  <path d="M92 80 L50 143" stroke="#8b77ff" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
+  <path d="M118 93 L100 156" stroke="#8b77ff" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
+  <path d="M38 119 L26 125 L26 135 L38 129Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M14 119 L26 125 L26 135 L14 129Z" fill="#cbc1f8" stroke="#cbc1f8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M26 113 L38 119 L26 125 L14 119Z" fill="url(#rx-lav)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="20" cy="126" r="1.8" fill="#2ee6a8"/>
+  <path d="M62 143 L50 149 L50 159 L62 153Z" fill="#8574e6" stroke="#8574e6" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M38 143 L50 149 L50 159 L38 153Z" fill="#9d8ef0" stroke="#9d8ef0" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M50 137 L62 143 L50 149 L38 143Z" fill="url(#rx-lav)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="44" cy="150" r="1.8" fill="#2ee6a8"/>
+  <path d="M112 156 L100 162 L100 172 L112 166Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M88 156 L100 162 L100 172 L88 166Z" fill="#cbc1f8" stroke="#cbc1f8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M100 150 L112 156 L100 162 L88 156Z" fill="url(#rx-lav)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="94" cy="163" r="1.8" fill="#2ee6a8"/>
+  <path transform="matrix(1 .5 0 1 52 -12)" d="M20 60 A15 15 0 0 1 18 30 A24 24 0 0 1 62 20 A19 19 0 0 1 96 38 A11 11 0 0 1 94 60 Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 51 -11.5)" d="M20 60 A15 15 0 0 1 18 30 A24 24 0 0 1 62 20 A19 19 0 0 1 96 38 A11 11 0 0 1 94 60 Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 50 -11)" d="M20 60 A15 15 0 0 1 18 30 A24 24 0 0 1 62 20 A19 19 0 0 1 96 38 A11 11 0 0 1 94 60 Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 49 -10.5)" d="M20 60 A15 15 0 0 1 18 30 A24 24 0 0 1 62 20 A19 19 0 0 1 96 38 A11 11 0 0 1 94 60 Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 48 -10)" d="M20 60 A15 15 0 0 1 18 30 A24 24 0 0 1 62 20 A19 19 0 0 1 96 38 A11 11 0 0 1 94 60 Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 47 -9.5)" d="M20 60 A15 15 0 0 1 18 30 A24 24 0 0 1 62 20 A19 19 0 0 1 96 38 A11 11 0 0 1 94 60 Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 46 -9)" d="M20 60 A15 15 0 0 1 18 30 A24 24 0 0 1 62 20 A19 19 0 0 1 96 38 A11 11 0 0 1 94 60 Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 45 -8.5)" d="M20 60 A15 15 0 0 1 18 30 A24 24 0 0 1 62 20 A19 19 0 0 1 96 38 A11 11 0 0 1 94 60 Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 44 -8)" d="M20 60 A15 15 0 0 1 18 30 A24 24 0 0 1 62 20 A19 19 0 0 1 96 38 A11 11 0 0 1 94 60 Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 43 -7.5)" d="M20 60 A15 15 0 0 1 18 30 A24 24 0 0 1 62 20 A19 19 0 0 1 96 38 A11 11 0 0 1 94 60 Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 42 -7)" d="M20 60 A15 15 0 0 1 18 30 A24 24 0 0 1 62 20 A19 19 0 0 1 96 38 A11 11 0 0 1 94 60 Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 41 -6.5)" d="M20 60 A15 15 0 0 1 18 30 A24 24 0 0 1 62 20 A19 19 0 0 1 96 38 A11 11 0 0 1 94 60 Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 40 -6)" d="M20 60 A15 15 0 0 1 18 30 A24 24 0 0 1 62 20 A19 19 0 0 1 96 38 A11 11 0 0 1 94 60 Z" fill="url(#rx-top)" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 40 -6)" d="M44 52 V34 m-6 6 l6 -6 l6 6" fill="none" stroke="#6d58f0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 40 -6)" d="M62 34 V52 m-6 -6 l6 6 l6 -6" fill="none" stroke="#8b77ff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

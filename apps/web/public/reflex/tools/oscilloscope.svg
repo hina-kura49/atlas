@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="Oscilloscope with a probe">
+  <title>Oscilloscope with a probe</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efecff"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M156 91 L112 113 L112 163 L156 141Z" fill="#dcd5f7" stroke="#dcd5f7" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M28 71 L112 113 L112 163 L28 121Z" fill="#ece8fb" stroke="#ece8fb" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M72 49 L156 91 L112 113 L28 71Z" fill="url(#rx-top)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M74 59.9 L50 71.9" stroke="#dcd5f7" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <path d="M82 63.9 L58 75.9" stroke="#dcd5f7" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <path d="M90 67.9 L66 79.9" stroke="#dcd5f7" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <path d="M98 71.9 L74 83.9" stroke="#dcd5f7" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <path transform="matrix(1 .5 0 1 28 71)" d="M10 6 H54 A4 4 0 0 1 58 10 V36 A4 4 0 0 1 54 40 H10 A4 4 0 0 1 6 36 V10 A4 4 0 0 1 10 6Z" fill="#4f3fc9"/>
+  <path transform="matrix(1 .5 0 1 28 71)" d="M19 6 V40 M32 6 V40 M45 6 V40 M6 23 H58" stroke="#8b77ff" stroke-opacity=".35" stroke-width="1"/>
+  <path transform="matrix(1 .5 0 1 28 71)" d="M8 23 C12 9 16 9 20 23 S28 37 32 23 S40 9 44 23 S52 37 56 23" fill="none" stroke="#2ee6a8" stroke-width="2.2" stroke-linecap="round"/>
+  <path transform="matrix(1 .5 0 1 28 71)" d="M8 32 H20 V28 H34 V32 H56" fill="none" stroke="#ff4d6d" stroke-width="1.8" stroke-linejoin="round"/>
+  <circle transform="matrix(1 .5 0 1 28 71)" cx="68" cy="12" r="5" fill="#b3a6f2"/>
+  <circle transform="matrix(1 .5 0 1 28 71)" cx="68" cy="26" r="5" fill="#b3a6f2"/>
+  <circle transform="matrix(1 .5 0 1 28 71)" cx="78" cy="12" r="2.6" fill="#2ee6a8"/>
+  <circle transform="matrix(1 .5 0 1 28 71)" cx="78" cy="20" r="2.6" fill="#ff4d6d"/>
+  <circle transform="matrix(1 .5 0 1 28 71)" cx="14" cy="45" r="2.6" fill="#b3a6f2"/>
+  <circle transform="matrix(1 .5 0 1 28 71)" cx="30" cy="45" r="2.6" fill="#b3a6f2"/>
+  <circle transform="matrix(1 .5 0 1 28 71)" cx="46" cy="45" r="2.6" fill="#b3a6f2"/>
+  <circle transform="matrix(1 .5 0 1 28 71)" cx="72" cy="42" r="4" fill="#c9c1ee" stroke="#c3bbea" stroke-width="1.5"/>
+  <path d="M100 149 C106 179 110 185 140 175" fill="none" stroke="#4033ad" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M140 175 l12 -6" stroke="#6d58f0" stroke-width="7" stroke-linecap="round"/>
+  <path d="M152 169 l8 -4" stroke="#c9c1ee" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

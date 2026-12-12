@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="TPM / secure element">
+  <title>TPM / secure element</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d4ad8"/><stop offset="1" stop-color="#4433b8"/></linearGradient><linearGradient id="rx-deep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a796ff"/><stop offset="1" stop-color="#7a66f2"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M174 115 L106 149 L106 153 L174 119Z" fill="#8574e6" stroke="#8574e6" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M26 109 L106 149 L106 153 L26 113Z" fill="#9d8ef0" stroke="#9d8ef0" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M94 75 L174 115 L106 149 L26 109Z" fill="url(#rx-deep)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M90 83 L102 89 L90 95" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="90" cy="83" rx="3.1" ry="1.6" fill="#ffffff" fill-opacity=".9"/>
+  <path d="M42 107 L54 113 L66 107" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="42" cy="107" rx="3.1" ry="1.6" fill="#ffffff" fill-opacity=".9"/>
+  <path d="M104 140 L94 135 L106 129" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity=".9" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="104" cy="140" rx="3.1" ry="1.6" fill="#ffffff" fill-opacity=".9"/>
+  <ellipse cx="152" cy="118" rx="3.1" ry="1.6" fill="#c9c1ee"/>
+  <ellipse cx="144" cy="122" rx="3.1" ry="1.6" fill="#c9c1ee"/>
+  <ellipse cx="136" cy="126" rx="3.1" ry="1.6" fill="#c9c1ee"/>
+  <ellipse cx="128" cy="130" rx="3.1" ry="1.6" fill="#c9c1ee"/>
+  <ellipse cx="120" cy="134" rx="3.1" ry="1.6" fill="#c9c1ee"/>
+  <path d="M136 106 L100 124 L100 130 L136 112Z" fill="#342992" stroke="#342992" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M64 106 L100 124 L100 130 L64 112Z" fill="#4033ad" stroke="#4033ad" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M100 88 L136 106 L100 124 L64 106Z" fill="url(#rx-chip)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 -1 .5 100.6 92.6) scale(1.3)" d="M10 0 C14 2 17 2 20 3 V10 C20 16 15 19 10 21 C5 19 0 16 0 10 V3 C3 2 6 2 10 0Z" fill="#e3ddfd"/>
+  <path transform="matrix(1 .5 -1 .5 100.6 92.6) scale(1.3)" d="M6 10 l3 3 l6 -6" fill="none" stroke="#6d58f0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="100" cy="92.9" rx="2.3" ry="1.1" fill="#4033ad"/>
+  <path d="M45 107.5 L40 110 L40 113 L45 110.5Z" fill="#1fc48e"/>
+  <path d="M35 107.5 L40 110 L40 113 L35 110.5Z" fill="#2ee6a8"/>
+  <path d="M40 105 L45 107.5 L40 110 L35 107.5Z" fill="#7ff2c9"/>
+</svg>

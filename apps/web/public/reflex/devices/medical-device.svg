@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="Patient monitor (medical device)">
+  <title>Patient monitor (medical device)</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-lav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efebff"/><stop offset="1" stop-color="#c7bcf8"/></linearGradient><linearGradient id="rx-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efecff"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M148 142 L108 162 L108 168 L148 148Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M56 136 L108 162 L108 168 L56 142Z" fill="#cbc1f8" stroke="#cbc1f8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M96 116 L148 142 L108 162 L56 136Z" fill="url(#rx-lav)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M104 138 L104 110" stroke="#c3bbea" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M104 138 L104 110" transform="translate(0 -1.4)" stroke="#d9d3f4" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M104 138 L104 110" transform="translate(0 -2.4)" stroke="#f3f0ff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".9"/>
+  <path d="M158 71 L144 78 L144 138 L158 131Z" fill="#dcd5f7" stroke="#dcd5f7" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M52 32 L144 78 L144 138 L52 92Z" fill="#ece8fb" stroke="#ece8fb" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M66 25 L158 71 L144 78 L52 32Z" fill="url(#rx-top)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 52 32)" d="M10 6 H66 A4 4 0 0 1 70 10 V50 A4 4 0 0 1 66 54 H10 A4 4 0 0 1 6 50 V10 A4 4 0 0 1 10 6Z" fill="#4f3fc9"/>
+  <path transform="matrix(1 .5 0 1 52 32)" d="M10 26 H22 L26 16 L31 36 L35 22 L38 26 H66" fill="none" stroke="#2ee6a8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path transform="matrix(1 .5 0 1 52 32)" d="M10 44 C16 38 20 46 26 40 S36 44 42 40 S52 44 66 40" fill="none" stroke="#8b77ff" stroke-width="1.8"/>
+  <text transform="matrix(1 .5 0 1 52 32)" x="66" y="18" text-anchor="end" font-family="JetBrains Mono,ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#ff4d6d">72</text>
+  <path transform="matrix(1 .5 0 1 52 32) translate(74 12)" d="M0 2 C0 -1 4 -1 4 2 C4 -1 8 -1 8 2 C8 5 4 7 4 9 C4 7 0 5 0 2Z" fill="#ff4d6d"/>
+  <circle transform="matrix(1 .5 0 1 52 32)" cx="80" cy="30" r="3" fill="#2ee6a8"/>
+  <circle transform="matrix(1 .5 0 1 52 32)" cx="80" cy="40" r="3" fill="#b3a6f2"/>
+  <circle transform="matrix(1 .5 0 1 52 32)" cx="80" cy="50" r="3" fill="#b3a6f2"/>
+</svg>

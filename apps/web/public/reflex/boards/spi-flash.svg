@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="SPI flash chip (SOIC-8) with a test clip">
+  <title>SPI flash chip (SOIC-8) with a test clip</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d4ad8"/><stop offset="1" stop-color="#4433b8"/></linearGradient><linearGradient id="rx-lav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efebff"/><stop offset="1" stop-color="#c7bcf8"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M98.8 118.4 L92.8 121.4 L92.8 124.4 L98.8 121.4Z" fill="#c3bbea"/>
+  <path d="M89.2 119.6 L92.8 121.4 L92.8 124.4 L89.2 122.6Z" fill="#d9d3f4"/>
+  <path d="M95.2 116.6 L98.8 118.4 L92.8 121.4 L89.2 119.6Z" fill="#f3f0ff"/>
+  <path d="M108.8 123.4 L102.8 126.4 L102.8 129.4 L108.8 126.4Z" fill="#c3bbea"/>
+  <path d="M99.2 124.6 L102.8 126.4 L102.8 129.4 L99.2 127.6Z" fill="#d9d3f4"/>
+  <path d="M105.2 121.6 L108.8 123.4 L102.8 126.4 L99.2 124.6Z" fill="#f3f0ff"/>
+  <path d="M118.8 128.4 L112.8 131.4 L112.8 134.4 L118.8 131.4Z" fill="#c3bbea"/>
+  <path d="M109.2 129.6 L112.8 131.4 L112.8 134.4 L109.2 132.6Z" fill="#d9d3f4"/>
+  <path d="M115.2 126.6 L118.8 128.4 L112.8 131.4 L109.2 129.6Z" fill="#f3f0ff"/>
+  <path d="M128.8 133.4 L122.8 136.4 L122.8 139.4 L128.8 136.4Z" fill="#c3bbea"/>
+  <path d="M119.2 134.6 L122.8 136.4 L122.8 139.4 L119.2 137.6Z" fill="#d9d3f4"/>
+  <path d="M125.2 131.6 L128.8 133.4 L122.8 136.4 L119.2 134.6Z" fill="#f3f0ff"/>
+  <path d="M128 133 L100 147 L100 156 L128 142Z" fill="#342992" stroke="#342992" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M56 125 L100 147 L100 156 L56 134Z" fill="#4033ad" stroke="#4033ad" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M84 111 L128 133 L100 147 L56 125Z" fill="url(#rx-chip)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <ellipse cx="84" cy="118" rx="3.4" ry="1.7" fill="#4033ad"/>
+  <text transform="matrix(1 .5 -1 .5 84 127)" x="0" y="0" font-family="JetBrains Mono,ui-monospace,Menlo,Consolas,monospace" font-size="7.5" font-weight="700" fill="#8b77ff">25Q128</text>
+  <path d="M64.8 135.4 L58.8 138.4 L58.8 141.4 L64.8 138.4Z" fill="#c3bbea"/>
+  <path d="M55.2 136.6 L58.8 138.4 L58.8 141.4 L55.2 139.6Z" fill="#d9d3f4"/>
+  <path d="M61.2 133.6 L64.8 135.4 L58.8 138.4 L55.2 136.6Z" fill="#f3f0ff"/>
+  <path d="M74.8 140.4 L68.8 143.4 L68.8 146.4 L74.8 143.4Z" fill="#c3bbea"/>
+  <path d="M65.2 141.6 L68.8 143.4 L68.8 146.4 L65.2 144.6Z" fill="#d9d3f4"/>
+  <path d="M71.2 138.6 L74.8 140.4 L68.8 143.4 L65.2 141.6Z" fill="#f3f0ff"/>
+  <path d="M84.8 145.4 L78.8 148.4 L78.8 151.4 L84.8 148.4Z" fill="#c3bbea"/>
+  <path d="M75.2 146.6 L78.8 148.4 L78.8 151.4 L75.2 149.6Z" fill="#d9d3f4"/>
+  <path d="M81.2 143.6 L84.8 145.4 L78.8 148.4 L75.2 146.6Z" fill="#f3f0ff"/>
+  <path d="M94.8 150.4 L88.8 153.4 L88.8 156.4 L94.8 153.4Z" fill="#c3bbea"/>
+  <path d="M85.2 151.6 L88.8 153.4 L88.8 156.4 L85.2 154.6Z" fill="#d9d3f4"/>
+  <path d="M91.2 148.6 L94.8 150.4 L88.8 153.4 L85.2 151.6Z" fill="#f3f0ff"/>
+  <path d="M56 138 L57 98.5" stroke="#c9c1ee" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <path d="M66 143 L67 103.5" stroke="#c9c1ee" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <path d="M76 148 L77 108.5" stroke="#c9c1ee" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <path d="M86 153 L87 113.5" stroke="#c9c1ee" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/>
+  <path d="M136 90 L96 110 L96 118 L136 98Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M48 86 L96 110 L96 118 L48 94Z" fill="#cbc1f8" stroke="#cbc1f8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M88 66 L136 90 L96 110 L48 86Z" fill="url(#rx-lav)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M86 74.9 L118 90.9 L98 100.9 L66 84.9Z" fill="#cbc1f8" stroke="#ffffff" stroke-width="1.2"/>
+  <path d="M84.5 86 C84.5 64 114.5 54 132.5 63" fill="none" stroke="#ff4d6d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M89.5 86 C89.5 64 119.5 54 137.5 65" fill="none" stroke="#ff7a93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M94.5 86 C94.5 64 124.5 54 142.5 67" fill="none" stroke="#e23a5c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M99.5 86 C99.5 64 129.5 54 147.5 69" fill="none" stroke="#6d58f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

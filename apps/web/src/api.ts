@@ -1,0 +1,46 @@
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+type Options = { method?: string; body?: unknown; form?: FormData };
+
+export const api = async <TResult = unknown>(path: string, options: Options = {}): Promise<TResult> => {
+  const headers: Record<string, string> = { 'x-bench-csrf': '1' };
+  let body: BodyInit | undefined;
+  if (options.form) body = options.form;
+  else if (options.body !== undefined) {
+    headers['content-type'] = 'application/json';
+    body = JSON.stringify(options.body);
+  }
+  const response = await fetch(`/api${path}`, {
+    method: options.method ?? (body ? 'POST' : 'GET'),
+    headers,
+    body,
+    credentials: 'same-origin',
+  });
+  if (response.status === 204) return undefined as TResult;
+  const text = await response.text();
+  const data = text ? JSON.parse(text) : undefined;
+  if (!response.ok) throw new ApiError(response.status, data?.error ?? `エラー ${response.status}`);
+  return data as TResult;
+};
+
+export type Me = { user: { id: string; email: string; name: string }; workspaces: { id: string; name: string; role: Role }[] };
+export type Role = 'owner' | 'admin' | 'member' | 'viewer';
+export type Member = { id: string; name: string; email: string; role: Role };
+export type RecordRow = {
+  id: string;
+  objectKey: string;
+  number: number;
+  data: Record<string, unknown>;
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+export type RelationTitle = { id: string; objectKey: string; identifier: string; title: string };
+export type RecordList = { records: RecordRow[]; relations: Record<string, RelationTitle> };

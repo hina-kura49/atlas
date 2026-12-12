@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="Smartphone">
+  <title>Smartphone</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-purple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b86ff"/><stop offset="1" stop-color="#6d58f0"/></linearGradient><linearGradient id="rx-screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f3ff"/><stop offset="1" stop-color="#d8d0fb"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M178 99 L78 149 L78 155 L178 105Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M22 121 L78 149 L78 155 L22 127Z" fill="#7461f0" stroke="#7461f0" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M122 71 L178 99 L78 149 L22 121Z" fill="url(#rx-purple)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 -1 .5 122 74.9)" d="M6 0 H42 A6 6 0 0 1 48 6 V86 A6 6 0 0 1 42 92 H6 A6 6 0 0 1 0 86 V6 A6 6 0 0 1 6 0Z" fill="url(#rx-screen)"/>
+  <path transform="matrix(1 .5 -1 .5 122 74.9)" d="M4 12 H18" stroke="#4f3fc9" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+  <path transform="matrix(1 .5 -1 .5 122 74.9)" d="M10 18 H38 A5 5 0 0 1 43 23 V43 A5 5 0 0 1 38 48 H10 A5 5 0 0 1 5 43 V23 A5 5 0 0 1 10 18Z" fill="#6d58f0"/>
+  <path transform="matrix(1 .5 -1 .5 122 74.9) translate(16 24.5)" d="M8 0 C11 1.6 13.5 1.6 16 2.4 V8 C16 13 12 15.4 8 17 C4 15.4 0 13 0 8 V2.4 C2.5 1.6 5 1.6 8 0Z" fill="#ffffff"/>
+  <path transform="matrix(1 .5 -1 .5 122 74.9)" d="M6 58 h30" stroke="#b3a6f2" stroke-width="3.4" stroke-linecap="round"/>
+  <path transform="matrix(1 .5 -1 .5 122 74.9)" d="M6 66 h22" stroke="#b3a6f2" stroke-width="3.4" stroke-linecap="round"/>
+  <path transform="matrix(1 .5 -1 .5 122 74.9)" d="M6 74 h34" stroke="#b3a6f2" stroke-width="3.4" stroke-linecap="round"/>
+  <path transform="matrix(1 .5 -1 .5 122 74.9)" d="M9.5 81 H20.5 A3.5 3.5 0 0 1 24 84.5 V84.5 A3.5 3.5 0 0 1 20.5 88 H9.5 A3.5 3.5 0 0 1 6 84.5 V84.5 A3.5 3.5 0 0 1 9.5 81Z" fill="#ff4d6d"/>
+  <circle cx="146" cy="90.8" r="1.8" fill="#4f3fc9"/>
+</svg>

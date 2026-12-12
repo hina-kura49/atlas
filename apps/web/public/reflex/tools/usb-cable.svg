@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="USB cable (USB-C and USB-A plugs)">
+  <title>USB cable (USB-C and USB-A plugs)</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-purple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b86ff"/><stop offset="1" stop-color="#6d58f0"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M102 77 C162 83 40 151 120 111" fill="none" stroke="#8574e6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M102 77 C162 83 40 151 120 111" transform="translate(0 -1)" fill="none" stroke="#9d8ef0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M83 59 L73 64 L73 70 L83 65Z" fill="#c3bbea" stroke="#c3bbea" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M61 58 L73 64 L73 70 L61 64Z" fill="#d9d3f4" stroke="#d9d3f4" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M71 53 L83 59 L73 64 L61 58Z" fill="#f3f0ff" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M109 68.5 L95 75.5 L95 84.5 L109 77.5Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M71 63.5 L95 75.5 L95 84.5 L71 72.5Z" fill="#7461f0" stroke="#7461f0" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M85 56.5 L109 68.5 L95 75.5 L71 63.5Z" fill="url(#rx-purple)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M153 115.5 L139 122.5 L139 132.5 L153 125.5Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M113 109.5 L139 122.5 L139 132.5 L113 119.5Z" fill="#7461f0" stroke="#7461f0" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M127 102.5 L153 115.5 L139 122.5 L113 109.5Z" fill="url(#rx-purple)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M170 126 L158 132 L158 140 L170 134Z" fill="#c3bbea" stroke="#c3bbea" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M140 123 L158 132 L158 140 L140 131Z" fill="#d9d3f4" stroke="#d9d3f4" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M152 117 L170 126 L158 132 L140 123Z" fill="#f3f0ff" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <rect transform="matrix(1 -.5 0 1 162 132)" width="3.6" height="2.2" fill="#4033ad"/>
+  <rect transform="matrix(1 -.5 0 1 166 130)" width="3.6" height="2.2" fill="#4033ad"/>
+  <path transform="matrix(1 .5 -1 .5 129 107.4)" d="M2 3 l4 3 l-4 3 M8 3 l4 3 l-4 3" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

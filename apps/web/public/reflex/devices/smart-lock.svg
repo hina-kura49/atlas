@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="Smart lock with keypad">
+  <title>Smart lock with keypad</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-lav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efebff"/><stop offset="1" stop-color="#c7bcf8"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path transform="matrix(1 .5 0 1 70 39)" d="M12 0 H38 A12 12 0 0 1 50 12 V82 A12 12 0 0 1 38 94 H12 A12 12 0 0 1 0 82 V12 A12 12 0 0 1 12 0Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 69 39.5)" d="M12 0 H38 A12 12 0 0 1 50 12 V82 A12 12 0 0 1 38 94 H12 A12 12 0 0 1 0 82 V12 A12 12 0 0 1 12 0Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 68 40)" d="M12 0 H38 A12 12 0 0 1 50 12 V82 A12 12 0 0 1 38 94 H12 A12 12 0 0 1 0 82 V12 A12 12 0 0 1 12 0Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 67 40.5)" d="M12 0 H38 A12 12 0 0 1 50 12 V82 A12 12 0 0 1 38 94 H12 A12 12 0 0 1 0 82 V12 A12 12 0 0 1 12 0Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 66 41)" d="M12 0 H38 A12 12 0 0 1 50 12 V82 A12 12 0 0 1 38 94 H12 A12 12 0 0 1 0 82 V12 A12 12 0 0 1 12 0Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 65 41.5)" d="M12 0 H38 A12 12 0 0 1 50 12 V82 A12 12 0 0 1 38 94 H12 A12 12 0 0 1 0 82 V12 A12 12 0 0 1 12 0Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 64 42)" d="M12 0 H38 A12 12 0 0 1 50 12 V82 A12 12 0 0 1 38 94 H12 A12 12 0 0 1 0 82 V12 A12 12 0 0 1 12 0Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 63 42.5)" d="M12 0 H38 A12 12 0 0 1 50 12 V82 A12 12 0 0 1 38 94 H12 A12 12 0 0 1 0 82 V12 A12 12 0 0 1 12 0Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 62 43)" d="M12 0 H38 A12 12 0 0 1 50 12 V82 A12 12 0 0 1 38 94 H12 A12 12 0 0 1 0 82 V12 A12 12 0 0 1 12 0Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 61 43.5)" d="M12 0 H38 A12 12 0 0 1 50 12 V82 A12 12 0 0 1 38 94 H12 A12 12 0 0 1 0 82 V12 A12 12 0 0 1 12 0Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M12 0 H38 A12 12 0 0 1 50 12 V82 A12 12 0 0 1 38 94 H12 A12 12 0 0 1 0 82 V12 A12 12 0 0 1 12 0Z" fill="url(#rx-lav)" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.4" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M10 8 H40 A4 4 0 0 1 44 12 V16 A4 4 0 0 1 40 20 H10 A4 4 0 0 1 6 16 V12 A4 4 0 0 1 10 8Z" fill="#4f3fc9"/>
+  <circle transform="matrix(1 .5 0 1 60 44)" cx="12" cy="14" r="2.2" fill="#2ee6a8"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M20 14 h16" stroke="#8b77ff" stroke-width="2" stroke-linecap="round"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M9.2 26 H14.8 A2.2 2.2 0 0 1 17 28.2 V30.8 A2.2 2.2 0 0 1 14.8 33 H9.2 A2.2 2.2 0 0 1 7 30.8 V28.2 A2.2 2.2 0 0 1 9.2 26Z" fill="#ffffff"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M9.2 36 H14.8 A2.2 2.2 0 0 1 17 38.2 V40.8 A2.2 2.2 0 0 1 14.8 43 H9.2 A2.2 2.2 0 0 1 7 40.8 V38.2 A2.2 2.2 0 0 1 9.2 36Z" fill="#ffffff"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M9.2 46 H14.8 A2.2 2.2 0 0 1 17 48.2 V50.8 A2.2 2.2 0 0 1 14.8 53 H9.2 A2.2 2.2 0 0 1 7 50.8 V48.2 A2.2 2.2 0 0 1 9.2 46Z" fill="#ffffff"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M9.2 56 H14.8 A2.2 2.2 0 0 1 17 58.2 V60.8 A2.2 2.2 0 0 1 14.8 63 H9.2 A2.2 2.2 0 0 1 7 60.8 V58.2 A2.2 2.2 0 0 1 9.2 56Z" fill="#ffffff"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M22.2 26 H27.8 A2.2 2.2 0 0 1 30 28.2 V30.8 A2.2 2.2 0 0 1 27.8 33 H22.2 A2.2 2.2 0 0 1 20 30.8 V28.2 A2.2 2.2 0 0 1 22.2 26Z" fill="#ffffff"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M22.2 36 H27.8 A2.2 2.2 0 0 1 30 38.2 V40.8 A2.2 2.2 0 0 1 27.8 43 H22.2 A2.2 2.2 0 0 1 20 40.8 V38.2 A2.2 2.2 0 0 1 22.2 36Z" fill="#ffffff"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M22.2 46 H27.8 A2.2 2.2 0 0 1 30 48.2 V50.8 A2.2 2.2 0 0 1 27.8 53 H22.2 A2.2 2.2 0 0 1 20 50.8 V48.2 A2.2 2.2 0 0 1 22.2 46Z" fill="#ffffff"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M22.2 56 H27.8 A2.2 2.2 0 0 1 30 58.2 V60.8 A2.2 2.2 0 0 1 27.8 63 H22.2 A2.2 2.2 0 0 1 20 60.8 V58.2 A2.2 2.2 0 0 1 22.2 56Z" fill="#ffffff"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M35.2 26 H40.8 A2.2 2.2 0 0 1 43 28.2 V30.8 A2.2 2.2 0 0 1 40.8 33 H35.2 A2.2 2.2 0 0 1 33 30.8 V28.2 A2.2 2.2 0 0 1 35.2 26Z" fill="#ffffff"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M35.2 36 H40.8 A2.2 2.2 0 0 1 43 38.2 V40.8 A2.2 2.2 0 0 1 40.8 43 H35.2 A2.2 2.2 0 0 1 33 40.8 V38.2 A2.2 2.2 0 0 1 35.2 36Z" fill="#ffffff"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M35.2 46 H40.8 A2.2 2.2 0 0 1 43 48.2 V50.8 A2.2 2.2 0 0 1 40.8 53 H35.2 A2.2 2.2 0 0 1 33 50.8 V48.2 A2.2 2.2 0 0 1 35.2 46Z" fill="#ffffff"/>
+  <path transform="matrix(1 .5 0 1 60 44)" d="M35.2 56 H40.8 A2.2 2.2 0 0 1 43 58.2 V60.8 A2.2 2.2 0 0 1 40.8 63 H35.2 A2.2 2.2 0 0 1 33 60.8 V58.2 A2.2 2.2 0 0 1 35.2 56Z" fill="#ffffff"/>
+  <path d="M85 134.5 L71 141.5" stroke="#c3bbea" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M85 134.5 L71 141.5" transform="translate(0 -1.6)" stroke="#d9d3f4" stroke-width="5.6" stroke-linecap="round" fill="none"/>
+  <path d="M85 134.5 L71 141.5" transform="translate(0 -2.7)" stroke="#f3f0ff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".9"/>
+  <path d="M71 141.5 L105 161.5" stroke="#c3bbea" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M71 141.5 L105 161.5" transform="translate(0 -1.4)" stroke="#d9d3f4" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M71 141.5 L105 161.5" transform="translate(0 -2.4)" stroke="#f3f0ff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".9"/>
+</svg>

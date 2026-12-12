@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="GPU / compute card">
+  <title>GPU / compute card</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-deep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a796ff"/><stop offset="1" stop-color="#7a66f2"/></linearGradient><linearGradient id="rx-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efecff"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M64 42 L12 68 L12 94 L64 68Z" fill="#c3bbea" stroke="#c3bbea" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M8 66 L12 68 L12 94 L8 92Z" fill="#d9d3f4" stroke="#d9d3f4" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M60 40 L64 42 L12 68 L8 66Z" fill="#f3f0ff" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <rect transform="matrix(1 -.5 0 1 20 78)" width="34" height="3" rx="1.5" fill="#c3bbea"/>
+  <rect transform="matrix(1 -.5 0 1 20 70)" width="34" height="3" rx="1.5" fill="#c3bbea"/>
+  <path d="M182 127 L138 149 L138 153 L182 131Z" fill="#8574e6" stroke="#8574e6" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M16 88 L138 149 L138 153 L16 92Z" fill="#9d8ef0" stroke="#9d8ef0" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M60 66 L182 127 L138 149 L16 88Z" fill="url(#rx-deep)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M58 111.5 l3.6 1.8" stroke="#c9c1ee" stroke-width="2.4"/>
+  <path d="M64 114.5 l3.6 1.8" stroke="#c9c1ee" stroke-width="2.4"/>
+  <path d="M70 117.5 l3.6 1.8" stroke="#c9c1ee" stroke-width="2.4"/>
+  <path d="M76 120.5 l3.6 1.8" stroke="#c9c1ee" stroke-width="2.4"/>
+  <path d="M82 123.5 l3.6 1.8" stroke="#c9c1ee" stroke-width="2.4"/>
+  <path d="M88 126.5 l3.6 1.8" stroke="#c9c1ee" stroke-width="2.4"/>
+  <path d="M94 129.5 l3.6 1.8" stroke="#c9c1ee" stroke-width="2.4"/>
+  <path d="M100 132.5 l3.6 1.8" stroke="#c9c1ee" stroke-width="2.4"/>
+  <path d="M106 135.5 l3.6 1.8" stroke="#c9c1ee" stroke-width="2.4"/>
+  <path d="M112 138.5 l3.6 1.8" stroke="#c9c1ee" stroke-width="2.4"/>
+  <path d="M174 111 L134 131 L134 145 L174 125Z" fill="#dcd5f7" stroke="#dcd5f7" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M22 75 L134 131 L134 145 L22 89Z" fill="#ece8fb" stroke="#ece8fb" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M62 55 L174 111 L134 131 L22 75Z" fill="url(#rx-top)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <ellipse cx="70" cy="78.9" rx="21.2" ry="10.6" fill="#4f3fc9" stroke="#dcd5f7" stroke-width="2"/>
+  <g transform="matrix(1 .5 -1 .5 70 78.9)"><path d="M0 0 Q8.7 5.9 12.9 0" fill="none" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/><path d="M0 0 Q-3 10.1 4 12.3" fill="none" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/><path d="M0 0 Q-10.5 0.3 -10.4 7.6" fill="none" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/><path d="M0 0 Q-3.5 -9.9 -10.4 -7.6" fill="none" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/><path d="M0 0 Q8.3 -6.4 4 -12.3" fill="none" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/></g>
+  <ellipse cx="70" cy="78.8" rx="5.9" ry="3" fill="#8b77ff"/>
+  <ellipse cx="114" cy="100.9" rx="21.2" ry="10.6" fill="#4f3fc9" stroke="#dcd5f7" stroke-width="2"/>
+  <g transform="matrix(1 .5 -1 .5 114 100.9)"><path d="M0 0 Q8.7 5.9 12.9 0" fill="none" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/><path d="M0 0 Q-3 10.1 4 12.3" fill="none" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/><path d="M0 0 Q-10.5 0.3 -10.4 7.6" fill="none" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/><path d="M0 0 Q-3.5 -9.9 -10.4 -7.6" fill="none" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/><path d="M0 0 Q8.3 -6.4 4 -12.3" fill="none" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/></g>
+  <ellipse cx="114" cy="100.8" rx="5.9" ry="3" fill="#8b77ff"/>
+  <path transform="matrix(1 .5 0 1 22 75)" d="M8 7 H104" stroke="#8b77ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M168 106 L160 110 L160 114 L168 110Z" fill="#342992" stroke="#342992" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M150 105 L160 110 L160 114 L150 109Z" fill="#4033ad" stroke="#4033ad" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M158 101 L168 106 L160 110 L150 105Z" fill="#4f3fc9" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

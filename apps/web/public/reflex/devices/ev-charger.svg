@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" width="200" height="180" role="img" aria-label="EV charger">
+  <title>EV charger</title>
+  <!-- Reflex Design (https://github.com/reflex-hs/reflex-design) by Reflex Hardware Security, CC BY 4.0 -->
+  <defs><linearGradient id="rx-lav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efebff"/><stop offset="1" stop-color="#c7bcf8"/></linearGradient><linearGradient id="rx-purple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b86ff"/><stop offset="1" stop-color="#6d58f0"/></linearGradient><linearGradient id="rx-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efecff"/></linearGradient></defs>
+  <ellipse cx="100" cy="162" rx="74" ry="13" fill="#6d58f0" opacity=".09"/>
+  <path d="M146 154 L98 178 L98 182 L146 158Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M42 150 L98 178 L98 182 L42 154Z" fill="#cbc1f8" stroke="#cbc1f8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M90 126 L146 154 L98 178 L42 150Z" fill="url(#rx-lav)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M126 58 L98 72 L98 168 L126 154Z" fill="#dcd5f7" stroke="#dcd5f7" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M62 54 L98 72 L98 168 L62 150Z" fill="#ece8fb" stroke="#ece8fb" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M90 40 L126 58 L98 72 L62 54Z" fill="url(#rx-top)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M134 51 L98 69 L98 76 L134 58Z" fill="#b3a6f2" stroke="#b3a6f2" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M54 47 L98 69 L98 76 L54 54Z" fill="#cbc1f8" stroke="#cbc1f8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M90 29 L134 51 L98 69 L54 47Z" fill="url(#rx-lav)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path transform="matrix(1 .5 0 1 62 62)" d="M8 4 H28 A3 3 0 0 1 31 7 V23 A3 3 0 0 1 28 26 H8 A3 3 0 0 1 5 23 V7 A3 3 0 0 1 8 4Z" fill="#4f3fc9"/>
+  <path transform="matrix(1 .5 0 1 62 62)" d="M19 8 L13 16 H18 L15 23 L22 13 H17 L20 8Z" fill="#2ee6a8"/>
+  <path transform="matrix(1 .5 0 1 62 62)" d="M18 34 H18 A2 2 0 0 1 20 36 V66 A2 2 0 0 1 18 68 H18 A2 2 0 0 1 16 66 V36 A2 2 0 0 1 18 34Z" fill="#2ee6a8"/>
+  <path d="M106 118 C136 188 180 159 132 101" fill="none" stroke="#4033ad" stroke-width="5" stroke-linecap="round"/>
+  <path d="M136 93 L126 98 L126 112 L136 107Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M116 93 L126 98 L126 112 L116 107Z" fill="#7461f0" stroke="#7461f0" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M126 88 L136 93 L126 98 L116 93Z" fill="url(#rx-purple)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M128 85 L124 87 L124 95 L128 93Z" fill="#5d4ad8" stroke="#5d4ad8" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M118 84 L124 87 L124 95 L118 92Z" fill="#7461f0" stroke="#7461f0" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M122 82 L128 85 L124 87 L118 84Z" fill="#8b77ff" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>
