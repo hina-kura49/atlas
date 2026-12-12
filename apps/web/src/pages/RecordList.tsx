@@ -470,9 +470,9 @@ export const RecordListPage = () => {
         </Popover>
         <input className="input search-input" placeholder="題名で探す" value={search} onChange={(event) => setSearch(event.target.value)} />
         <span className="grow" />
-        <div className="row" style={{ gap: 0 }}>
-          <button className={`btn ${type === 'table' ? '' : 'btn-ghost'}`} onClick={() => change({}, 'table')}><Table2 /> 表</button>
-          {groupKey && <button className={`btn ${type === 'board' ? '' : 'btn-ghost'}`} onClick={() => change({}, 'board')}><Columns3 /> ボード</button>}
+        <div className="segmented view-switch" role="group" aria-label="表示の形">
+          <button className={type === 'table' ? 'active' : ''} aria-pressed={type === 'table'} onClick={() => change({}, 'table')}><Table2 /> 表</button>
+          {groupKey && <button className={type === 'board' ? 'active' : ''} aria-pressed={type === 'board'} onClick={() => change({}, 'board')}><Columns3 /> ボード</button>}
         </div>
         <Popover
           align="right"

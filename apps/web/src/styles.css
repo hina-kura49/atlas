@@ -585,3 +585,10 @@ body { font-size: 13px; line-height: 18px; }
 .gs-text { display: flex; flex-direction: column; min-width: 0; }
 .gs-label { font-weight: 500; font-size: 13px; }
 .gs-hint { font-size: 12px; color: var(--text-subdued); }
+
+/* 表とボードの切り替え: 1 つにつながった札。高さは隣の「表示」ボタンと同じ */
+.view-switch { border-color: #e2e2e2; box-shadow: none; }
+.view-switch button { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; font-weight: 500; }
+.view-switch button + button { border-left-color: #e2e2e2; }
+.view-switch button svg { width: 14px; height: 14px; }
+.view-switch button:not(.active):hover { background: var(--bg-subtle); color: var(--text); }
