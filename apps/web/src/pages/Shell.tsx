@@ -107,7 +107,7 @@ export const Shell = () => {
         <aside className="sidebar">
           <div className="brand-row">
             <img src="/logo.svg" alt="" width={26} height={26} />
-            <span>Reflex Bench</span>
+            <span>Reflex Atlas</span>
           </div>
           <label className="account">
             <span className="account-text">

@@ -11,7 +11,7 @@ const AuthLayout = ({ children, footer }: { children: React.ReactNode; footer?: 
       <span className="l1" /><span className="l2" /><span className="l3" /><span className="r1" /><span className="r2" /><span className="r3" />
     </div>
     <div className="auth-inner">
-      <Link to="/login" className="auth-brand"><img src="/logo.svg" alt="" /> Reflex Bench</Link>
+      <Link to="/login" className="auth-brand"><img src="/logo.svg" alt="" /> Reflex Atlas</Link>
       <div className="auth-card">{children}</div>
       {footer && <div className="auth-switch">{footer}</div>}
       <div className="auth-legal">© Reflex Hardware Security</div>

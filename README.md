@@ -1,4 +1,4 @@
-# Reflex Bench
+# Reflex Atlas
 
 ハードウェアセキュリティ診断のための、チームで使うプロジェクト管理ツール（SaaS 向け）。
 案件・対象機器・所見・作業を一つの場所で扱い、自動化と、手元の AI（Claude Code など）からの MCP で診断の手を止めない。
@@ -12,7 +12,7 @@
 - 自動化: 「きっかけ・条件・すること」
   - きっかけ: 記録の出来事・手で実行（記録の画面の「実行」）・定期・外からの Webhook（`{{payload.x}}` で中身を使える）
   - すること: 項目の変更・記録の作成・記録を消す・コメント・Webhook（署名つき）
-- AI: サーバーは AI を呼ばない。各メンバーが手元の Claude Code・Codex・Gemini CLI に Bench を MCP サーバーとしてつなぎ、自分の権限で読み書きする
+- AI: サーバーは AI を呼ばない。各メンバーが手元の Claude Code・Codex・Gemini CLI に Atlas を MCP サーバーとしてつなぎ、自分の権限で読み書きする
 
 ## 動かす（開発）
 
@@ -33,7 +33,7 @@ pnpm dev         # サーバー :4100 と画面 :4173
 設定の「MCP」で鍵を作ると、各 CLI へのつなぎ方がコマンドで出る。Claude Code なら:
 
 ```sh
-claude mcp add --transport http reflex-bench http://localhost:4173/api/mcp --header "Authorization: Bearer rbm_..."
+claude mcp add --transport http reflex-atlas http://localhost:4173/api/mcp --header "Authorization: Bearer rbm_..."
 ```
 
 - 道具: `get_workspace`・`list_records`・`get_record`・`create_record`・`update_record`・`delete_record`・`add_comment`

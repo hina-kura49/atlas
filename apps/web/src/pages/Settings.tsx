@@ -210,7 +210,7 @@ const Mcp = () => {
   const create = useMutation({ mutationFn: () => api<{ token: string }>(`/w/${workspaceId}/mcp-tokens`, { body: { name } }), onSuccess: (result) => { setCreated(result.token); void refresh(); } });
   const remove = useMutation({ mutationFn: (id: string) => api(`/w/${workspaceId}/mcp-tokens/${id}`, { method: 'DELETE' }), onSuccess: refresh });
   const url = `${window.location.origin}/api/mcp`;
-  const serverName = `reflex-bench-${workspace.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'workspace'}`;
+  const serverName = `reflex-atlas-${workspace.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'workspace'}`;
   const key = created ?? '<鍵>';
   const commands = [
     { label: 'Claude Code', text: `claude mcp add --transport http ${serverName} ${url} --header "Authorization: Bearer ${key}"` },
