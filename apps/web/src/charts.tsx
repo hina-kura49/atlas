@@ -65,7 +65,7 @@ export const LineChart = ({ labels, series, height = 160, formatLabel = (label) 
           <text x={width - padding.right} y={height - 4} fontSize="11" fill={AXIS_TEXT} textAnchor="end">{formatLabel(labels[labels.length - 1] ?? '')}</text>
           {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={padding.top} y2={y(0)} stroke="#d8dee4" />}
           {[...series].reverse().map((item) => (
-            <path key={item.name} d={path(item.values)} fill="none" stroke={item.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+            <path key={`${item.name}-${item.values.join(",")}`} className="chart-line" pathLength={1} d={path(item.values)} fill="none" stroke={item.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
           ))}
           {hover !== null &&
             series.map((item) =>

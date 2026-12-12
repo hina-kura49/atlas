@@ -393,3 +393,48 @@ kbd { font: 500 11px/16px var(--mono); padding: 0 5px; border-radius: 4px; borde
 /* ---------- ロゴ ---------- */
 .brand-row { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; font: 700 15px/20px var(--font); color: var(--text-strong); letter-spacing: -0.01em; }
 .brand-row img { flex: none; }
+
+/* ---------- Linear に寄せる: 小さめの文字、詰めた行 ---------- */
+body { font-size: 13px; line-height: 18px; }
+.sidebar { background: #fafafa; border-right: 1px solid #ededed; padding: 12px 10px; }
+.brand-row { padding: 2px 6px 12px; font-size: 14px; }
+.account { height: 36px; border: none; padding: 0 6px; margin-bottom: 12px; }
+.account:hover { background: #efefef; }
+.nav-item { height: 28px; padding: 0 8px; gap: 8px; font-weight: 500; color: #3a3a3a; }
+.nav-item svg { width: 15px; height: 15px; color: #6f6f6f; }
+.nav-item:hover { background: #efefef; color: var(--text-strong); }
+.nav-item.active { background: var(--brand-soft); }
+.nav-section { margin: 18px 8px 4px; font-size: 12px; color: #8a8a8a; }
+.topbar { height: 48px; padding: 0 24px; border-bottom: 1px solid #f0f0f0; }
+.search { width: 280px; height: 30px; border-radius: 6px; background: #f5f5f5; }
+.top-plus { border-radius: 6px; }
+.page { padding: 8px 24px 64px; }
+.page-head { margin: 16px 0 14px; }
+.page-title { font: 600 18px/26px var(--font); letter-spacing: 0; }
+.date-title { font: 600 22px/30px var(--font); margin: 16px 0 16px; }
+.btn { height: 28px; font-weight: 500; font-size: 13px; box-shadow: none; border-color: #e2e2e2; }
+.btn-primary { box-shadow: none; }
+.filter-pill { border-radius: 6px; height: 26px; }
+.table th { font-weight: 500; color: #8a8a8a; height: 32px; }
+.table td { height: 38px; }
+.table tr.clickable:hover td { background: #fafafa; }
+.ov-stat, .ov-chart, .dash-card { box-shadow: none; }
+
+/* グラフ: 線を左から描く。動きを減らす設定のときは描かない */
+.chart-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: chart-draw 0.9s cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
+.chart-line + .chart-line { animation-delay: 0.08s; }
+@keyframes chart-draw { to { stroke-dashoffset: 0; } }
+.bar-fill { transform-origin: left center; animation: bar-grow 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) both; }
+@keyframes bar-grow { from { transform: scaleX(0); } }
+.ov-stat-value, .dash-value, .ov-figure { animation: fade-up 0.4s ease-out both; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .chart-line { animation: none; stroke-dashoffset: 0; }
+  .bar-fill, .ov-stat-value, .dash-value, .ov-figure { animation: none; }
+}
+
+/* 選択肢は札にせず、しるし＋文字。つながりは黒の文字で、乗せたときだけ下線 */
+.tag { display: inline-flex; align-items: center; gap: 6px; color: var(--text-strong); white-space: nowrap; }
+.tag svg { flex: none; }
+.rel { color: var(--text-strong); }
+.rel:hover { text-decoration: underline; }

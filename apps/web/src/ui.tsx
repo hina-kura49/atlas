@@ -24,11 +24,17 @@ export const OBJECT_ART: Record<string, string> = {
 
 export const optionOf = (options: SelectOption[] | undefined, value: unknown): SelectOption | undefined => options?.find((option) => option.value === value);
 
-const TONE_BADGE: Record<Tone, string> = { gray: 'neutral', violet: 'brand', blue: 'info', green: 'success', amber: 'warning', orange: 'warning', red: 'danger' };
 export const TONE_COLOR: Record<Tone, string> = { gray: '#a3acba', violet: '#533afd', blue: '#0570de', green: '#1ea672', amber: '#d97917', orange: '#ea580c', red: '#df1b41' };
 
 export const Badge = ({ option }: { option: SelectOption | undefined }) =>
-  option ? <span className={`badge ${TONE_BADGE[option.tone]}`}>{option.label}</span> : null;
+  option ? (
+    // cve.reflex-hs.jp と同じ色の入れ方: 文字は黒、深刻度と優先度だけしるしを付ける（赤は Critical と至急だけ）
+    <span className="tag">
+      {LEVEL_VALUES.has(option.value) && <PriorityIcon value={option.value} />}
+      {option.label}
+    </span>
+  ) : null;
+const LEVEL_VALUES = new Set(['critical', 'urgent', 'high', 'medium', 'low', 'info']);
 
 export const Avatar = ({ member }: { member: Member | undefined }) =>
   member ? (

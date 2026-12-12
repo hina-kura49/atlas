@@ -47,7 +47,7 @@ export const FieldDisplay = ({ field, value, relations }: { field: FieldDefiniti
       const target = relations[value as string];
       if (!target) return <span className="empty-value">（見つかりません）</span>;
       return (
-        <Link to={path(`/o/${target.objectKey}/${target.id}`)} onClick={(event) => event.stopPropagation()} className="link">
+        <Link to={path(`/o/${target.objectKey}/${target.id}`)} onClick={(event) => event.stopPropagation()} className="rel">
           {target.title}
         </Link>
       );
