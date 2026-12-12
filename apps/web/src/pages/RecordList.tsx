@@ -8,6 +8,7 @@ import { useObject, useWorkspace } from '../context';
 import { coerceImport, download, parseCsv, toCsv } from '../csv';
 import { FieldDisplay, FieldEditor, isArtField, KindPicker } from '../fields';
 import { Avatar, deviceArt, Dialog, Empty, identifierOf, OBJECT_ART, optionOf, Popover, PriorityIcon, shortDate, StatusIcon, titleOf, useToast } from '../ui';
+import { PRESETS } from '../presets';
 import { useFavorites } from './Shell';
 
 export type SavedView = { id: string; objectKey: string; name: string; type: 'table' | 'board'; config: ViewConfig };
@@ -463,9 +464,14 @@ export const RecordListPage = () => {
   const viewId = searchParams.get('view');
   const savedViews = (views.data ?? []).filter((view) => view.objectKey === objectKey);
   const activeView = savedViews.find((view) => view.id === viewId) ?? null;
-  const base = useMemo(() => (object ? activeView?.config ?? defaultConfig(object) : null), [object, activeView]);
+  const presetKey = searchParams.get('preset');
+  const preset = PRESETS.find((candidate) => candidate.key === presetKey && candidate.objectKey === objectKey);
+  const base = useMemo(
+    () => (object ? activeView?.config ?? { ...defaultConfig(object), ...(preset ? { filters: preset.filters() } : {}) } : null),
+    [object, activeView, preset],
+  );
   const [draft, setDraft] = useState<{ key: string; config: ViewConfig; type: 'table' | 'board' } | null>(null);
-  const stateKey = `${objectKey}:${viewId ?? 'all'}`;
+  const stateKey = `${objectKey}:${viewId ?? 'all'}:${presetKey ?? ''}`;
   const config = draft?.key === stateKey ? draft.config : base;
   const type = draft?.key === stateKey ? draft.type : activeView?.type ?? (localStorage.getItem(`bench-type-${objectKey}`) as 'table' | 'board') ?? 'table';
   const [search, setSearch] = useState('');
@@ -534,7 +540,8 @@ export const RecordListPage = () => {
       </div>
 
       <div className="tabs">
-        <button className={`tab ${!activeView ? 'active' : ''}`} onClick={() => { setDraft(null); setSearchParams({}); }}>すべて</button>
+        <button className={`tab ${!activeView && !preset ? 'active' : ''}`} onClick={() => { setDraft(null); setSearchParams({}); }}>すべて</button>
+        {preset && <button className="tab active">{preset.label}</button>}
         {savedViews.map((view) => (
           <button key={view.id} className={`tab ${activeView?.id === view.id ? 'active' : ''}`} onClick={() => { setDraft(null); setSearchParams({ view: view.id }); }}>
             {view.name}

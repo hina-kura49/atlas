@@ -1,36 +1,22 @@
-import { SEVERITY_OPTIONS, type ObjectDefinition } from '@bench/shared';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowRight, Table2 } from 'lucide-react';
+import { CHANNEL_OPTIONS, DEADLINE_SOON_DAYS, SEVERITY_OPTIONS, STALE_REPLY_DAYS, type ObjectDefinition } from '@bench/shared';
+import { Search, Table2, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { api, type RecordRow, type RelationTitle } from '../api';
+import type { RecordRow, RelationTitle } from '../api';
 import { BarList, Delta, formatNumber, Legend, LineChart, SERIES } from '../charts';
 import { useObject, useWorkspace } from '../context';
+import { useDashboard, type Dashboard, type Pair } from '../dashboard';
 import { FieldDisplay } from '../fields';
 import { Badge, deviceArt, Empty, identifierOf, optionOf, shortDate, titleOf } from '../ui';
 import { useRecords } from './RecordList';
-
-type Pair = { current: number[]; previous: number[] };
-type Dashboard = {
-  days: number;
-  today: string;
-  dates: string[];
-  previousDates: string[];
-  series: { findingsFound: Pair; findingsClosed: Pair; tasksDone: Pair; aiJobs: Pair };
-  activity: { today: number[]; yesterday: number[] };
-  openFindingsBySeverity: { severity: string | null; count: number }[];
-  openFindingsByProject: { id: string; number: number; title: string; count: number }[];
-  tasksByStatus: { status: string | null; count: number }[];
-  overdueTasks: number;
-};
 
 const RANGES = [
   { days: 7, label: '過去 7 日' },
   { days: 28, label: '過去 4 週間' },
   { days: 90, label: '過去 3 か月' },
 ];
-const OPEN_FINDING = ['triage', 'confirmed', 'reported'];
 const OPEN_TASK = ['todo', 'inProgress', 'review'];
+const WEEKDAYS = ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'];
 const dayLabel = (date: string) => {
   const [, month, day] = date.split('-');
   return `${Number(month)}月${Number(day)}日`;
@@ -38,6 +24,7 @@ const dayLabel = (date: string) => {
 const hourLabel = (hour: string) => `${hour}:00`;
 const cumulative = (values: number[]) => values.reduce<number[]>((sums, value, index) => [...sums, (sums[index - 1] ?? 0) + value], []);
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+const openPalette = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }));
 
 // 1 つの指標のカード。表で見るに切り替えられる
 const MetricCard = ({ title, pair, data, compare, upIsGood = true }: { title: string; pair: Pair; data: Dashboard; compare: boolean; upIsGood?: boolean }) => {
@@ -122,34 +109,130 @@ const MiniTable = ({ object, records, relations, columns }: { object: ObjectDefi
   );
 };
 
+// 上の段の小さなカード（cve の「対応中」「開示の期限が近い」の形）
+const StatCard = ({ title, value, sub, onOpen, tone }: { title: string; value: number; sub: ReactNode; onOpen: () => void; tone?: 'danger' | 'warning' }) => (
+  <div className="ov-stat">
+    <div className="ov-stat-head">
+      <span>{title}</span>
+      <button className="link" onClick={onOpen}>一覧を見る</button>
+    </div>
+    <div className={`ov-stat-value ${tone ?? ''}`}>{formatNumber(value)} 件</div>
+    <div className="ov-stat-sub">{sub}</div>
+  </div>
+);
+
+const METRICS: { key: keyof Dashboard['series']; label: string }[] = [
+  { key: 'reportsSent', label: '報告した数' },
+  { key: 'findingsFound', label: '見つかった所見' },
+  { key: 'findingsClosed', label: '閉じた所見' },
+  { key: 'tasksDone', label: '終わった作業' },
+  { key: 'aiJobs', label: 'AI への依頼' },
+];
+
+// 概要の大きなグラフ。指標を選べる
+const OverviewChart = ({ data }: { data: Dashboard }) => {
+  const [metric, setMetric] = useState<keyof Dashboard['series']>('reportsSent');
+  const pair = data.series[metric];
+  const current = sum(pair.current);
+  const previous = sum(pair.previous);
+  const range = `${dayLabel(data.dates[0]!)}〜${dayLabel(data.dates[data.dates.length - 1]!)}`;
+  const previousRange = `${dayLabel(data.previousDates[0]!)}〜${dayLabel(data.previousDates[data.previousDates.length - 1]!)}`;
+  return (
+    <div className="ov-chart">
+      <div className="ov-chart-figures">
+        <div>
+          <select className="ov-metric" value={metric} onChange={(event) => setMetric(event.target.value as keyof Dashboard['series'])} aria-label="指標">
+            {METRICS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+          </select>
+          <div className="ov-figure">{formatNumber(current)} 件 <Delta current={current} previous={previous} /></div>
+          <div className="ov-figure-sub">{range}</div>
+        </div>
+        <div>
+          <div className="ov-figure-label">前の期間</div>
+          <div className="ov-figure muted">{formatNumber(previous)} 件</div>
+          <div className="ov-figure-sub">{previousRange}</div>
+        </div>
+      </div>
+      <LineChart
+        labels={data.dates}
+        series={[
+          { name: '今の期間（累計）', values: cumulative(pair.current), color: SERIES.current },
+          { name: '前の期間（累計）', values: cumulative(pair.previous), color: SERIES.previous },
+        ]}
+        formatLabel={dayLabel}
+        height={200}
+      />
+      <Legend items={[{ name: '今の期間（累計）', color: SERIES.current }, { name: '前の期間（累計）', color: SERIES.previous }]} />
+    </div>
+  );
+};
+
+// 右の灰色の「推奨」。数が 0 の項目は出さない
+const Suggestions = ({ data }: { data: Dashboard }) => {
+  const { path } = useWorkspace();
+  const navigate = useNavigate();
+  const [hidden, setHidden] = useState(false);
+  const critical = data.openFindingsBySeverity.find((row) => row.severity === 'critical')?.count ?? 0;
+  const items = [
+    { count: data.reports.overdue, text: `開示の期限を過ぎた報告が ${data.reports.overdue} 件あります`, action: '期限を確かめる', to: '/o/report?preset=deadline' },
+    { count: data.reports.actionSoon, text: `3 日以内が期限の次の一手が ${data.reports.actionSoon} 件あります`, action: '報告を見る', to: '/o/report' },
+    { count: data.reports.stale, text: `${STALE_REPLY_DAYS} 日以上動きのない返事待ちが ${data.reports.stale} 件あります`, action: '催促を考える', to: '/o/report?preset=stale' },
+    { count: data.reports.candidates, text: `まだ報告していない候補が ${data.reports.candidates} 件あります`, action: '候補を見る', to: '/o/report' },
+    { count: critical, text: `対応中の Critical の所見が ${critical} 件あります`, action: '所見を見る', to: '/o/finding?preset=severe' },
+    { count: data.overdueTasks, text: `期限を過ぎた作業が ${data.overdueTasks} 件あります`, action: '作業を見る', to: '/o/task' },
+  ].filter((item) => item.count > 0);
+  return (
+    <aside className="ov-side">
+      {!hidden && (
+        <div className="ov-side-block">
+          <div className="ov-side-head"><h3>推奨</h3><button className="guide-close" title="閉じる" onClick={() => setHidden(true)}><X size={14} /></button></div>
+          {items.length === 0 ? (
+            <p className="muted">いま急ぎのことはありません。</p>
+          ) : (
+            items.slice(0, 4).map((item) => (
+              <div key={item.text} className="ov-suggestion">
+                <p>{item.text}</p>
+                <button className="link" onClick={() => navigate(path(item.to))}>{item.action}</button>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+      <div className="ov-side-block">
+        <h3>経路ごとの対応中</h3>
+        {data.reports.channels.length === 0 ? (
+          <p className="muted">対応中の報告はありません。</p>
+        ) : (
+          data.reports.channels.map((row) => (
+            <div key={row.channel ?? 'none'} className="ov-channel">
+              <span>{optionOf(CHANNEL_OPTIONS, row.channel)?.label ?? '未設定'}</span>
+              <span className="tabular">{row.count} 件</span>
+            </div>
+          ))
+        )}
+      </div>
+    </aside>
+  );
+};
+
 export const HomePage = () => {
-  const { me, path, workspaceId } = useWorkspace();
+  const { me, path } = useWorkspace();
   const navigate = useNavigate();
   const [days, setDays] = useState(28);
   const [compare, setCompare] = useState(true);
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const dashboard = useQuery({
-    queryKey: [workspaceId, 'dashboard', days, tz],
-    queryFn: () => api<Dashboard>(`/w/${workspaceId}/dashboard?days=${days}&tz=${encodeURIComponent(tz)}`),
-    placeholderData: keepPreviousData,
-    refetchInterval: 60_000,
-  });
+  const dashboard = useDashboard(days);
   const findingObject = useObject('finding');
   const taskObject = useObject('task');
   const targetObject = useObject('target');
-  const findings = useRecords('finding', { filters: [{ field: 'status', op: 'in', value: OPEN_FINDING }, { field: 'severity', op: 'in', value: ['critical', 'high'] }], sorts: [{ field: 'severity', direction: 'asc' }] });
+  const findings = useRecords('finding', { filters: [{ field: 'status', op: 'in', value: ['triage', 'confirmed', 'reported'] }, { field: 'severity', op: 'in', value: ['critical', 'high'] }], sorts: [{ field: 'severity', direction: 'asc' }] });
   const tasks = useRecords('task', { filters: [{ field: 'status', op: 'in', value: OPEN_TASK }, { field: 'assignee', op: 'eq', value: me.user.id }], sorts: [{ field: 'priority', direction: 'asc' }] });
   const targets = useRecords('target');
   const data = dashboard.data;
+  const now = new Date();
 
-  const nowHour = new Date().getHours();
-  const todayCumulative = data ? cumulative(data.activity.today).map((value, hour) => (hour <= nowHour ? value : null)) : [];
-  const yesterdayCumulative = data ? cumulative(data.activity.yesterday) : [];
-  const todayTotal = data ? sum(data.activity.today) : 0;
-  const yesterdaySoFar = data ? sum(data.activity.yesterday.slice(0, nowHour + 1)) : 0;
+  const nowHour = now.getHours();
   const openFindings = data ? sum(data.openFindingsBySeverity.map((row) => row.count)) : 0;
   const urgent = data ? sum(data.openFindingsBySeverity.filter((row) => row.severity === 'critical' || row.severity === 'high').map((row) => row.count)) : 0;
-  const openTasks = data ? sum(data.tasksByStatus.filter((row) => OPEN_TASK.includes(row.status ?? '')).map((row) => row.count)) : 0;
   const severityRows = SEVERITY_OPTIONS.map((option) => ({
     key: option.value,
     label: <Badge option={option} />,
@@ -159,49 +242,29 @@ export const HomePage = () => {
 
   return (
     <div className="page dash" style={{ opacity: dashboard.isPlaceholderData ? 0.6 : 1 }}>
-      <h1 className="page-title" style={{ margin: '12px 0 20px' }}>今日</h1>
+      <h1 className="date-title">{WEEKDAYS[now.getDay()]}、<span>{now.getMonth() + 1}月{now.getDate()}日</span></h1>
+      <button className="home-search" onClick={openPalette}><Search size={16} /> 記録・製品・CVE・呼び名で探す</button>
 
-      <div className="today">
-        <div className="today-main">
-          <div className="today-label">今日の動き</div>
-          <div className="today-hero tabular-off">{formatNumber(todayTotal)}</div>
-          <div className="subdued" style={{ fontSize: 13 }}>作成・変更・コメント・ファイルの数。昨日のこの時刻までは {formatNumber(yesterdaySoFar)}</div>
-          {data && (
-            <>
-              <LineChart
-                labels={Array.from({ length: 24 }, (_, hour) => String(hour))}
-                series={[
-                  { name: '今日', values: todayCumulative, color: SERIES.current },
-                  { name: '昨日', values: yesterdayCumulative, color: SERIES.previous },
-                ]}
-                formatLabel={hourLabel}
-                height={180}
-              />
-              <Legend items={[{ name: '今日', color: SERIES.current }, { name: '昨日', color: SERIES.previous }]} />
-            </>
-          )}
-        </div>
-        <div className="today-side">
-          {[
-            { label: '対応中の所見', value: openFindings, to: '/o/finding' },
-            { label: 'Critical・High の所見', value: urgent, to: '/o/finding', tone: urgent > 0 ? 'danger' : undefined },
-            { label: '進めている作業', value: openTasks, to: '/o/task' },
-            { label: '期限を過ぎた作業', value: data?.overdueTasks ?? 0, to: '/o/task', tone: (data?.overdueTasks ?? 0) > 0 ? 'warning' : undefined },
-          ].map((item) => (
-            <button key={item.label} className="today-stat" onClick={() => navigate(path(item.to))}>
-              <span className="today-stat-label">{item.label}</span>
-              <span className="today-stat-value">
-                {formatNumber(item.value)}
-                {item.tone && <span className={`badge ${item.tone}`}>{item.tone === 'danger' ? '要対応' : '遅れ'}</span>}
-              </span>
-              <ArrowRight size={14} className="today-stat-arrow" />
-            </button>
-          ))}
-        </div>
+      <div className="section-head" style={{ marginTop: 40 }}>
+        <h2 style={{ fontSize: 20, lineHeight: '28px' }}>概要</h2>
+        <div className="actions"><button className="btn" onClick={() => navigate(path('/o/report'))}>報告を開く</button></div>
       </div>
+      {data && (
+        <div className="ov">
+          <div className="ov-main">
+            <div className="ov-stats">
+              <StatCard title="対応中の報告" value={data.reports.open} sub={`返事待ち ${data.reports.stale} 件が ${STALE_REPLY_DAYS} 日以上動きなし`} onOpen={() => navigate(path('/o/report'))} />
+              <StatCard title="開示の期限が近い" value={data.reports.deadlineSoon} sub={`${DEADLINE_SOON_DAYS} 日以内・期限を過ぎた ${data.reports.overdue} 件`} onOpen={() => navigate(path('/o/report?preset=deadline'))} tone={data.reports.overdue > 0 ? 'danger' : undefined} />
+              <StatCard title="対応中の所見" value={openFindings} sub={`Critical・High ${urgent} 件`} onOpen={() => navigate(path('/o/finding?preset=severe'))} />
+            </div>
+            <OverviewChart key={days} data={data} />
+          </div>
+          <Suggestions data={data} />
+        </div>
+      )}
 
       <div className="section-head" style={{ marginTop: 48 }}>
-        <h2 style={{ fontSize: 20, lineHeight: '28px' }}>概要</h2>
+        <h2 style={{ fontSize: 20, lineHeight: '28px' }}>詳しい数字</h2>
       </div>
       <div className="toolbar">
         <div className="segmented">
@@ -217,6 +280,21 @@ export const HomePage = () => {
 
       {data && (
         <div className="dash-grid">
+          <div className="dash-card">
+            <div className="dash-card-head"><h3>今日の動き</h3></div>
+            <div className="dash-value-row"><span className="dash-value">{formatNumber(sum(data.activity.today))}</span><span className="subdued">昨日のこの時刻まで {formatNumber(sum(data.activity.yesterday.slice(0, nowHour + 1)))}</span></div>
+            <LineChart
+              labels={Array.from({ length: 24 }, (_, hour) => String(hour))}
+              series={[
+                { name: '今日', values: cumulative(data.activity.today).map((value, hour) => (hour <= nowHour ? value : null)), color: SERIES.current },
+                { name: '昨日', values: cumulative(data.activity.yesterday), color: SERIES.previous },
+              ]}
+              formatLabel={hourLabel}
+              height={150}
+            />
+            <Legend items={[{ name: '今日', color: SERIES.current }, { name: '昨日', color: SERIES.previous }]} />
+          </div>
+          <MetricCard title="報告した数" pair={data.series.reportsSent} data={data} compare={compare} />
           <MetricCard title="見つかった所見" pair={data.series.findingsFound} data={data} compare={compare} />
           <MetricCard title="閉じた所見" pair={data.series.findingsClosed} data={data} compare={compare} />
           <MetricCard title="終わった作業" pair={data.series.tasksDone} data={data} compare={compare} />

@@ -7,6 +7,7 @@ import { AiPage } from './pages/Ai';
 import { InvitePage, LoginPage, SignupPage } from './pages/Auth';
 import { AutomationsPage } from './pages/Automations';
 import { HomePage } from './pages/Home';
+import { PublicReportsPage } from './pages/PublicPage';
 import { RecordDetailPage } from './pages/RecordDetail';
 import { RecordListPage } from './pages/RecordList';
 import { SettingsPage } from './pages/Settings';
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/signup', element: <SignupPage /> },
   { path: '/invite/:token', element: <InvitePage /> },
+  { path: '/p/:slug', element: <PublicReportsPage /> },
   {
     path: '/w/:workspaceId',
     element: <WorkspaceRoute />,

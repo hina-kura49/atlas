@@ -103,6 +103,26 @@ export const ATTACK_SURFACE_OPTIONS = [
   option('crypto', '暗号・鍵管理', 'orange'),
 ];
 
+export const REPORT_STATUS_OPTIONS: SelectOption[] = [
+  option('candidate', '候補', 'gray'),
+  option('reported', '返事待ち', 'amber'),
+  option('accepted', '認定済み', 'violet'),
+  option('fixed', '修正済み', 'blue'),
+  option('published', '公開済み', 'green'),
+  option('closed', '終了', 'gray'),
+];
+
+export const CHANNEL_OPTIONS: SelectOption[] = [
+  option('vendor-psirt', 'メーカーの窓口（PSIRT）', 'violet'),
+  option('jpcert', 'JPCERT/CC', 'violet'),
+  option('github-pvr', 'GitHub PVR', 'blue'),
+  option('email', 'メール', 'blue'),
+  option('gitlab', 'GitLab の非公開の課題', 'blue'),
+  option('bug-bounty', 'バグバウンティ', 'orange'),
+  option('mitre', 'MITRE', 'gray'),
+  option('other', 'その他', 'gray'),
+];
+
 type StandardField = Omit<FieldDefinition, 'isStandard' | 'position'>;
 const field = (key: string, label: string, type: FieldType, extra: Partial<StandardField> = {}): StandardField => ({
   key,
@@ -234,6 +254,40 @@ export const STANDARD_OBJECTS: StandardObject[] = [
       field('target', '対象機器', 'relation', { config: { relationObject: 'target' } }),
       field('dueDate', '期限', 'date'),
       field('description', '内容', 'longText'),
+    ],
+  },
+  {
+    key: 'report',
+    labelSingular: '報告',
+    labelPlural: '報告',
+    prefix: 'RPT',
+    icon: 'send',
+    titleField: 'title',
+    groupField: 'status',
+    fields: [
+      field('title', '呼び名', 'text', { required: true }),
+      field('status', '状態', 'select', { config: { options: REPORT_STATUS_OPTIONS } }),
+      field('product', '製品', 'text'),
+      field('vendor', '報告先', 'text'),
+      field('channel', '経路', 'select', { config: { options: CHANNEL_OPTIONS } }),
+      field('severity', '深刻度', 'select', { config: { options: SEVERITY_OPTIONS } }),
+      field('reportedAt', '報告した日', 'date'),
+      field('lastReplyAt', '最後のやりとり', 'date'),
+      field('deadline', '公開の期限', 'date'),
+      field('nextAction', '次の一手', 'text'),
+      field('nextActionDue', '次の一手の期限', 'date'),
+      field('assignee', '担当', 'user'),
+      field('finding', '元の所見', 'relation', { config: { relationObject: 'finding' } }),
+      field('project', '案件', 'relation', { config: { relationObject: 'project' } }),
+      field('ref', '相手の番号', 'text'),
+      field('cve', 'CVE', 'text'),
+      field('advisory', 'アドバイザリ', 'url'),
+      field('fixedIn', '修正した版', 'text'),
+      field('public', '公開ページに出す', 'boolean'),
+      field('disclosed', '中身を公開してよい', 'boolean'),
+      field('publicTitle', '公開する題名', 'text'),
+      field('publicSummary', '公開する説明', 'longText'),
+      field('notes', 'メモ（非公開）', 'longText'),
     ],
   },
 ];

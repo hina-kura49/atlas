@@ -1,11 +1,11 @@
 import type { ObjectDefinition, SelectOption, Tone } from '@bench/shared';
-import { Box, Briefcase, Bug, CircleCheck, Cpu, type LucideIcon } from 'lucide-react';
+import { Box, Briefcase, Bug, CircleCheck, Cpu, Send, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { Member, RecordRow } from './api';
 
-export const OBJECT_ICONS: Record<string, LucideIcon> = { briefcase: Briefcase, cpu: Cpu, bug: Bug, check: CircleCheck, box: Box };
+export const OBJECT_ICONS: Record<string, LucideIcon> = { briefcase: Briefcase, cpu: Cpu, bug: Bug, check: CircleCheck, box: Box, send: Send };
 export const objectIcon = (object: ObjectDefinition | undefined): LucideIcon => OBJECT_ICONS[object?.icon ?? 'box'] ?? Box;
 
 export const identifierOf = (object: ObjectDefinition | undefined, record: Pick<RecordRow, 'number'>): string => `${object?.prefix ?? '?'}-${record.number}`;
@@ -20,6 +20,7 @@ export const OBJECT_ART: Record<string, string> = {
   target: '/reflex/devices/router.svg',
   finding: '/reflex/security/bug.svg',
   task: '/reflex/tools/logic-analyzer.svg',
+  report: '/reflex/security/certificate.svg',
 };
 
 export const optionOf = (options: SelectOption[] | undefined, value: unknown): SelectOption | undefined => options?.find((option) => option.value === value);

@@ -7,11 +7,13 @@ import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyError } from 'fastify';
 import { HttpError, resolveAuth, resolveMember } from './auth.js';
 import { env } from './env.js';
+import { syncStandardObjects } from './metadata.js';
 import { migrate } from './migrate.js';
 import { authRoutes } from './routes/auth.js';
 import { runDueSchedules } from './automation/engine.js';
 import { automationRoutes, inboundHookRoutes } from './routes/automation.js';
 import { dashboardRoutes } from './routes/dashboard.js';
+import { publicPageRoutes, publicSettingsRoutes } from './routes/publicPage.js';
 import { recordRoutes } from './routes/records.js';
 import { reportRoutes } from './routes/report.js';
 import { runnerApiRoutes } from './routes/runnerApi.js';
@@ -49,6 +51,7 @@ export const buildApp = async () => {
     await api.register(authRoutes);
     await api.register(runnerApiRoutes);
     await api.register(inboundHookRoutes);
+    await api.register(publicPageRoutes);
     await api.register(
       async (scoped) => {
         scoped.addHook('preHandler', async (request) => {
@@ -61,6 +64,7 @@ export const buildApp = async () => {
         await scoped.register(reportRoutes);
         await scoped.register(viewRoutes);
         await scoped.register(dashboardRoutes);
+        await scoped.register(publicSettingsRoutes);
       },
       { prefix: '/api/w/:workspaceId' },
     );
@@ -80,6 +84,7 @@ export const buildApp = async () => {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   await migrate();
+  await syncStandardObjects();
   const app = await buildApp();
   await app.listen({ port: env.port, host: env.production ? '0.0.0.0' : '127.0.0.1' });
   console.log(`Reflex Bench サーバー: http://localhost:${env.port}`);

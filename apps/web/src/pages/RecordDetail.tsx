@@ -1,4 +1,4 @@
-import { AI_PRESETS, type AutomationTrigger, type FieldDefinition, type ObjectDefinition } from '@bench/shared';
+import { AI_PRESETS, daysBetween, DEADLINE_SOON_DAYS, OPEN_REPORT_STATUSES, type AutomationTrigger, type FieldDefinition, type ObjectDefinition } from '@bench/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bot, Download, FileDown, FileText, MessageSquare, Paperclip, Pencil, Play, Plus, Sparkles, Star, Trash2, Workflow, Zap } from 'lucide-react';
 import { useEffect, useState, type DragEvent } from 'react';
@@ -190,6 +190,15 @@ const NotesTab = ({ record }: { record: RecordRow }) => {
   );
 };
 
+// 報告: 公開の期限までの日数（相手と調整している間だけ）
+const DeadlineBadge = ({ record }: { record: RecordRow }) => {
+  const deadline = record.data.deadline;
+  if (typeof deadline !== 'string' || !(OPEN_REPORT_STATUSES as readonly string[]).includes(String(record.data.status))) return null;
+  const left = daysBetween(new Date().toLocaleDateString('sv-SE'), deadline);
+  if (left < 0) return <span className="badge danger">公開の期限を {-left} 日過ぎた</span>;
+  return <span className={`badge ${left <= DEADLINE_SOON_DAYS ? 'warning' : 'neutral'}`}>公開の期限まで {left} 日</span>;
+};
+
 export const RecordDetailPage = () => {
   const { objectKey = '', recordId = '' } = useParams();
   const object = useObject(objectKey);
@@ -313,6 +322,7 @@ export const RecordDetailPage = () => {
           <div className="row" style={{ marginTop: 6 }}>
             {statusField && <Badge option={optionOf(statusField.config.options, record.data[statusField.key])} />}
             {leadField && <Badge option={optionOf(leadField.config.options, record.data[leadField.key])} />}
+            {object.key === 'report' && <DeadlineBadge record={record} />}
             <span className="subdued" style={{ fontSize: 13 }}>更新 {fullDate(record.updatedAt)}</span>
           </div>
         </div>

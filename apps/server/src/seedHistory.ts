@@ -1,4 +1,5 @@
 import { sql } from './db.js';
+import { addDays } from '@bench/shared';
 import { createRecord, updateRecord } from './records.js';
 
 // 試しのデータに「過去 3 か月の診断の流れ」を足す。ホームのグラフに形が出るようにするため。
@@ -116,13 +117,42 @@ export const seedHistory = async (workspaceId: string, userId: string): Promise<
   return true;
 };
 
+// 報告（開示の調整）の試し。製品も報告先も架空のもの
+export const seedReports = async (workspaceId: string, userId: string): Promise<boolean> => {
+  const [already] = await sql`select 1 from records where workspace_id = ${workspaceId} and object_key = 'report' limit 1`;
+  if (already) return false;
+  const actor = { kind: 'user' as const, userId };
+  const today = new Date().toISOString().slice(0, 10);
+  const ago = (days: number) => addDays(today, -days);
+  const items = [
+    { title: 'GW-200 の署名のない更新', product: 'GW-200 ファームウェア', vendor: '工場オートメーション社', channel: 'vendor-psirt', severity: 'high', status: 'published', reportedAt: ago(85), lastReplyAt: ago(20), cve: 'CVE-2026-0001', fixedIn: '3.2.1', public: true, disclosed: true,
+      publicTitle: 'GW-200 のファームウェア更新に署名の検証がない', publicSummary: '更新の手順が署名を確かめないため、ネットワーク上の攻撃者が細工したファームウェアを入れられる。3.2.1 で修正。' },
+    { title: 'SL-5 の BLE ペアリング', product: 'SL-5 スマートロック', vendor: '住まいテック', channel: 'jpcert', severity: 'high', status: 'fixed', reportedAt: ago(58), lastReplyAt: ago(6), public: true, disclosed: false, nextAction: '公開の日を相手と決める', nextActionDue: addDays(today, 2) },
+    { title: 'EC-11 の管理画面の CSRF', product: 'EC-11 EV 充電器', vendor: 'モビリティ電源', channel: 'email', severity: 'medium', status: 'reported', reportedAt: ago(41), public: true, disclosed: false, nextAction: '返事がないので催促する', nextActionDue: addDays(today, 1) },
+    { title: 'EC-11 の UART の root シェル', product: 'EC-11 EV 充電器', vendor: 'モビリティ電源', channel: 'email', severity: 'critical', status: 'accepted', reportedAt: ago(80), lastReplyAt: ago(12), public: true, disclosed: false },
+    { title: 'D-2 の MQTT の認証なし', product: 'D-2 見守りドローン', vendor: 'スカイ点検', channel: 'vendor-psirt', severity: 'high', status: 'reported', reportedAt: ago(9), lastReplyAt: ago(3), public: false, disclosed: false, nextAction: '再現の動画を送る', nextActionDue: addDays(today, 5) },
+    { title: 'RX-3000 の共通の秘密鍵', product: 'RX-3000 ルーター', vendor: 'サンプル電機', channel: 'vendor-psirt', severity: 'critical', status: 'candidate', public: false, disclosed: false, nextAction: '依頼元の了解を取ってから報告する' },
+  ] as const;
+  for (const item of items) {
+    await createRecord(workspaceId, 'report', { ...item, assignee: userId }, actor);
+  }
+  await sql`
+    update workspaces set public_enabled = true, public_slug = 'reflex-demo', public_title = 'Reflex Hardware Security の報告',
+      public_policy = ${'## 開示の方針\n\n- 見つけた脆弱性は、まず製品の作り手に非公開で知らせます。\n- 報告から 90 日たつか、修正が出たときに、内容を公開します。\n- 利用者に急ぎの危険があるときは、相手と相談して早めることがあります。'}
+    where id = ${workspaceId} and public_slug is null`;
+  return true;
+};
+
 // 直接動かしたとき: 既にある試しのワークスペースに足す
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [workspace] = await sql<{ workspaceId: string; userId: string }[]>`
     select m.workspace_id, m.user_id from members m join users u on u.id = m.user_id
     where u.email = 'demo@reflex-bench.local' and m.role = 'owner' limit 1`;
   if (!workspace) console.log('試しのワークスペースがありません。先に pnpm db:seed を動かしてください');
-  else console.log((await seedHistory(workspace.workspaceId, workspace.userId)) ? '過去 3 か月の流れを足しました' : '既に入っています');
+  else {
+    console.log((await seedHistory(workspace.workspaceId, workspace.userId)) ? '過去 3 か月の流れを足しました' : '過去の流れは既に入っています');
+    console.log((await seedReports(workspace.workspaceId, workspace.userId)) ? '報告の試しを足しました' : '報告は既に入っています');
+  }
   await new Promise((resolve) => setTimeout(resolve, 1000)); // 自動化の後処理を待つ
   await sql.end();
 }

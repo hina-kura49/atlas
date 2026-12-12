@@ -6,18 +6,30 @@ import {
 import { HttpError } from './auth.js';
 import { sql, type Queryable } from './db.js';
 
+// 標準のオブジェクトと項目を入れる。既にあるものはそのまま（何度流しても同じ）。
+// 後から標準に足したオブジェクト・項目も、既にあるワークスペースに入る。
 export const seedStandardObjects = async (db: Queryable, workspaceId: string): Promise<void> => {
   for (const [position, object] of STANDARD_OBJECTS.entries()) {
     await db`
       insert into object_definitions (workspace_id, key, label_singular, label_plural, prefix, icon, title_field, group_field, is_standard, position)
-      values (${workspaceId}, ${object.key}, ${object.labelSingular}, ${object.labelPlural}, ${object.prefix}, ${object.icon}, ${object.titleField}, ${object.groupField}, true, ${position})`;
-    await db`insert into record_counters (workspace_id, object_key) values (${workspaceId}, ${object.key})`;
+      values (${workspaceId}, ${object.key}, ${object.labelSingular}, ${object.labelPlural}, ${object.prefix}, ${object.icon}, ${object.titleField}, ${object.groupField}, true, ${position})
+      on conflict do nothing`;
+    // 同じキーの独自のオブジェクトがある・略号が重なる、などで入らなかったときは項目を足さない
+    const [standard] = await db`select 1 from object_definitions where workspace_id = ${workspaceId} and key = ${object.key} and is_standard`;
+    if (!standard) continue;
+    await db`insert into record_counters (workspace_id, object_key) values (${workspaceId}, ${object.key}) on conflict do nothing`;
     for (const [fieldPosition, field] of object.fields.entries()) {
       await db`
         insert into field_definitions (workspace_id, object_key, key, label, type, config, required, is_standard, position)
-        values (${workspaceId}, ${object.key}, ${field.key}, ${field.label}, ${field.type}, ${db.json(field.config)}, ${field.required}, true, ${fieldPosition})`;
+        values (${workspaceId}, ${object.key}, ${field.key}, ${field.label}, ${field.type}, ${db.json(field.config)}, ${field.required}, true, ${fieldPosition})
+        on conflict do nothing`;
     }
   }
+};
+
+export const syncStandardObjects = async (): Promise<void> => {
+  const workspaces = await sql<{ id: string }[]>`select id from workspaces`;
+  for (const workspace of workspaces) await sql.begin((tx) => seedStandardObjects(tx, workspace.id));
 };
 
 export const loadObjects = async (workspaceId: string, db: Queryable = sql): Promise<ObjectDefinition[]> => {
