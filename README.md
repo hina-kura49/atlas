@@ -3,8 +3,9 @@
 ハードウェアセキュリティ診断のための、チームで使うプロジェクト管理ツール（SaaS 向け）。
 案件・対象機器・所見・作業を一つの場所で扱い、自動化と AI（各自のサブスクの CLI）で診断の手を止めない。
 
-- 画面: Stripe のダッシュボードのような落ち着いた表と札に、[Reflex Design](https://github.com/reflex-hs/reflex-design) の図版とプローブくん。ボードだけは Linear のような密なカード
+- 画面: Stripe のダッシュボードのような落ち着いた表と札に、[Reflex Design](https://github.com/reflex-hs/reflex-design) の図版。ボードだけは Linear のような密なカード
   - 対象機器の種類（ルーター・IP カメラ・車載 ECU など）は絵で選び、一覧・ボード・詳細にもその絵が出る
+- ホーム: Stripe のホームのようなダッシュボード。今日の動き（昨日と比べる）、期間を選べる概要のグラフ（見つかった所見・閉じた所見・終わった作業・AI への依頼、前の期間と比べる）、深刻度・案件ごとの対応中の所見
 - データ: 項目の定義（メタデータ）から組み立てる記録。項目も独自のオブジェクトも画面から足せる
   - 表（その場で編集・列の出し入れ・並べ替え）とボード（ドラッグで状態を変える）
   - 絞り込みと並べ替えを「ビュー」として保存し、タブで切り替え。ビューと記録はお気に入りに入れられる
@@ -23,7 +24,7 @@ docker run -d --name reflex-bench-db -e POSTGRES_USER=bench -e POSTGRES_PASSWORD
   -p 127.0.0.1:55433:5432 -v reflex-bench-db-data:/var/lib/postgresql/data postgres:16
 cp .env.example .env
 pnpm install
-pnpm db:seed     # 試しのデータ（demo@reflex-bench.local / reflex-bench-demo）
+pnpm db:seed     # 試しのデータ（demo@reflex-bench.local / reflex-bench-demo）。過去 3 か月の流れも入る
 pnpm dev         # サーバー :4100 と画面 :4173
 ```
 
@@ -69,5 +70,4 @@ curl -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
 
 - コード: 未定（公開の形に合わせて決める）
 - `apps/web/public/reflex/`: Reflex Design（Reflex Hardware Security, CC BY 4.0）
-- `apps/web/public/probe/`: プローブくん © Reflex Hardware Security. All rights reserved.（CC BY の対象外）
 - Twenty（AGPL-3.0）の設計の考え方を参考にしたが、コードは使っていない

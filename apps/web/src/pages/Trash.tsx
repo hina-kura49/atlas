@@ -25,7 +25,7 @@ export const TrashPage = () => {
       <div className="page-head"><h1 className="page-title">ごみ箱</h1></div>
       <p className="muted" style={{ marginBottom: 16 }}>ごみ箱の記録は一覧や検索に出ません。戻すと、つながり・コメント・ファイルもそのまま戻ります。</p>
       {lists.every((list) => list.data) && rows.length === 0 ? (
-        <Empty image="/probe/happy.svg" title="ごみ箱は空です" />
+        <Empty image="/reflex/security/shield-lock.svg" title="ごみ箱は空です" />
       ) : (
         <table className="table">
           <thead><tr><th>種類</th><th>ID</th><th>題名</th><th>消した日</th><th /></tr></thead>

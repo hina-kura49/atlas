@@ -9,7 +9,8 @@
     "db:migrate": "tsx --env-file=../../.env src/migrate.ts",
     "db:seed": "tsx --env-file=../../.env src/seed.ts",
     "typecheck": "tsc --noEmit -p .",
-    "test": "node --test --import tsx 'src/**/*.test.ts'"
+    "test": "node --test --import tsx 'src/**/*.test.ts'",
+    "db:seed:history": "tsx --env-file=../../.env src/seedHistory.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

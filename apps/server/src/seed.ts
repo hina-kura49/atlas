@@ -3,6 +3,7 @@ import { sql } from './db.js';
 import { seedStandardObjects } from './metadata.js';
 import { migrate } from './migrate.js';
 import { createRecord } from './records.js';
+import { seedHistory } from './seedHistory.js';
 
 // 開発用の試しのデータ。何度流しても、同じメールアドレスの人がいれば何もしない。
 const EMAIL = 'demo@reflex-bench.local';
@@ -62,10 +63,12 @@ for (const [title, status, priority] of [
 }
 await createRecord(workspaceId, 'task', { title: 'UART の所見の再現動画を撮る', status: 'todo', priority: 'high', project: project.id, finding: uart.id }, actor);
 
+await seedHistory(workspaceId, userId);
+
 await sql`
   insert into automations (workspace_id, name, enabled, trigger, conditions, actions, webhook_secret, created_by)
   values (${workspaceId}, 'Critical の所見には確認の作業を作る', true,
-    ${sql.json({ event: 'record.created', objectKey: 'finding' })},
+    ${sql.json({ type: 'event', event: 'record.created', objectKey: 'finding' })},
     ${sql.json([{ field: 'severity', op: 'eq', value: 'critical' }])},
     ${sql.json([
       { type: 'createRecord', objectKey: 'task', data: { title: '【至急】{{record.identifier}} を再現して依頼元に一報', status: 'todo', priority: 'urgent' }, linkField: 'finding' },
@@ -73,5 +76,6 @@ await sql`
     ])},
     ${randomSecret()}, ${userId})`;
 
+await new Promise((resolve) => setTimeout(resolve, 1000)); // 自動化の後処理を待つ
 console.log(`試しのデータを入れました: ${EMAIL} / ${PASSWORD}`);
 await sql.end();

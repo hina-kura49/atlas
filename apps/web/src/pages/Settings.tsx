@@ -245,7 +245,7 @@ export const SettingsPage = () => {
       )}
       {tab === 'api' && canEdit && <ApiTokens />}
       <p className="help">
-        図版: Reflex Design（Reflex Hardware Security, CC BY 4.0）。プローブくん © Reflex Hardware Security. 画面の部品の値: Stripe の UI Toolkit を作り変えたもの（CC BY 4.0）。
+        図版: Reflex Design（Reflex Hardware Security, CC BY 4.0）。画面の部品の値: Stripe の UI Toolkit を作り変えたもの（CC BY 4.0）。
       </p>
     </div>
   );

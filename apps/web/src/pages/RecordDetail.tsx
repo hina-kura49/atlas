@@ -157,7 +157,7 @@ const NotesTab = ({ record }: { record: RecordRow }) => {
         <h2>ノート</h2>
         {canEdit && <div className="actions"><button className="btn" onClick={() => setEditing({ title: '', body: '' })}><Plus /> ノートを書く</button></div>}
       </div>
-      {notes.data?.length === 0 && <Empty image="/probe/curious.svg" title="ノートはまだありません" />}
+      {notes.data?.length === 0 && <Empty image="/reflex/security/firmware-file.svg" title="ノートはまだありません" />}
       <div className="card">
         {notes.data?.map((note) => (
           <div key={note.id} className="note-card" onClick={() => setEditing(note)}>
@@ -214,7 +214,7 @@ export const RecordDetailPage = () => {
   const refresh = () => queryClient.invalidateQueries({ queryKey: [workspaceId] });
 
   if (!object) return <div className="page">見つかりません</div>;
-  if (detail.isError) return <div className="page"><Empty image="/probe/curious.svg" title="記録が見つかりません" /></div>;
+  if (detail.isError) return <div className="page"><Empty image="/reflex/security/scan.svg" title="記録が見つかりません" /></div>;
   if (!detail.data) return null;
   const { record, backlinks, relations } = detail.data;
   const longFields = object.fields.filter((field) => field.type === 'longText');

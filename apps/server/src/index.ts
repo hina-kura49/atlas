@@ -11,6 +11,7 @@ import { migrate } from './migrate.js';
 import { authRoutes } from './routes/auth.js';
 import { runDueSchedules } from './automation/engine.js';
 import { automationRoutes, inboundHookRoutes } from './routes/automation.js';
+import { dashboardRoutes } from './routes/dashboard.js';
 import { recordRoutes } from './routes/records.js';
 import { reportRoutes } from './routes/report.js';
 import { runnerApiRoutes } from './routes/runnerApi.js';
@@ -59,6 +60,7 @@ export const buildApp = async () => {
         await scoped.register(automationRoutes);
         await scoped.register(reportRoutes);
         await scoped.register(viewRoutes);
+        await scoped.register(dashboardRoutes);
       },
       { prefix: '/api/w/:workspaceId' },
     );

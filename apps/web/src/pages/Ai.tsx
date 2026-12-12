@@ -42,7 +42,7 @@ export const AiPage = () => {
     <div className="page">
       <div className="page-head"><h1 className="page-title">AI ランナー</h1></div>
       <div className="banner">
-        <img src="/reflex/scenes/hero-ai-device-test.svg" alt="" style={{ width: 180 }} />
+        <img src="/reflex/scenes/hero-ai-device-test.svg" alt="" />
         <div>
           <h2>AI は、あなたの Mac で、あなたのサブスクで動きます</h2>
           <p className="muted">

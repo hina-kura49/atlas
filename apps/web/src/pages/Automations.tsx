@@ -399,7 +399,7 @@ export const AutomationsPage = () => {
         </div>
       </div>
       {automations.data?.length === 0 ? (
-        <Empty image="/probe/curious.svg" title="自動化はまだありません">
+        <Empty image="/reflex/tools/jumper-wires.svg" title="自動化はまだありません">
           {isAdmin && <button className="btn btn-primary" onClick={() => setEditing(true)}><Plus /> 最初の自動化を作る</button>}
         </Empty>
       ) : (

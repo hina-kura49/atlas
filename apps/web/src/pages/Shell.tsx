@@ -117,7 +117,7 @@ export const Shell = () => {
     <div className="shell">
       <aside className="sidebar">
         <div className="account">
-          <img src="/probe/simple-light.svg" alt="" />
+          <span className="ws-mark">{(me.workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? 'R').slice(0, 1).toUpperCase()}</span>
           <select value={workspaceId} onChange={(event) => navigate(`/w/${event.target.value}`)} aria-label="ワークスペース">
             {me.workspaces.map((workspace) => <option key={workspace.id} value={workspace.id}>{workspace.name}</option>)}
           </select>

@@ -8,7 +8,7 @@ const AuthLayout = ({ children }: { children: React.ReactNode }) => (
   <div className="auth-page">
     <div className="auth-side">
       <div className="auth-brand">
-        <img src="/probe/simple-light.svg" alt="" /> Reflex Bench
+        <span className="ws-mark">R</span> Reflex Bench
       </div>
       <img className="scene" src="/reflex/scenes/hero-uart-debug.svg" alt="" />
       <h2>ハードウェア診断の案件を、ひとつの場所で。</h2>
@@ -16,7 +16,6 @@ const AuthLayout = ({ children }: { children: React.ReactNode }) => (
     </div>
     <div className="auth-main">
       <div className="auth-card">
-        <img src="/probe/hero.svg" alt="" style={{ width: 72 }} />
         {children}
       </div>
     </div>
