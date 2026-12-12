@@ -8,6 +8,7 @@ import { AutomationsPage } from './pages/Automations';
 import { HomePage } from './pages/Home';
 import { RecordDetailPage } from './pages/RecordDetail';
 import { RecordListPage } from './pages/RecordList';
+import { AccountPage } from './pages/Account';
 import { SettingsPage } from './pages/Settings';
 import { Shell } from './pages/Shell';
 import './styles.css';
@@ -55,6 +56,7 @@ const router = createBrowserRouter([
       { path: 'o/:objectKey/:recordId', element: <RecordDetailPage /> },
       { path: 'automations', element: <AutomationsPage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'account', element: <AccountPage /> },
     ],
   },
 ]);

@@ -6,6 +6,7 @@ import { newToken } from '../crypto.js';
 import { sql } from '../db.js';
 import { env } from '../env.js';
 import { loadObject, loadObjects } from '../metadata.js';
+import { COLOR_PATTERN, imageSchema } from '../images.js';
 import { assertUuid, parse } from '../validation.js';
 
 type WorkspaceParams = { workspaceId: string };
@@ -25,10 +26,23 @@ const fieldInput = z.object({
 });
 
 export const workspaceRoutes = async (app: FastifyInstance): Promise<void> => {
+  // ワークスペースの見た目（名前・アイコン・色）。管理者以上
+  app.patch<{ Params: WorkspaceParams }>('/workspace', async (request) => {
+    const { workspaceId } = requireRole(request, 'admin');
+    const body = parse(
+      z.object({ name: z.string().trim().min(1, '名前を入れてください').max(80).optional(), icon: imageSchema.optional(), color: z.string().regex(COLOR_PATTERN).nullable().optional() }),
+      request.body,
+    );
+    if (body.name !== undefined) await sql`update workspaces set name = ${body.name} where id = ${workspaceId}`;
+    if (body.icon !== undefined) await sql`update workspaces set icon = ${body.icon} where id = ${workspaceId}`;
+    if (body.color !== undefined) await sql`update workspaces set color = ${body.color} where id = ${workspaceId}`;
+    return { ok: true };
+  });
+
   app.get<{ Params: WorkspaceParams }>('/members', async (request) => {
     const { workspaceId } = requireRole(request, 'viewer');
     return sql`
-      select u.id, u.name, u.email, m.role from members m join users u on u.id = m.user_id
+      select u.id, u.name, u.email, u.avatar, m.role from members m join users u on u.id = m.user_id
       where m.workspace_id = ${workspaceId} order by m.created_at`;
   });
 

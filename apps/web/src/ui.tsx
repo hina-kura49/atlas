@@ -36,12 +36,54 @@ export const Badge = ({ option }: { option: SelectOption | undefined }) =>
   ) : null;
 const LEVEL_VALUES = new Set(['critical', 'urgent', 'high', 'medium', 'low', 'info']);
 
-export const Avatar = ({ member }: { member: Member | undefined }) =>
+export const Avatar = ({ member, size }: { member: Pick<Member, 'name'> & { avatar?: string | null } | undefined; size?: number }) =>
   member ? (
-    <span className="avatar" title={member.name}>
-      {member.name.slice(0, 1).toUpperCase()}
-    </span>
+    member.avatar ? (
+      <img className="avatar avatar-img" src={member.avatar} alt="" title={member.name} style={size ? { width: size, height: size } : undefined} />
+    ) : (
+      <span className="avatar" title={member.name} style={size ? { width: size, height: size, fontSize: size * 0.45 } : undefined}>
+        {[...member.name.trim()][0]?.toUpperCase() ?? '?'}
+      </span>
+    )
   ) : null;
+
+// ワークスペースの印。画像があれば画像、なければ頭文字を色の四角に。色が決まっていなければ名前から決める
+export const WORKSPACE_COLORS = ['#533afd', '#0e7490', '#b45309', '#15803d', '#be185d', '#4338ca', '#0f766e', '#a21caf', '#334155'];
+export const WorkspaceMark = ({ workspace, size = 22 }: { workspace: { name: string; icon?: string | null; color?: string | null } | undefined; size?: number }) => {
+  const name = workspace?.name ?? '';
+  if (workspace?.icon) return <img className="ws-mark" src={workspace.icon} alt="" style={{ width: size, height: size }} />;
+  const hash = [...name].reduce((total, char) => total + char.codePointAt(0)!, 0);
+  return (
+    <span className="ws-mark" style={{ width: size, height: size, background: workspace?.color ?? WORKSPACE_COLORS[hash % WORKSPACE_COLORS.length], fontSize: size * 0.5 }}>
+      {[...name.trim()][0]?.toUpperCase() ?? '?'}
+    </span>
+  );
+};
+
+// 選んだ画像を真ん中で正方形に切り、128px に縮めた data URL にする（サーバーには小さな画像だけを送る）
+export const readIcon = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)) return reject(new Error('PNG・JPEG・WebP・GIF の画像を選んでください'));
+    if (file.size > 10 * 1024 * 1024) return reject(new Error('10 MB までの画像にしてください'));
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      const side = Math.min(image.width, image.height);
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const context = canvas.getContext('2d')!;
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 128, 128);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/webp', 0.9).startsWith('data:image/webp') ? canvas.toDataURL('image/webp', 0.9) : canvas.toDataURL('image/png'));
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('画像を読めませんでした'));
+    };
+    image.src = url;
+  });
 
 // Linear の状態のしるし。選択肢の並びの位置で、点線の丸 → 空の丸 → 半分 → チェックと変える。
 export const StatusIcon = ({ options, value, size = 14 }: { options: SelectOption[] | undefined; value: unknown; size?: number }) => {

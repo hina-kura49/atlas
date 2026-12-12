@@ -5,6 +5,8 @@ import { useSearchParams } from 'react-router';
 import { useState } from 'react';
 import { api, ApiError, type Role } from '../api';
 import { useWorkspace } from '../context';
+import { Avatar, WORKSPACE_COLORS, WorkspaceMark } from '../ui';
+import { IconPicker } from './Account';
 
 const ROLE_LABELS: Record<Role, string> = { owner: '所有者', admin: '管理者', member: 'メンバー', viewer: '閲覧のみ' };
 const TYPE_LABELS: Record<FieldType, string> = {
@@ -44,7 +46,7 @@ const Members = () => {
         <tbody>
           {members.map((member) => (
             <tr key={member.id}>
-              <td><span className="avatar">{member.name.slice(0, 1)}</span> {member.name}</td>
+              <td><span className="row" style={{ gap: 8 }}><Avatar member={member} /> {member.name}</span></td>
               <td className="muted">{member.email}</td>
               <td>
                 {isAdmin && member.role !== 'owner' && member.id !== me.user.id ? (
@@ -267,19 +269,73 @@ const Mcp = () => {
   );
 };
 
+// ワークスペースの見た目（名前・アイコン・色）
+const WorkspaceLook = () => {
+  const { workspaceId, me, isAdmin } = useWorkspace();
+  const queryClient = useQueryClient();
+  const workspace = me.workspaces.find((item) => item.id === workspaceId)!;
+  const [name, setName] = useState(workspace.name);
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const save = async (body: Record<string, unknown>) => {
+    setBusy(true);
+    try {
+      await api(`/w/${workspaceId}/workspace`, { method: 'PATCH', body });
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+      setMessage('保存しました');
+    } catch (caught) {
+      setMessage(caught instanceof ApiError ? caught.message : '保存できませんでした');
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!isAdmin) return <p className="muted">ワークスペースの見た目は、管理者と所有者が変えられます。</p>;
+  return (
+    <section className="settings-section">
+      <h2>ワークスペース</h2>
+      <p className="muted">左上の切り替えに出ます。メンバー全員に同じものが見えます。</p>
+      <div className="settings-row">
+        <span className="settings-label">アイコン</span>
+        <IconPicker preview={<WorkspaceMark workspace={workspace} size={56} />} busy={busy} onPick={(icon) => save({ icon })} onRemove={workspace.icon ? () => save({ icon: null }) : undefined} />
+      </div>
+      {!workspace.icon && (
+        <div className="settings-row">
+          <span className="settings-label">色</span>
+          <div className="swatches">
+            {WORKSPACE_COLORS.map((color) => (
+              <button key={color} type="button" className={`swatch ${workspace.color === color ? 'on' : ''}`} style={{ background: color }} aria-label={color} disabled={busy} onClick={() => void save({ color })} />
+            ))}
+            {workspace.color && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void save({ color: null })}>名前から決める</button>}
+          </div>
+        </div>
+      )}
+      <form className="settings-row" onSubmit={(event) => { event.preventDefault(); void save({ name }); }}>
+        <label className="settings-label" htmlFor="workspace-look-name">名前</label>
+        <div className="row" style={{ gap: 8, flex: 1 }}>
+          <input id="workspace-look-name" className="input" style={{ maxWidth: 320 }} maxLength={80} value={name} onChange={(event) => { setName(event.target.value); setMessage(null); }} />
+          <button className="btn btn-primary" disabled={busy || !name.trim() || name === workspace.name}>保存</button>
+        </div>
+      </form>
+      {message && <p className="muted" style={{ fontSize: 13 }}>{message}</p>}
+    </section>
+  );
+};
+
 export const SettingsPage = () => {
   const { isAdmin } = useWorkspace();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = (searchParams.get('tab') as 'members' | 'fields' | 'mcp' | null) ?? 'members';
+  const tab = (searchParams.get('tab') as 'workspace' | 'members' | 'fields' | 'mcp' | null) ?? 'workspace';
   const setTab = (next: string) => setSearchParams({ tab: next });
   return (
     <div className="page page-narrow">
       <div className="page-head"><h1 className="page-title">設定</h1></div>
       <div className="tabs">
+        <button className={`tab ${tab === 'workspace' ? 'active' : ''}`} onClick={() => setTab('workspace')}>ワークスペース</button>
         <button className={`tab ${tab === 'members' ? 'active' : ''}`} onClick={() => setTab('members')}>メンバー</button>
         <button className={`tab ${tab === 'fields' ? 'active' : ''}`} onClick={() => setTab('fields')}>データの形</button>
         <button className={`tab ${tab === 'mcp' ? 'active' : ''}`} onClick={() => setTab('mcp')}>MCP</button>
       </div>
+      {tab === 'workspace' && <WorkspaceLook />}
       {tab === 'members' && <Members />}
       {tab === 'mcp' && <Mcp />}
       {tab === 'fields' && (

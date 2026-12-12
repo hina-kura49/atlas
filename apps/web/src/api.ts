@@ -30,9 +30,10 @@ export const api = async <TResult = unknown>(path: string, options: Options = {}
   return data as TResult;
 };
 
-export type Me = { user: { id: string; email: string; name: string }; workspaces: { id: string; name: string; role: Role }[] };
+export type WorkspaceSummary = { id: string; name: string; role: Role; icon: string | null; color: string | null };
+export type Me = { user: { id: string; email: string; name: string; avatar: string | null }; workspaces: WorkspaceSummary[] };
 export type Role = 'owner' | 'admin' | 'member' | 'viewer';
-export type Member = { id: string; name: string; email: string; role: Role };
+export type Member = { id: string; name: string; email: string; role: Role; avatar?: string | null };
 export type RecordRow = {
   id: string;
   objectKey: string;

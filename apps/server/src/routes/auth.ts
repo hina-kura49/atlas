@@ -4,6 +4,7 @@ import { createSession, destroySession, HttpError, requireUser } from '../auth.j
 import { hashPassword, hashToken, verifyPassword } from '../crypto.js';
 import { sql } from '../db.js';
 import { seedStandardObjects } from '../metadata.js';
+import { imageSchema } from '../images.js';
 import { parse } from '../validation.js';
 
 const credentials = z.object({
@@ -81,11 +82,33 @@ export const authRoutes = async (app: FastifyInstance): Promise<void> => {
     return { workspaceId };
   });
 
+  // 本人の名前とアイコン
+  app.patch('/api/me', async (request) => {
+    const auth = requireUser(request);
+    const body = parse(z.object({ name: z.string().trim().min(1, '名前を入れてください').max(80).optional(), avatar: imageSchema.optional() }), request.body);
+    if (body.name !== undefined) await sql`update users set name = ${body.name} where id = ${auth.userId}`;
+    if (body.avatar !== undefined) await sql`update users set avatar = ${body.avatar} where id = ${auth.userId}`;
+    return { ok: true };
+  });
+
+  // パスワードの変更。いまのパスワードを確かめ、ほかの端末のログインは切る
+  app.post('/api/me/password', async (request, reply) => {
+    const auth = requireUser(request);
+    const body = parse(z.object({ current: z.string().min(1).max(200), next: credentials.shape.password }), request.body);
+    checkRate(`password:${auth.userId}`);
+    const [user] = await sql<{ passwordHash: string }[]>`select password_hash from users where id = ${auth.userId}`;
+    if (!user || !(await verifyPassword(body.current, user.passwordHash))) throw new HttpError(400, 'いまのパスワードが違います');
+    await sql`update users set password_hash = ${await hashPassword(body.next)} where id = ${auth.userId}`;
+    await sql`delete from sessions where user_id = ${auth.userId}`;
+    await createSession(reply, auth.userId);
+    return { ok: true };
+  });
+
   app.get('/api/me', async (request) => {
     const auth = requireUser(request);
-    const [user] = await sql<{ id: string; email: string; name: string }[]>`select id, email, name from users where id = ${auth.userId}`;
-    const workspaces = await sql<{ id: string; name: string; role: string }[]>`
-      select w.id, w.name, m.role from members m join workspaces w on w.id = m.workspace_id
+    const [user] = await sql<{ id: string; email: string; name: string; avatar: string | null }[]>`select id, email, name, avatar from users where id = ${auth.userId}`;
+    const workspaces = await sql<{ id: string; name: string; role: string; icon: string | null; color: string | null }[]>`
+      select w.id, w.name, w.icon, w.color, m.role from members m join workspaces w on w.id = m.workspace_id
       where m.user_id = ${auth.userId}
       order by m.created_at`;
     return { user, workspaces };

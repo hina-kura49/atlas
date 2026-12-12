@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router';
 import { api, ApiError, type RecordList } from '../api';
 import { useWorkspace } from '../context';
-import { Dialog, identifierOf, objectIcon, Popover, titleOf } from '../ui';
+import { Avatar, Dialog, identifierOf, objectIcon, Popover, titleOf, WorkspaceMark } from '../ui';
 import { ProgressRing, useProjectProgress } from '../projects';
 import { CreateRecordDialog, useRecords } from './RecordList';
 
@@ -68,17 +68,6 @@ const CommandPalette = ({ onClose, onCreate }: { onClose: () => void; onCreate: 
 
 const ROLE_LABEL: Record<string, string> = { owner: '所有者', admin: '管理者', member: 'メンバー', viewer: '閲覧のみ' };
 
-// ワークスペースの頭文字の四角。名前から色を決めるので、同じワークスペースはいつも同じ色
-const WS_COLORS = ['#533afd', '#0e7490', '#b45309', '#15803d', '#be185d', '#4338ca', '#0f766e', '#a21caf'];
-const WorkspaceMark = ({ name, size = 22 }: { name: string; size?: number }) => {
-  const hash = [...name].reduce((total, char) => total + char.codePointAt(0)!, 0);
-  return (
-    <span className="ws-mark" style={{ width: size, height: size, background: WS_COLORS[hash % WS_COLORS.length], fontSize: size * 0.5 }}>
-      {[...name.trim()][0]?.toUpperCase() ?? '?'}
-    </span>
-  );
-};
-
 // Linear のようなワークスペースの切り替え。ここから新しく作れる
 const WorkspaceSwitcher = () => {
   const { workspaceId, me, role } = useWorkspace();
@@ -110,7 +99,7 @@ const WorkspaceSwitcher = () => {
       <Popover
         trigger={(toggle, open) => (
           <button className={`account ${open ? 'open' : ''}`} onClick={toggle} aria-label="ワークスペースを切り替える">
-            <WorkspaceMark name={workspace?.name ?? ''} />
+            <WorkspaceMark workspace={workspace} />
             <span className="account-text">
               <span className="account-name">{workspace?.name}</span>
               <span className="account-role">{ROLE_LABEL[role]}</span>
@@ -124,13 +113,14 @@ const WorkspaceSwitcher = () => {
             <div className="ws-menu-email">{me.user.email}</div>
             {me.workspaces.map((candidate) => (
               <button key={candidate.id} className="ws-menu-item" onClick={() => { close(); navigate(`/w/${candidate.id}`); }}>
-                <WorkspaceMark name={candidate.name} size={20} />
+                <WorkspaceMark workspace={candidate} size={20} />
                 <span className="ws-menu-name">{candidate.name}</span>
                 <span className="ws-menu-role">{ROLE_LABEL[candidate.role]}</span>
                 {candidate.id === workspaceId && <Check size={14} className="ws-menu-check" />}
               </button>
             ))}
             <div className="ws-menu-sep" />
+            <button className="ws-menu-item" onClick={() => { close(); navigate(`/w/${workspaceId}/settings?tab=workspace`); }}><Settings size={16} /> ワークスペースの設定</button>
             <button className="ws-menu-item" onClick={() => { close(); setCreating(true); }}><Plus size={16} /> ワークスペースを作る</button>
           </div>
         )}
@@ -217,7 +207,8 @@ export const Shell = () => {
 
           <div className="sidebar-foot">
             <NavLink to={path('/settings')} className="nav-item"><Settings /> 設定</NavLink>
-            <button className="nav-item" onClick={logout}><LogOut /> ログアウト <span className="nav-sub">{me.user.name}</span></button>
+            <NavLink to={path('/account')} className="nav-item nav-me"><Avatar member={me.user} size={18} /> <span className="nav-me-name">{me.user.name}</span></NavLink>
+            <button className="nav-item" onClick={logout}><LogOut /> ログアウト</button>
           </div>
         </aside>
         <main className="main">
