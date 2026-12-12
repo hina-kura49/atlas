@@ -394,7 +394,7 @@ body { font-size: 13px; line-height: 18px; }
 .top-plus { border-radius: 6px; }
 .page { padding: 8px 24px 64px; }
 .page-head { margin: 16px 0 14px; }
-.page-title { font: 600 18px/26px var(--font); letter-spacing: 0; }
+.page-title { font: 600 22px/30px var(--font); letter-spacing: 0; }
 .date-title { font: 600 22px/30px var(--font); margin: 16px 0 16px; }
 .btn { height: 28px; font-weight: 500; font-size: 13px; box-shadow: none; border-color: #e2e2e2; }
 .btn-primary { box-shadow: none; }
@@ -548,3 +548,5 @@ body { font-size: 13px; line-height: 18px; }
 .auth-switch { width: min(540px, 100%); text-align: center; margin-top: 24px; font-size: 14px; color: var(--text-muted); }
 .auth-legal { margin-top: auto; padding-top: 40px; font-size: 13px; color: var(--text-subdued); }
 @media (max-width: 600px) { .auth-card { padding: 32px 24px; } }
+.nav-item:focus { outline: none; }
+.nav-item:focus-visible { box-shadow: var(--focus-ring); }
