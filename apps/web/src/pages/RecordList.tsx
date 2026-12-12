@@ -11,6 +11,24 @@ import { Avatar, deviceArt, Dialog, Empty, identifierOf, OBJECT_ART, optionOf, P
 // 表は画面の幅に収める。題名の列が残りの幅を使い、ほかの列は種類ごとの幅にする
 const COLUMN_WIDTH: Partial<Record<FieldDefinition['type'], number>> = { select: 104, multiSelect: 140, user: 120, relation: 160, date: 100, number: 80, boolean: 72, url: 150, text: 140 };
 
+// 表示の設定（Linear の「表示」のように）。種類ごとにこのブラウザに残す
+export type Display = { cardFields: string[]; showEmpty: boolean };
+const defaultDisplay = (object: ObjectDefinition): Display => {
+  const lead = object.fields.find((field) => field.key === LEAD_FIELDS[object.key]);
+  const user = object.fields.find((field) => field.type === 'user');
+  const chips = object.fields.filter((field) => field.type === 'multiSelect' || (field.type === 'relation' && field.key !== object.groupField)).slice(0, 2);
+  return { cardFields: ['id', ...[lead, user, ...chips].filter(Boolean).map((field) => field!.key)], showEmpty: true };
+};
+type Stored = { type: 'table' | 'board'; config: ViewConfig; display: Display };
+const storageKey = (workspaceId: string, objectKey: string) => `bench-view:${workspaceId}:${objectKey}`;
+const loadStored = (workspaceId: string, objectKey: string): Partial<Stored> => {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey(workspaceId, objectKey)) ?? '{}') as Partial<Stored>;
+  } catch {
+    return {};
+  }
+};
+
 const LEAD_FIELDS: Record<string, string> = { finding: 'severity', task: 'priority' };
 
 const defaultConfig = (object: ObjectDefinition): ViewConfig => ({
@@ -249,7 +267,37 @@ const RecordTable = ({ object, records, relations, config, onSort, onOpen }: { o
 
 // ---------- ボード（Linear） ----------
 
-export const LinearBoard = ({ object, records, relations, groupKey, onOpen, onCreate }: { object: ObjectDefinition; records: RecordRow[]; relations: Record<string, RelationTitle>; groupKey: string; onOpen: (record: RecordRow) => void; onCreate: (initial: Record<string, unknown>) => void }) => {
+// カードの小さな札。選択肢は優先度・深刻度ならしるし、ほかは点。つながりは番号
+const cardChips = (field: FieldDefinition, value: unknown, relations: Record<string, RelationTitle>) => {
+  if (value == null || value === '') return [];
+  switch (field.type) {
+    case 'select': {
+      const option = optionOf(field.config.options, value);
+      return [
+        <span key={field.key} className="lb-chip" title={field.label}>
+          {['critical', 'urgent', 'high', 'medium', 'low', 'info'].includes(String(value)) ? <PriorityIcon value={value} /> : <span className="dot" style={{ background: '#8a8f98' }} />}
+          {option?.label ?? String(value)}
+        </span>,
+      ];
+    }
+    case 'multiSelect':
+      return (value as string[]).slice(0, 3).map((item) => (
+        <span key={`${field.key}-${item}`} className="lb-chip"><span className="dot" style={{ background: '#8a8f98' }} />{optionOf(field.config.options, item)?.label ?? item}</span>
+      ));
+    case 'relation':
+      return typeof value === 'string' && relations[value] ? [<span key={field.key} className="lb-chip" title={relations[value]!.title}>{relations[value]!.identifier}</span>] : [];
+    case 'date':
+      return [<span key={field.key} className="lb-chip" title={field.label}>{shortDate(String(value))}</span>];
+    case 'boolean':
+      return value ? [<span key={field.key} className="lb-chip">{field.label}</span>] : [];
+    case 'longText':
+      return [];
+    default:
+      return [<span key={field.key} className="lb-chip" title={field.label}>{String(value).slice(0, 24)}</span>];
+  }
+};
+
+export const LinearBoard = ({ object, records, relations, groupKey, display, onOpen, onCreate }: { object: ObjectDefinition; records: RecordRow[]; relations: Record<string, RelationTitle>; groupKey: string; display: Display; onOpen: (record: RecordRow) => void; onCreate: (initial: Record<string, unknown>) => void }) => {
   const { members, canEdit } = useWorkspace();
   const update = useUpdateRecord(object.key);
   const [over, setOver] = useState<string | null>(null);
@@ -258,16 +306,18 @@ export const LinearBoard = ({ object, records, relations, groupKey, onOpen, onCr
   if (!groupField) return null;
   const options = groupField.config.options ?? [];
   const columns = [...options.map((option) => ({ key: option.value, label: option.label })), { key: '', label: '未設定' }];
-  const leadField = object.fields.find((field) => field.key === LEAD_FIELDS[object.key]);
-  const userField = object.fields.find((field) => field.type === 'user');
-  const chipFields = object.fields.filter((field) => field.type === 'multiSelect' || (field.type === 'relation' && field.key !== groupKey)).slice(0, 2);
+  const shown = (key: string) => display.cardFields.includes(key);
+  const userField = object.fields.find((field) => field.type === 'user' && shown(field.key));
+  const metaFields = display.cardFields
+    .map((key) => object.fields.find((field) => field.key === key))
+    .filter((field): field is FieldDefinition => Boolean(field) && field!.key !== groupKey && field!.key !== userField?.key && field!.key !== object.titleField);
   const art = isArtField(groupField) || object.key === 'target';
 
   return (
     <div className="lb">
       {columns.map((column) => {
         const items = records.filter((record) => (record.data[groupField.key] ?? '') === column.key);
-        if (column.key === '' && items.length === 0) return null;
+        if (items.length === 0 && (column.key === '' || !display.showEmpty)) return null;
         return (
           <div
             key={column.key}
@@ -297,35 +347,22 @@ export const LinearBoard = ({ object, records, relations, groupKey, onOpen, onCr
                   onClick={() => onOpen(record)}
                 >
                   {art && object.key === 'target' && <img className="lb-art" src={deviceArt(record.data.kind)} alt="" />}
-                  <div className="lb-id">
-                    {identifierOf(object, record)}
-                    {member && <Avatar member={member} />}
-                  </div>
+                  {shown('id') && (
+                    <div className="lb-id">
+                      {identifierOf(object, record)}
+                      {member && <Avatar member={member} />}
+                    </div>
+                  )}
                   <div className="lb-title">
                     {!isArtField(groupField) && <StatusIcon options={options} value={record.data[groupField.key]} />}
-                    <span>{titleOf(object, record)}</span>
+                    <span className="grow">{titleOf(object, record)}</span>
+                    {!shown('id') && member && <Avatar member={member} />}
                   </div>
-                  <div className="lb-meta">
-                    {leadField && record.data[leadField.key] != null && (
-                      <span className="lb-chip" title={leadField.label}>
-                        <PriorityIcon value={record.data[leadField.key]} />
-                        {optionOf(leadField.config.options, record.data[leadField.key])?.label}
-                      </span>
-                    )}
-                    {chipFields.flatMap((field) => {
-                      const value = record.data[field.key];
-                      if (field.type === 'relation' && typeof value === 'string' && relations[value]) {
-                        return [<span key={field.key} className="lb-chip">{relations[value]!.identifier}</span>];
-                      }
-                      if (Array.isArray(value)) {
-                        return (value as string[]).slice(0, 3).map((item) => {
-                          const option = optionOf(field.config.options, item);
-                          return <span key={`${field.key}-${item}`} className="lb-chip"><span className="dot" style={{ background: '#8a8f98' }} />{option?.label ?? item}</span>;
-                        });
-                      }
-                      return [];
-                    })}
-                  </div>
+                  {metaFields.some((field) => record.data[field.key] != null && record.data[field.key] !== '') && (
+                    <div className="lb-meta">
+                      {metaFields.flatMap((field) => cardChips(field, record.data[field.key], relations))}
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -342,22 +379,44 @@ export const LinearBoard = ({ object, records, relations, groupKey, onOpen, onCr
 export const RecordListPage = () => {
   const { objectKey = '' } = useParams();
   const object = useObject(objectKey);
-  const { path, canEdit } = useWorkspace();
+  const { path, canEdit, workspaceId } = useWorkspace();
   const navigate = useNavigate();
-  const base = useMemo(() => (object ? defaultConfig(object) : null), [object]);
-  // 絞り込み・並び・表示は、種類ごとにこの画面の中だけで持つ（保存しない）
-  const [draft, setDraft] = useState<{ key: string; config: ViewConfig; type: 'table' | 'board' } | null>(null);
-  const config = draft?.key === objectKey ? draft.config : base;
-  const type = draft?.key === objectKey ? draft.type : (localStorage.getItem(`bench-type-${objectKey}`) as 'table' | 'board' | null) ?? 'table';
+  // 絞り込み・並び・表示は、種類ごとにこのブラウザに残す
+  const [version, setVersion] = useState(0);
+  const stored = useMemo(() => loadStored(workspaceId, objectKey), [workspaceId, objectKey, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [draft, setDraft] = useState<{ key: string } & Stored | null>(null);
+  const current: Stored | null = !object ? null : draft?.key === objectKey ? draft : {
+    type: stored.type ?? (localStorage.getItem(`bench-type-${objectKey}`) as 'table' | 'board' | null) ?? 'table',
+    config: { ...defaultConfig(object), ...stored.config },
+    display: { ...defaultDisplay(object), ...stored.display },
+  };
+  const config = current?.config ?? null;
+  const type = current?.type ?? 'table';
+  const display = current?.display ?? { cardFields: [], showEmpty: true };
   const [search, setSearch] = useState('');
   const [creating, setCreating] = useState<Record<string, unknown> | null>(null);
   const records = useRecords(objectKey, { filters: config?.filters, sorts: config?.sorts, q: search });
 
   if (!object || !config) return <div className="page">見つかりません</div>;
-  const change = (next: Partial<ViewConfig>, nextType = type) => {
-    setDraft({ key: objectKey, config: { ...config, ...next }, type: nextType });
-    localStorage.setItem(`bench-type-${objectKey}`, nextType);
+  const save = (next: Stored) => {
+    setDraft({ key: objectKey, ...next });
+    localStorage.setItem(storageKey(workspaceId, objectKey), JSON.stringify(next));
   };
+  const change = (next: Partial<ViewConfig>, nextType = type) => save({ type: nextType, config: { ...config, ...next }, display });
+  const changeDisplay = (next: Partial<Display>) => save({ type, config, display: { ...display, ...next } });
+  const reset = () => {
+    localStorage.removeItem(storageKey(workspaceId, objectKey));
+    setDraft(null);
+    setVersion((version) => version + 1);
+  };
+  const shownKeys = type === 'board' ? display.cardFields : config.fields;
+  const toggleShown = (key: string) => {
+    const next = shownKeys.includes(key) ? shownKeys.filter((item) => item !== key) : [...shownKeys, key];
+    if (type === 'board') changeDisplay({ cardFields: next });
+    else change({ fields: next });
+  };
+  const sortable = object.fields.filter((field) => !['longText', 'multiSelect'].includes(field.type));
+  const order = config.sorts[0];
   const setFilter = (key: string, filter: ViewFilter | null) => change({ filters: [...config.filters.filter((item) => item.field !== key), ...(filter ? [filter] : [])] });
   const toggleSort = (key: string) => {
     const current = config.sorts.find((sort) => sort.field === key);
@@ -408,32 +467,50 @@ export const RecordListPage = () => {
           trigger={(toggle) => <button className="btn" onClick={toggle}><SlidersHorizontal /> 表示</button>}
         >
           {() => (
-            <>
-              {type === 'board' ? (
-                <>
-                  <h4>列にする項目</h4>
-                  {groupable.map((field) => (
-                    <label key={field.key} className="check-row">
-                      <input type="radio" checked={groupKey === field.key} onChange={() => change({ groupField: field.key })} /> {field.label}
-                    </label>
-                  ))}
-                </>
-              ) : (
-                <>
-                  <h4>表に出す項目</h4>
-                  {object.fields.filter((field) => field.key !== object.titleField).map((field) => (
-                    <label key={field.key} className="check-row">
-                      <input
-                        type="checkbox"
-                        checked={config.fields.includes(field.key)}
-                        onChange={() => change({ fields: config.fields.includes(field.key) ? config.fields.filter((key) => key !== field.key) : [...config.fields, field.key] })}
-                      />
-                      {field.label}
-                    </label>
-                  ))}
-                </>
+            <div className="display-menu">
+              <div className="display-tabs">
+                <button className={type === 'table' ? 'active' : ''} onClick={() => change({}, 'table')}><Table2 size={16} /> 表</button>
+                <button className={type === 'board' ? 'active' : ''} disabled={!groupKey} onClick={() => change({}, 'board')}><Columns3 size={16} /> ボード</button>
+              </div>
+              {type === 'board' && (
+                <div className="display-row">
+                  <span>まとめ方</span>
+                  <select className="select" value={groupKey ?? ''} onChange={(event) => change({ groupField: event.target.value })}>
+                    {groupable.map((field) => <option key={field.key} value={field.key}>{field.label}</option>)}
+                  </select>
+                </div>
               )}
-            </>
+              <div className="display-row">
+                <span>並び順</span>
+                <div className="row" style={{ gap: 4 }}>
+                  <select className="select" value={order?.field ?? ''} onChange={(event) => change({ sorts: event.target.value ? [{ field: event.target.value, direction: order?.direction ?? 'asc' }] : [] })}>
+                    <option value="">更新した順</option>
+                    {sortable.map((field) => <option key={field.key} value={field.key}>{field.label}</option>)}
+                  </select>
+                  <button className="btn icon-btn" title={order?.direction === 'desc' ? '大きい順' : '小さい順'} disabled={!order} onClick={() => order && change({ sorts: [{ field: order.field, direction: order.direction === 'asc' ? 'desc' : 'asc' }] })}>
+                    {order?.direction === 'desc' ? <ArrowDown /> : <ArrowUp />}
+                  </button>
+                </div>
+              </div>
+              {type === 'board' && (
+                <label className="display-row toggle">
+                  <span>空の列を出す</span>
+                  <input type="checkbox" checked={display.showEmpty} onChange={(event) => changeDisplay({ showEmpty: event.target.checked })} />
+                </label>
+              )}
+              <div className="display-section">{type === 'board' ? 'カードに出す項目' : '表に出す項目'}</div>
+              <div className="display-chips">
+                {type === 'board' && (
+                  <button className={shownKeys.includes('id') ? 'on' : ''} onClick={() => toggleShown('id')}>ID</button>
+                )}
+                {object.fields.filter((field) => field.key !== object.titleField && !(type === 'board' && (field.key === groupKey || field.type === 'longText'))).map((field) => (
+                  <button key={field.key} className={shownKeys.includes(field.key) ? 'on' : ''} onClick={() => toggleShown(field.key)}>{field.label}</button>
+                ))}
+              </div>
+              <div className="display-foot">
+                <button className="link" onClick={reset}>最初の形に戻す</button>
+              </div>
+            </div>
           )}
         </Popover>
       </div>
@@ -443,7 +520,7 @@ export const RecordListPage = () => {
           {!search && !config.filters.length && canEdit && <button className="btn btn-primary" onClick={() => setCreating({})}><Plus /> 最初の{object.labelSingular}を作る</button>}
         </Empty>
       ) : type === 'board' && groupKey ? (
-        <LinearBoard object={object} records={list} relations={relations} groupKey={groupKey} onOpen={open} onCreate={setCreating} />
+        <LinearBoard object={object} records={list} relations={relations} groupKey={groupKey} display={display} onOpen={open} onCreate={setCreating} />
       ) : (
         <RecordTable object={object} records={list} relations={relations} config={config} onSort={toggleSort} onOpen={open} />
       )}

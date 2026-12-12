@@ -478,3 +478,19 @@ body { font-size: 13px; line-height: 18px; }
 .device-strip { display: flex; grid-template-columns: none; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: thin; }
 .device-strip .device-card { flex: 0 0 220px; scroll-snap-align: start; }
 .device-strip .device-card img { height: 150px; }
+
+/* 表示のメニュー（Linear の「表示」のように） */
+.display-menu { width: 320px; display: flex; flex-direction: column; gap: 4px; }
+.display-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.display-tabs button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); color: var(--text-muted); font-size: 12px; cursor: pointer; }
+.display-tabs button.active { border-color: var(--border-control); background: var(--bg-subtle); color: var(--text-strong); }
+.display-tabs button:disabled { opacity: 0.4; cursor: default; }
+.display-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; color: var(--text); }
+.display-row .select { width: 150px; height: 28px; }
+.display-row.toggle { cursor: pointer; }
+.display-row.toggle input { accent-color: var(--brand); width: 16px; height: 16px; }
+.display-section { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+.display-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.display-chips button { height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border-control); background: var(--bg); color: var(--text-muted); font-size: 12px; cursor: pointer; }
+.display-chips button.on { background: var(--text-strong); border-color: var(--text-strong); color: #fff; }
+.display-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
