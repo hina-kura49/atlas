@@ -124,18 +124,4 @@ export const AI_PRESETS: { key: string; label: string; objectKey: string; prompt
     objectKey: 'project',
     prompt: '次の案件の状況を、依頼元への週次の報告として日本語で 5 行以内にまとめてください。\n\n{{record}}',
   },
-  {
-    key: 'report-followup',
-    label: '催促のメールを下書き',
-    objectKey: 'report',
-    prompt:
-      '次の脆弱性の報告について、報告先に返事を求める丁寧な催促のメールを下書きしてください。報告した日・最後のやりとり・公開の期限に触れ、脆弱性の中身は書かないでください。日本語と英語の両方で。\n\n{{record}}',
-  },
-  {
-    key: 'report-public',
-    label: '公開用の説明を下書き',
-    objectKey: 'report',
-    prompt:
-      '次の報告をもとに、修正後に公開する短い説明（3〜5 文）を日本語で下書きしてください。影響・条件・修正した版を書き、悪用の手順や秘密の情報（メモ・相手の番号）は書かないでください。\n\n{{record}}',
-  },
 ];

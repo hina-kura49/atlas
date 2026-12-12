@@ -44,7 +44,7 @@ const OP_LABELS: Record<Condition['op'], string> = {
 const ACTION_LABELS: Record<AutomationAction['type'], string> = {
   setField: '項目を変える',
   createRecord: '記録を作る',
-  deleteRecord: '記録をごみ箱へ',
+  deleteRecord: '記録を消す',
   comment: 'コメントを付ける',
   webhook: 'Webhook を送る',
   aiJob: 'AI に頼む',
@@ -81,7 +81,7 @@ const describeAction = (action: AutomationAction): string => {
     case 'createRecord':
       return `${action.objectKey} を作る`;
     case 'deleteRecord':
-      return 'ごみ箱へ';
+      return '記録を消す';
     case 'comment':
       return `「${action.body.slice(0, 30)}」`;
     case 'webhook':
@@ -317,7 +317,7 @@ const AutomationEditor = ({ onClose }: { onClose: () => void }) => {
                 <textarea className="textarea mono" style={{ minHeight: 90 }} value={dataText[index] ?? JSON.stringify(action.data, null, 2)} onChange={(event_) => setDataText({ ...dataText, [index]: event_.target.value })} />
               </>
             )}
-            {action.type === 'deleteRecord' && <p className="help">きっかけになった記録をごみ箱に入れます（ごみ箱から戻せます）。</p>}
+            {action.type === 'deleteRecord' && <p className="help">きっかけになった記録を消します（元に戻せません）。</p>}
             {action.type === 'comment' && (
               <textarea className="textarea" style={{ minHeight: 60 }} value={action.body} onChange={(event_) => updateAction(index, { ...action, body: event_.target.value })} placeholder="{{record.identifier}} などが使えます" />
             )}

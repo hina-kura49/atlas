@@ -1,14 +1,13 @@
-import { AI_PRESETS, daysBetween, DEADLINE_SOON_DAYS, OPEN_REPORT_STATUSES, type AutomationTrigger, type FieldDefinition, type ObjectDefinition } from '@bench/shared';
+import { AI_PRESETS, type AutomationTrigger, type FieldDefinition, type ObjectDefinition } from '@bench/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bot, Download, FileDown, FileText, MessageSquare, Paperclip, Pencil, Play, Plus, Sparkles, Star, Trash2, Workflow, Zap } from 'lucide-react';
+import { Bot, Download, FileText, MessageSquare, Paperclip, Pencil, Play, Plus, Sparkles, Trash2, Workflow, Zap } from 'lucide-react';
 import { useEffect, useState, type DragEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, ApiError, type RecordRow, type RelationTitle } from '../api';
 import { useObject, useWorkspace } from '../context';
 import { FieldDisplay, isArtField, PropertyRow } from '../fields';
-import { Badge, deviceArt, Dialog, Empty, fullDate, identifierOf, Md, optionOf, Popover, shortDate, titleOf, useToast } from '../ui';
+import { Badge, deviceArt, Empty, fullDate, identifierOf, Md, optionOf, Popover, shortDate, titleOf, useToast } from '../ui';
 import { CreateRecordDialog, useUpdateRecord } from './RecordList';
-import { useFavorites } from './Shell';
 
 type Detail = { record: RecordRow; backlinks: RecordRow[]; relations: Record<string, RelationTitle> };
 type TimelineEvent = { id: string; type: string; actorKind: string; actorUserId: string | null; payload: Record<string, unknown> & { changed?: string[]; restored?: boolean }; createdAt: string };
@@ -16,9 +15,8 @@ type Comment = { id: string; authorKind: 'user' | 'ai' | 'automation'; authorUse
 type FileRow = { id: string; name: string; size: number; sha256: string; createdAt: string };
 type Job = { id: string; provider: string; status: string; error: string | null; createdAt: string };
 type Timeline = { events: TimelineEvent[]; comments: Comment[]; files: FileRow[]; jobs: Job[] };
-type Note = { id: string; title: string; body: string; createdBy: string | null; updatedAt: string };
 type Automation = { id: string; name: string; enabled: boolean; trigger: AutomationTrigger };
-type Tab = 'overview' | 'activity' | 'tasks' | 'notes' | 'files';
+type Tab = 'overview' | 'activity' | 'tasks' | 'files';
 
 const formatSize = (size: number) => (size > 1024 * 1024 ? `${(size / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(size / 1024)} KB`);
 
@@ -56,7 +54,7 @@ const describeEvent = (event: TimelineEvent, object: ObjectDefinition): string =
     case 'record.created':
       return `${object.labelSingular}を作成`;
     case 'record.updated':
-      return event.payload.restored ? 'ごみ箱から戻した' : `${(event.payload.changed ?? []).map((key) => object.fields.find((field) => field.key === key)?.label ?? key).join('・')}を変更`;
+      return `${(event.payload.changed ?? []).map((key) => object.fields.find((field) => field.key === key)?.label ?? key).join('・')}を変更`;
     case 'file.uploaded':
       return `「${String(event.payload.name ?? '')}」を添付`;
     case 'ai.completed':
@@ -131,74 +129,6 @@ const RelatedTable = ({ object, records, relations }: { object: ObjectDefinition
   );
 };
 
-const NotesTab = ({ record }: { record: RecordRow }) => {
-  const { workspaceId, canEdit, members } = useWorkspace();
-  const queryClient = useQueryClient();
-  const notes = useQuery({ queryKey: [workspaceId, 'notes', record.id], queryFn: () => api<Note[]>(`/w/${workspaceId}/notes/${record.id}`) });
-  const [editing, setEditing] = useState<Partial<Note> | null>(null);
-  const refresh = () => queryClient.invalidateQueries({ queryKey: [workspaceId, 'notes', record.id] });
-  const save = async () => {
-    if (!editing) return;
-    const body = { title: editing.title ?? '', body: editing.body ?? '' };
-    if (editing.id) await api(`/w/${workspaceId}/notes/item/${editing.id}`, { method: 'PUT', body });
-    else await api(`/w/${workspaceId}/notes/${record.id}`, { body });
-    setEditing(null);
-    await refresh();
-  };
-  const remove = async () => {
-    if (!editing?.id || !window.confirm('このノートを消しますか？')) return;
-    await api(`/w/${workspaceId}/notes/item/${editing.id}`, { method: 'DELETE' });
-    setEditing(null);
-    await refresh();
-  };
-  return (
-    <>
-      <div className="section-head" style={{ marginTop: 0 }}>
-        <h2>ノート</h2>
-        {canEdit && <div className="actions"><button className="btn" onClick={() => setEditing({ title: '', body: '' })}><Plus /> ノートを書く</button></div>}
-      </div>
-      {notes.data?.length === 0 && <Empty image="/reflex/security/firmware-file.svg" title="ノートはまだありません" />}
-      <div className="card">
-        {notes.data?.map((note) => (
-          <div key={note.id} className="note-card" onClick={() => setEditing(note)}>
-            <h4>{note.title || '（無題）'}</h4>
-            <div className="subdued" style={{ fontSize: 13 }}>{note.body.slice(0, 140)}</div>
-            <div className="subdued" style={{ fontSize: 12, marginTop: 4 }}>{members.find((member) => member.id === note.createdBy)?.name} · {fullDate(note.updatedAt)}</div>
-          </div>
-        ))}
-      </div>
-      {editing && (
-        <Dialog
-          title={editing.id ? 'ノート' : 'ノートを書く'}
-          wide
-          onClose={() => setEditing(null)}
-          footer={
-            canEdit ? (
-              <>
-                {editing.id && <button className="btn btn-ghost btn-danger" style={{ marginRight: 'auto' }} onClick={() => void remove()}>消す</button>}
-                <button className="btn" onClick={() => setEditing(null)}>やめる</button>
-                <button className="btn btn-primary" onClick={() => void save()}>保存</button>
-              </>
-            ) : undefined
-          }
-        >
-          <input className="input" placeholder="題名" value={editing.title ?? ''} readOnly={!canEdit} onChange={(event) => setEditing({ ...editing, title: event.target.value })} />
-          <textarea className="textarea mono" style={{ minHeight: 260, marginTop: 8 }} placeholder="Markdown で書けます" value={editing.body ?? ''} readOnly={!canEdit} onChange={(event) => setEditing({ ...editing, body: event.target.value })} />
-        </Dialog>
-      )}
-    </>
-  );
-};
-
-// 報告: 公開の期限までの日数（相手と調整している間だけ）
-const DeadlineBadge = ({ record }: { record: RecordRow }) => {
-  const deadline = record.data.deadline;
-  if (typeof deadline !== 'string' || !(OPEN_REPORT_STATUSES as readonly string[]).includes(String(record.data.status))) return null;
-  const left = daysBetween(new Date().toLocaleDateString('sv-SE'), deadline);
-  if (left < 0) return <span className="badge danger">公開の期限を {-left} 日過ぎた</span>;
-  return <span className={`badge ${left <= DEADLINE_SOON_DAYS ? 'warning' : 'neutral'}`}>公開の期限まで {left} 日</span>;
-};
-
 export const RecordDetailPage = () => {
   const { objectKey = '', recordId = '' } = useParams();
   const object = useObject(objectKey);
@@ -206,7 +136,6 @@ export const RecordDetailPage = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const toast = useToast();
-  const favorites = useFavorites();
   const [tab, setTab] = useState<Tab>('overview');
   useEffect(() => setTab('overview'), [recordId]);
   const [comment, setComment] = useState('');
@@ -238,7 +167,6 @@ export const RecordDetailPage = () => {
     .map((candidate) => ({ object: candidate, records: backlinks.filter((link) => link.objectKey === candidate.key) }))
     .filter((group) => group.records.length > 0);
   const manualAutomations = (automations.data ?? []).filter((automation) => automation.enabled && automation.trigger.type === 'manual' && automation.trigger.objectKey === object.key);
-  const favorite = favorites.data?.find((item) => item.recordId === record.id);
 
   const save = (data: Record<string, unknown>) => update.mutate({ id: record.id, data }, { onError: (error) => toast.show(error instanceof ApiError ? error.message : '保存できませんでした') });
   const upload = async (files: FileList | null) => {
@@ -260,15 +188,10 @@ export const RecordDetailPage = () => {
     void refresh();
   };
   const remove = async () => {
-    if (!window.confirm(`${identifierOf(object, record)} をごみ箱に入れますか？（ごみ箱から戻せます）`)) return;
+    if (!window.confirm(`${identifierOf(object, record)} を消しますか？（元に戻せません）`)) return;
     await api(`/w/${workspaceId}/records/${object.key}/${record.id}`, { method: 'DELETE' });
     await refresh();
     navigate(path(`/o/${object.key}`));
-  };
-  const toggleFavorite = async () => {
-    if (favorite) await api(`/w/${workspaceId}/favorites/${favorite.id}`, { method: 'DELETE' });
-    else await api(`/w/${workspaceId}/favorites`, { body: { recordId: record.id } });
-    await queryClient.invalidateQueries({ queryKey: [workspaceId, 'favorites'] });
   };
   const runAutomation = async (automation: Automation) => {
     const result = await api<{ status: string; detail: string }>(`/w/${workspaceId}/automations/${automation.id}/run`, { body: { recordId: record.id } });
@@ -286,7 +209,6 @@ export const RecordDetailPage = () => {
     { key: 'overview', label: '概要' },
     { key: 'activity', label: '動き', count: timeline.data?.comments.length },
     ...(object.key === 'task' ? [] : [{ key: 'tasks' as const, label: '作業', count: tasks.length }]),
-    { key: 'notes', label: 'ノート' },
     { key: 'files', label: 'ファイル', count: timeline.data?.files.length },
   ];
 
@@ -322,12 +244,10 @@ export const RecordDetailPage = () => {
           <div className="row" style={{ marginTop: 6 }}>
             {statusField && <Badge option={optionOf(statusField.config.options, record.data[statusField.key])} />}
             {leadField && <Badge option={optionOf(leadField.config.options, record.data[leadField.key])} />}
-            {object.key === 'report' && <DeadlineBadge record={record} />}
             <span className="subdued" style={{ fontSize: 13 }}>更新 {fullDate(record.updatedAt)}</span>
           </div>
         </div>
         <div className="actions">
-          <button className="btn btn-ghost icon-btn" title="お気に入り" onClick={() => void toggleFavorite()}><Star fill={favorite ? '#f5b400' : 'none'} color={favorite ? '#f5b400' : undefined} /></button>
           {canEdit && manualAutomations.length > 0 && (
             <Popover align="right" trigger={(toggle) => <button className="btn" onClick={toggle}><Play /> 実行</button>}>
               {(close) => (
@@ -340,8 +260,7 @@ export const RecordDetailPage = () => {
               )}
             </Popover>
           )}
-          {object.key === 'project' && <a className="btn" href={`/api/w/${workspaceId}/reports/${record.id}`}><FileDown /> 報告書の下書き</a>}
-          {canEdit && <button className="btn btn-ghost icon-btn btn-danger" onClick={() => void remove()} title="ごみ箱へ"><Trash2 /></button>}
+          {canEdit && <button className="btn btn-ghost icon-btn btn-danger" onClick={() => void remove()} title="消す"><Trash2 /></button>}
         </div>
       </div>
 
@@ -419,7 +338,6 @@ export const RecordDetailPage = () => {
             </>
           )}
 
-          {tab === 'notes' && <NotesTab record={record} />}
 
           {tab === 'files' && (
             <>

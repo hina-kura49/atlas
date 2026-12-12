@@ -21,7 +21,7 @@ type RecordParams = WorkspaceParams & { objectKey: string; recordId: string };
 
 export const actorOf = (request: FastifyRequest): Actor => {
   const auth = requireUser(request);
-  return { kind: auth.via === 'apiToken' ? 'api' : 'user', userId: auth.userId };
+  return { kind: 'user', userId: auth.userId };
 };
 
 const recordColumns = sql`id, workspace_id, object_key, number, data, created_by, created_at, updated_at`;
@@ -56,7 +56,7 @@ const relationTitles = async (workspaceId: string, records: RecordRow[]) => {
   );
 };
 
-const RESERVED_QUERY = new Set(['q', 'limit', 'sort', 'filter', 'deleted']);
+const RESERVED_QUERY = new Set(['q', 'limit', 'sort', 'filter']);
 
 const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
@@ -128,48 +128,16 @@ export const recordRoutes = async (app: FastifyInstance): Promise<void> => {
     const sorts = query.sort && query.sort.startsWith('[') ? parse(z.array(sortSchema).max(3), JSON.parse(query.sort)) : [];
     const search = query.q?.trim();
     const limit = Math.min(Math.max(Number(query.limit ?? 1000) || 1000, 1), 2000);
-    const deleted = query.deleted === '1';
 
     const records = await sql<RecordRow[]>`
       select ${recordColumns} from records
       where workspace_id = ${workspaceId} and object_key = ${object.key}
-        and ${deleted ? sql`deleted_at is not null` : sql`deleted_at is null`}
+        and deleted_at is null
         ${filters.length ? filters.map((filter) => sql`and ${filterSql(object, filter)}`) : sql``}
         ${search ? sql`and (data->>${object.titleField}) ilike ${`%${escapeLike(search)}%`}` : sql``}
-      order by ${sorts.length ? sorts.map((sort, index) => sql`${index ? sql`,` : sql``} ${sortSql(object, sort)}`) : query.sort === 'number' ? sql`number desc` : deleted ? sql`deleted_at desc` : sql`updated_at desc`}
+      order by ${sorts.length ? sorts.map((sort, index) => sql`${index ? sql`,` : sql``} ${sortSql(object, sort)}`) : query.sort === 'number' ? sql`number desc` : sql`updated_at desc`}
       limit ${limit}`;
     return { records, relations: await relationTitles(workspaceId, records) };
-  });
-
-  app.post<{ Params: WorkspaceParams & { objectKey: string } }>('/records/:objectKey/bulk', async (request) => {
-    const { workspaceId } = requireRole(request, 'member');
-    const { records } = parse(z.object({ records: z.array(z.record(z.string(), z.unknown())).min(1).max(500) }), request.body);
-    const actor = actorOf(request);
-    const results: { row: number; id?: string; error?: string }[] = [];
-    for (const [row, data] of records.entries()) {
-      try {
-        const created = await createRecord(workspaceId, request.params.objectKey, data, actor);
-        results.push({ row, id: created.id });
-      } catch (error) {
-        results.push({ row, error: error instanceof Error ? error.message : String(error) });
-      }
-    }
-    return { created: results.filter((result) => result.id).length, results };
-  });
-
-  app.post<{ Params: RecordParams }>('/records/:objectKey/:recordId/restore', async (request) => {
-    const { workspaceId } = requireRole(request, 'member');
-    const recordId = assertUuid(request.params.recordId);
-    const actor = actorOf(request);
-    await sql.begin(async (tx) => {
-      const [row] = await tx`
-        update records set deleted_at = null, updated_at = now()
-        where id = ${recordId} and workspace_id = ${workspaceId} and object_key = ${request.params.objectKey} and deleted_at is not null
-        returning id`;
-      if (!row) throw new HttpError(404, 'ごみ箱に見つかりません');
-      await emitEvent(tx, { workspaceId, type: 'record.updated', objectKey: request.params.objectKey, recordId, actor, payload: { restored: true, changed: [] } });
-    });
-    return { ok: true };
   });
 
   app.post<{ Params: WorkspaceParams & { objectKey: string } }>('/records/:objectKey', async (request) => {

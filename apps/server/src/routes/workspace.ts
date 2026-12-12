@@ -50,7 +50,6 @@ export const workspaceRoutes = async (app: FastifyInstance): Promise<void> => {
     if (!removed) throw new HttpError(400, 'このメンバーは外せません');
     // 外した人のランナーと API トークンも止める
     await sql`delete from runners where workspace_id = ${workspaceId} and owner_user_id = ${userId}`;
-    await sql`delete from api_tokens where workspace_id = ${workspaceId} and user_id = ${userId}`;
     return { ok: true };
   });
 
@@ -148,29 +147,4 @@ export const workspaceRoutes = async (app: FastifyInstance): Promise<void> => {
     return { ok: true };
   });
 
-  app.get<{ Params: WorkspaceParams }>('/api-tokens', async (request) => {
-    const { workspaceId } = requireRole(request, 'member');
-    const auth = requireUser(request);
-    return sql`
-      select id, name, last_used_at, created_at from api_tokens
-      where workspace_id = ${workspaceId} and user_id = ${auth.userId} order by created_at desc`;
-  });
-
-  app.post<{ Params: WorkspaceParams }>('/api-tokens', async (request) => {
-    const { workspaceId } = requireRole(request, 'member');
-    const auth = requireUser(request);
-    if (auth.via !== 'session') throw new HttpError(403, 'API トークンはブラウザから作ってください');
-    const { name } = parse(z.object({ name: z.string().trim().min(1).max(80) }), request.body);
-    const { token, hash } = newToken('bench');
-    const [row] = await sql<{ id: string }[]>`
-      insert into api_tokens (workspace_id, user_id, name, token_hash) values (${workspaceId}, ${auth.userId}, ${name}, ${hash}) returning id`;
-    return { id: row!.id, token };
-  });
-
-  app.delete<{ Params: WorkspaceParams & { tokenId: string } }>('/api-tokens/:tokenId', async (request) => {
-    const { workspaceId } = requireRole(request, 'member');
-    const auth = requireUser(request);
-    await sql`delete from api_tokens where id = ${assertUuid(request.params.tokenId, 'トークン')} and workspace_id = ${workspaceId} and user_id = ${auth.userId}`;
-    return { ok: true };
-  });
 };

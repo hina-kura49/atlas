@@ -8,7 +8,7 @@ const AuthLayout = ({ children }: { children: React.ReactNode }) => (
   <div className="auth-page">
     <div className="auth-side">
       <div className="auth-brand">
-        <span className="ws-mark">R</span> Reflex Bench
+        <img src="/logo.svg" alt="" /> Reflex Bench
       </div>
       <img className="scene" src="/reflex/scenes/hero-uart-debug.svg" alt="" />
       <h2>ハードウェア診断の案件を、ひとつの場所で。</h2>

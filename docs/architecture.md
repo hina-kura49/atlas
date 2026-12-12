@@ -4,7 +4,7 @@
 
 - **記録はメタデータから組み立てる。** 案件・対象機器・所見・作業も、`object_definitions` と `field_definitions` の行にすぎない。値は `records.data`（JSONB）に入る。項目や独自のオブジェクトを足しても、表の作り直しは要らない。
 - **変化はすべて出来事（`events`）として残す。** タイムライン・自動化・Webhook・監査は同じ出来事を読む。
-- **入口を分けない。** 画面も API トークンも自動化も、同じ `createRecord` / `updateRecord` を通る。検証・権限・出来事の記録が一か所にまとまる。
+- **入口を分けない。** 画面も自動化も、同じ `createRecord` / `updateRecord` を通る。検証・権限・出来事の記録が一か所にまとまる。
 
 ## 守り（SaaS として）
 
@@ -30,7 +30,7 @@
 
 ## AI の流れ
 
-1. 画面・自動化・API から `ai_jobs` に依頼が入る（依頼した人 = `requested_by`）
+1. 画面・自動化から `ai_jobs` に依頼が入る（依頼した人 = `requested_by`）
 2. その人のランナーが `/api/runner/claim` で 1 件取る（`for update skip locked`）
 3. ランナーが手元の CLI で処理し、`/complete` で結果を返す
 4. サーバーが記録にコメント（または文字の項目）として書き戻し、`ai.completed` の出来事を残す

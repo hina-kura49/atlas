@@ -1,12 +1,10 @@
 import { FIELD_TYPES, TONES, type FieldType, type SelectOption } from '@bench/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Globe, KeyRound, Plus, Trash2 } from 'lucide-react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Plus, Trash2 } from 'lucide-react';
 import { useSearchParams } from 'react-router';
-import { usePublicSettings, type PublicSettings } from '../dashboard';
 import { useState } from 'react';
 import { api, ApiError, type Role } from '../api';
 import { useWorkspace } from '../context';
-import { fullDate } from '../ui';
 
 const ROLE_LABELS: Record<Role, string> = { owner: '所有者', admin: '管理者', member: 'メンバー', viewer: '閲覧のみ' };
 const TYPE_LABELS: Record<FieldType, string> = {
@@ -196,89 +194,10 @@ const NewObject = () => {
   );
 };
 
-const ApiTokens = () => {
-  const { workspaceId } = useWorkspace();
-  const queryClient = useQueryClient();
-  const [name, setName] = useState('');
-  const [token, setToken] = useState<string | null>(null);
-  const tokens = useQuery({ queryKey: [workspaceId, 'api-tokens'], queryFn: () => api<{ id: string; name: string; lastUsedAt: string | null; createdAt: string }[]>(`/w/${workspaceId}/api-tokens`) });
-  const refresh = () => queryClient.invalidateQueries({ queryKey: [workspaceId, 'api-tokens'] });
-  return (
-    <div className="card" style={{ marginBottom: 24 }}>
-      <div className="card-head"><KeyRound size={14} /><h3>API トークン</h3></div>
-      <div className="card-body stack">
-        <p className="muted" style={{ margin: 0 }}>
-          スクリプトや CI から <code>Authorization: Bearer …</code> で <code>/api/w/{workspaceId}/…</code> を呼べます。権限はあなたと同じで、このワークスペースの中だけで使えます。
-        </p>
-        {tokens.data?.map((item) => (
-          <div key={item.id} className="file-row">
-            <KeyRound size={13} className="muted" /> {item.name}
-            <span className="subdued">作成 {fullDate(item.createdAt)}・最後の利用 {item.lastUsedAt ? fullDate(item.lastUsedAt) : 'なし'}</span>
-            <button className="btn btn-ghost icon-btn" style={{ marginLeft: 'auto' }} onClick={async () => { await api(`/w/${workspaceId}/api-tokens/${item.id}`, { method: 'DELETE' }); await refresh(); }}><Trash2 /></button>
-          </div>
-        ))}
-        {token && <div className="secret">{token}</div>}
-        <form className="row" onSubmit={async (event) => { event.preventDefault(); const result = await api<{ token: string }>(`/w/${workspaceId}/api-tokens`, { body: { name } }); setToken(result.token); setName(''); await refresh(); }}>
-          <input className="input" style={{ maxWidth: 280 }} placeholder="用途（例: fwsift の取り込み）" value={name} onChange={(event) => setName(event.target.value)} />
-          <button className="btn" disabled={!name.trim()}><Plus /> 作る</button>
-        </form>
-      </div>
-    </div>
-  );
-};
-
-const PublicPageSettings = () => {
-  const { workspaceId, isAdmin } = useWorkspace();
-  const queryClient = useQueryClient();
-  const settings = usePublicSettings();
-  const [form, setForm] = useState<PublicSettings | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const current = form ?? settings.data;
-  if (!current) return null;
-  const save = async () => {
-    setMessage(null);
-    try {
-      await api(`/w/${workspaceId}/public-page`, { method: 'PUT', body: { ...current, slug: current.slug?.trim() || null } });
-      await queryClient.invalidateQueries({ queryKey: [workspaceId, 'public-page'] });
-      setForm(null);
-      setMessage('保存しました');
-    } catch (caught) {
-      setMessage(caught instanceof ApiError ? caught.message : '保存できませんでした');
-    }
-  };
-  const set = (patch: Partial<PublicSettings>) => setForm({ ...current, ...patch });
-  const url = current.slug ? `${location.origin}/p/${current.slug}` : null;
-  return (
-    <div className="card" style={{ marginBottom: 24 }}>
-      <div className="card-head"><Globe size={14} /><h3>公開ページと開示の方針</h3></div>
-      <div className="card-body stack">
-        <p className="muted">
-          報告のうち「公開ページに出す」にしたものだけが、ログインなしのページに載ります。「中身を公開してよい」にするまでは、製品・状態・報告した日だけを出し、題名・説明・深刻度・CVE は伏せます。候補と終了の報告は出ません。メモ・相手の番号・次の一手は出ません。
-        </p>
-        <label className="row"><input type="checkbox" disabled={!isAdmin} checked={current.enabled} onChange={(event) => set({ enabled: event.target.checked })} style={{ accentColor: 'var(--brand)' }} /> 公開ページを出す</label>
-        <label className="label" style={{ margin: 0 }}>URL の名前</label>
-        <div className="row"><span className="subdued mono">/p/</span><input className="input mono" style={{ maxWidth: 280 }} disabled={!isAdmin} placeholder="例: reflex-hs" value={current.slug ?? ''} onChange={(event) => set({ slug: event.target.value })} /></div>
-        {url && current.enabled && <a className="link" href={url} target="_blank" rel="noreferrer">{url}</a>}
-        <label className="label" style={{ margin: 0 }}>ページの題名</label>
-        <input className="input" disabled={!isAdmin} placeholder="空ならワークスペースの名前" value={current.title} onChange={(event) => set({ title: event.target.value })} />
-        <label className="label" style={{ margin: 0 }}>開示の方針（Markdown）</label>
-        <textarea className="textarea mono" style={{ minHeight: 200 }} disabled={!isAdmin} value={current.policy} onChange={(event) => set({ policy: event.target.value })}
-          placeholder={'## 開示の方針\n\n- 見つけた脆弱性は、まず作り手に非公開で知らせます。\n- 報告から 90 日たつか、修正が出たときに公開します。'} />
-        {isAdmin && (
-          <div className="row">
-            <button className="btn btn-primary" disabled={!form} onClick={() => void save()}>保存</button>
-            {message && <span className="muted">{message}</span>}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
-
 export const SettingsPage = () => {
-  const { isAdmin, canEdit } = useWorkspace();
+  const { isAdmin } = useWorkspace();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = (searchParams.get('tab') as 'members' | 'fields' | 'api' | 'public' | null) ?? 'members';
+  const tab = (searchParams.get('tab') as 'members' | 'fields' | null) ?? 'members';
   const setTab = (next: string) => setSearchParams({ tab: next });
   return (
     <div className="page page-narrow">
@@ -286,8 +205,6 @@ export const SettingsPage = () => {
       <div className="tabs">
         <button className={`tab ${tab === 'members' ? 'active' : ''}`} onClick={() => setTab('members')}>メンバー</button>
         <button className={`tab ${tab === 'fields' ? 'active' : ''}`} onClick={() => setTab('fields')}>データの形</button>
-        <button className={`tab ${tab === 'public' ? 'active' : ''}`} onClick={() => setTab('public')}>公開ページ</button>
-        {canEdit && <button className={`tab ${tab === 'api' ? 'active' : ''}`} onClick={() => setTab('api')}>API</button>}
       </div>
       {tab === 'members' && <Members />}
       {tab === 'fields' && (
@@ -296,8 +213,6 @@ export const SettingsPage = () => {
           {isAdmin && <NewObject />}
         </>
       )}
-      {tab === 'public' && <PublicPageSettings />}
-      {tab === 'api' && canEdit && <ApiTokens />}
       <p className="help">
         図版: Reflex Design（Reflex Hardware Security, CC BY 4.0）。画面の部品の値: Stripe の UI Toolkit を作り変えたもの（CC BY 4.0）。
       </p>

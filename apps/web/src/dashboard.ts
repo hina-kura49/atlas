@@ -8,19 +8,7 @@ export type Dashboard = {
   today: string;
   dates: string[];
   previousDates: string[];
-  series: { findingsFound: Pair; findingsClosed: Pair; tasksDone: Pair; aiJobs: Pair; reportsSent: Pair };
-  reports: {
-    open: number;
-    stale: number;
-    deadlineSoon: number;
-    overdue: number;
-    candidates: number;
-    actionSoon: number;
-    published: number;
-    settled: number;
-    total: number;
-    channels: { channel: string | null; count: number }[];
-  };
+  series: { findingsFound: Pair; findingsClosed: Pair; tasksDone: Pair; aiJobs: Pair };
   activity: { today: number[]; yesterday: number[] };
   openFindingsBySeverity: { severity: string | null; count: number }[];
   openFindingsByProject: { id: string; number: number; title: string; count: number }[];
@@ -37,10 +25,4 @@ export const useDashboard = (days = 28) => {
     placeholderData: keepPreviousData,
     refetchInterval: 60_000,
   });
-};
-
-export type PublicSettings = { enabled: boolean; slug: string | null; title: string; policy: string };
-export const usePublicSettings = () => {
-  const { workspaceId } = useWorkspace();
-  return useQuery({ queryKey: [workspaceId, 'public-page'], queryFn: () => api<PublicSettings>(`/w/${workspaceId}/public-page`) });
 };

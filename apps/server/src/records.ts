@@ -1,7 +1,6 @@
 import type { ActorKind, ObjectDefinition } from '@bench/shared';
 import { HttpError } from './auth.js';
 import { sql, type Queryable } from './db.js';
-import { addDays, DISCLOSURE_DAYS } from '@bench/shared';
 import { emitEvent } from './events.js';
 import { loadObject, validateRecordData } from './metadata.js';
 
@@ -28,19 +27,6 @@ export const getRecord = async (workspaceId: string, recordId: string, db: Query
   return record;
 };
 
-// 報告: 報告した日が入ったとき、公開の期限（90 日後）と最後のやりとりが空なら埋める
-const deriveFields = (objectKey: string, current: Record<string, unknown>, patch: Record<string, unknown>): Record<string, unknown> => {
-  if (objectKey !== 'report') return patch;
-  const merged = { ...current, ...patch };
-  const next = { ...patch };
-  if (typeof merged.reportedAt === 'string' && 'reportedAt' in patch) {
-    if (!merged.deadline) next.deadline = addDays(merged.reportedAt, DISCLOSURE_DAYS);
-    // 最後のやりとりが空なら、報告した日から数える（「返事が 30 日以上ない」の基準）
-    if (!merged.lastReplyAt) next.lastReplyAt = merged.reportedAt;
-  }
-  return next;
-};
-
 export const createRecord = async (
   workspaceId: string,
   objectKey: string,
@@ -49,7 +35,7 @@ export const createRecord = async (
 ): Promise<RecordRow> => {
   const { record, eventId } = await sql.begin(async (tx) => {
     const object = await loadObject(workspaceId, objectKey, tx);
-    const data = deriveFields(objectKey, {}, await validateRecordData(tx, workspaceId, object, input, 'create'));
+    const data = await validateRecordData(tx, workspaceId, object, input, 'create');
     const [counter] = await tx<{ value: number }[]>`
       update record_counters set value = value + 1
       where workspace_id = ${workspaceId} and object_key = ${objectKey} returning value`;
@@ -83,7 +69,7 @@ export const updateRecord = async (
       from records where id = ${recordId} and workspace_id = ${workspaceId} and deleted_at is null for update`;
     if (!current) throw new HttpError(404, '記録が見つかりません');
     const object = await loadObject(workspaceId, current.objectKey, tx);
-    const patch = deriveFields(current.objectKey, current.data, await validateRecordData(tx, workspaceId, object, input, 'update'));
+    const patch = await validateRecordData(tx, workspaceId, object, input, 'update');
     const changed = Object.keys(patch).filter((key) => JSON.stringify(current.data[key] ?? null) !== JSON.stringify(patch[key] ?? null));
     if (changed.length === 0) return { record: current, eventId: null };
 

@@ -71,7 +71,7 @@ export const authRoutes = async (app: FastifyInstance): Promise<void> => {
     const [user] = await sql<{ id: string; email: string; name: string }[]>`select id, email, name from users where id = ${auth.userId}`;
     const workspaces = await sql<{ id: string; name: string; role: string }[]>`
       select w.id, w.name, m.role from members m join workspaces w on w.id = m.workspace_id
-      where m.user_id = ${auth.userId} ${auth.tokenWorkspaceId ? sql`and w.id = ${auth.tokenWorkspaceId}` : sql``}
+      where m.user_id = ${auth.userId}
       order by m.created_at`;
     return { user, workspaces };
   });
@@ -86,7 +86,6 @@ export const authRoutes = async (app: FastifyInstance): Promise<void> => {
 
   app.post<{ Params: { token: string } }>('/api/invites/:token/accept', async (request) => {
     const auth = requireUser(request);
-    if (auth.via !== 'session') throw new HttpError(403, '招待はブラウザから受けてください');
     const workspaceId = await sql.begin(async (tx) => {
       const [invite] = await tx<{ id: string; workspaceId: string; role: string }[]>`
         update invites set used_at = now()

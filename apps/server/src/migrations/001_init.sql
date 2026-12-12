@@ -144,6 +144,8 @@ create table automations (
   conditions jsonb not null default '[]',
   actions jsonb not null,
   webhook_secret text not null,
+  last_scheduled_at timestamptz,
+  inbound_token_hash text,
   created_by uuid not null references users(id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -153,7 +155,9 @@ create index automations_workspace_idx on automations(workspace_id);
 create table automation_runs (
   id uuid primary key default gen_random_uuid(),
   automation_id uuid not null references automations(id) on delete cascade,
-  event_id uuid not null references events(id) on delete cascade,
+  event_id uuid references events(id) on delete cascade,
+  trigger_kind text not null default 'event',
+  record_id uuid references records(id) on delete set null,
   status text not null check (status in ('succeeded', 'failed', 'skipped')),
   detail text,
   created_at timestamptz not null default now()
@@ -192,13 +196,3 @@ create table ai_jobs (
 );
 create index ai_jobs_queue_idx on ai_jobs(requested_by, created_at) where status = 'queued';
 create index ai_jobs_workspace_idx on ai_jobs(workspace_id, created_at desc);
-
-create table api_tokens (
-  id uuid primary key default gen_random_uuid(),
-  workspace_id uuid not null references workspaces(id) on delete cascade,
-  user_id uuid not null references users(id) on delete cascade,
-  name text not null,
-  token_hash text not null unique,
-  last_used_at timestamptz,
-  created_at timestamptz not null default now()
-);

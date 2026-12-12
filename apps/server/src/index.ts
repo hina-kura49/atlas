@@ -13,11 +13,8 @@ import { authRoutes } from './routes/auth.js';
 import { runDueSchedules } from './automation/engine.js';
 import { automationRoutes, inboundHookRoutes } from './routes/automation.js';
 import { dashboardRoutes } from './routes/dashboard.js';
-import { publicPageRoutes, publicSettingsRoutes } from './routes/publicPage.js';
 import { recordRoutes } from './routes/records.js';
-import { reportRoutes } from './routes/report.js';
 import { runnerApiRoutes } from './routes/runnerApi.js';
-import { viewRoutes } from './routes/views.js';
 import { workspaceRoutes } from './routes/workspace.js';
 import { assertUuid } from './validation.js';
 
@@ -51,7 +48,6 @@ export const buildApp = async () => {
     await api.register(authRoutes);
     await api.register(runnerApiRoutes);
     await api.register(inboundHookRoutes);
-    await api.register(publicPageRoutes);
     await api.register(
       async (scoped) => {
         scoped.addHook('preHandler', async (request) => {
@@ -61,10 +57,7 @@ export const buildApp = async () => {
         await scoped.register(workspaceRoutes);
         await scoped.register(recordRoutes);
         await scoped.register(automationRoutes);
-        await scoped.register(reportRoutes);
-        await scoped.register(viewRoutes);
         await scoped.register(dashboardRoutes);
-        await scoped.register(publicSettingsRoutes);
       },
       { prefix: '/api/w/:workspaceId' },
     );

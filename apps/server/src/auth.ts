@@ -11,9 +11,6 @@ const ROLE_RANK: Record<Role, number> = { viewer: 0, member: 1, admin: 2, owner:
 
 export type AuthContext = {
   userId: string;
-  via: 'session' | 'apiToken';
-  // API トークンは作ったワークスペースの中だけで使える
-  tokenWorkspaceId: string | null;
 };
 
 export type MemberContext = { workspaceId: string; role: Role };
@@ -59,17 +56,6 @@ export const resolveAuth = async (request: FastifyRequest): Promise<void> => {
   request.auth = null;
   request.member = null;
 
-  const header = request.headers.authorization;
-  if (header?.startsWith('Bearer bench_')) {
-    const hash = hashToken(header.slice('Bearer '.length));
-    const [row] = await sql<{ userId: string; workspaceId: string }[]>`
-      update api_tokens set last_used_at = now() where token_hash = ${hash}
-      returning user_id, workspace_id`;
-    if (!row) throw new HttpError(401, 'API トークンが正しくありません');
-    request.auth = { userId: row.userId, via: 'apiToken', tokenWorkspaceId: row.workspaceId };
-    return;
-  }
-
   const token = request.cookies[SESSION_COOKIE];
   if (!token) return;
   const [row] = await sql<{ userId: string }[]>`
@@ -80,7 +66,7 @@ export const resolveAuth = async (request: FastifyRequest): Promise<void> => {
   if (MUTATING.has(request.method) && request.headers['x-bench-csrf'] !== '1') {
     throw new HttpError(403, '要求の形が正しくありません');
   }
-  request.auth = { userId: row.userId, via: 'session', tokenWorkspaceId: null };
+  request.auth = { userId: row.userId };
 };
 
 export const requireUser = (request: FastifyRequest): AuthContext => {
@@ -90,7 +76,6 @@ export const requireUser = (request: FastifyRequest): AuthContext => {
 
 export const resolveMember = async (request: FastifyRequest, workspaceId: string): Promise<MemberContext> => {
   const auth = requireUser(request);
-  if (auth.tokenWorkspaceId && auth.tokenWorkspaceId !== workspaceId) throw new HttpError(404, 'ワークスペースが見つかりません');
   const [row] = await sql<{ role: Role }[]>`
     select role from members where workspace_id = ${workspaceId} and user_id = ${auth.userId}`;
   // 他人のワークスペースは「無い」と答え、存在も漏らさない

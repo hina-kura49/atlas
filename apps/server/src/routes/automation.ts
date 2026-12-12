@@ -161,7 +161,7 @@ export const automationRoutes = async (app: FastifyInstance): Promise<void> => {
     const { workspaceId } = requireRole(request, 'member');
     const auth = requireUser(request);
     const input = parse(aiJobInputSchema, request.body);
-    return enqueueAiJob(workspaceId, input, auth.userId, auth.via === 'apiToken' ? 'api' : 'user');
+    return enqueueAiJob(workspaceId, input, auth.userId, 'user');
   });
 
   app.post<{ Params: WorkspaceParams & { jobId: string } }>('/ai-jobs/:jobId/cancel', async (request) => {
@@ -188,7 +188,6 @@ export const automationRoutes = async (app: FastifyInstance): Promise<void> => {
   app.post<{ Params: WorkspaceParams }>('/runners', async (request) => {
     const { workspaceId } = requireRole(request, 'member');
     const auth = requireUser(request);
-    if (auth.via !== 'session') throw new HttpError(403, 'ランナーはブラウザから登録してください');
     const { name } = parse(z.object({ name: z.string().trim().min(1).max(80) }), request.body);
     const { token, hash } = newToken('runner');
     const [row] = await sql<{ id: string }[]>`

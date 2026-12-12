@@ -7,12 +7,10 @@ import { AiPage } from './pages/Ai';
 import { InvitePage, LoginPage, SignupPage } from './pages/Auth';
 import { AutomationsPage } from './pages/Automations';
 import { HomePage } from './pages/Home';
-import { PublicReportsPage } from './pages/PublicPage';
 import { RecordDetailPage } from './pages/RecordDetail';
 import { RecordListPage } from './pages/RecordList';
 import { SettingsPage } from './pages/Settings';
 import { Shell } from './pages/Shell';
-import { TrashPage } from './pages/Trash';
 import './styles.css';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 10_000, refetchOnWindowFocus: true } } });
@@ -49,7 +47,6 @@ const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/signup', element: <SignupPage /> },
   { path: '/invite/:token', element: <InvitePage /> },
-  { path: '/p/:slug', element: <PublicReportsPage /> },
   {
     path: '/w/:workspaceId',
     element: <WorkspaceRoute />,
@@ -60,7 +57,6 @@ const router = createBrowserRouter([
       { path: 'automations', element: <AutomationsPage /> },
       { path: 'ai', element: <AiPage /> },
       { path: 'settings', element: <SettingsPage /> },
-      { path: 'trash', element: <TrashPage /> },
     ],
   },
 ]);

@@ -1,4 +1,3 @@
-import { DEADLINE_SOON_DAYS, OPEN_REPORT_STATUSES, STALE_REPLY_DAYS } from '@bench/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { HttpError, requireRole } from '../auth.js';
@@ -84,33 +83,6 @@ export const dashboardRoutes = async (app: FastifyInstance): Promise<void> => {
           and (data->>'dueDate')::date < ${today}::date`,
     ]);
 
-    // 報告（開示の調整）
-    const isDate = (key: string) => sql`(data->>${key}) ~ '^\\d{4}-\\d{2}-\\d{2}$'`;
-    const [reportsSent, [reportCounts], channels] = await Promise.all([
-      sql<{ day: string; count: number }[]>`
-        select data->>'reportedAt' as day, count(*)::int as count from records
-        where workspace_id = ${workspaceId} and object_key = 'report' and deleted_at is null
-          and ${isDate('reportedAt')} and (data->>'reportedAt')::date >= ${since}::date
-        group by 1`,
-      sql<{ open: number; stale: number; deadlineSoon: number; overdue: number; candidates: number; actionSoon: number; published: number; settled: number; total: number }[]>`
-        select
-          count(*) filter (where data->>'status' = any(${[...OPEN_REPORT_STATUSES]}))::int as open,
-          count(*) filter (where data->>'status' = 'reported' and ${isDate('lastReplyAt')} and (data->>'lastReplyAt')::date <= ${today}::date - ${STALE_REPLY_DAYS}::int)::int as stale,
-          count(*) filter (where data->>'status' = any(${[...OPEN_REPORT_STATUSES]}) and ${isDate('deadline')}
-            and (data->>'deadline')::date between ${today}::date and ${today}::date + ${DEADLINE_SOON_DAYS}::int)::int as deadline_soon,
-          count(*) filter (where data->>'status' = any(${[...OPEN_REPORT_STATUSES]}) and ${isDate('deadline')} and (data->>'deadline')::date < ${today}::date)::int as overdue,
-          count(*) filter (where data->>'status' = 'candidate')::int as candidates,
-          count(*) filter (where data->>'status' = any(${[...OPEN_REPORT_STATUSES]}) and ${isDate('nextActionDue')} and (data->>'nextActionDue')::date <= ${today}::date + 3)::int as action_soon,
-          count(*) filter (where data->>'status' = 'published')::int as published,
-          count(*) filter (where data->>'status' in ('accepted', 'fixed'))::int as settled,
-          count(*) filter (where data->>'status' not in ('candidate', 'closed'))::int as total
-        from records where workspace_id = ${workspaceId} and object_key = 'report' and deleted_at is null`,
-      sql<{ channel: string | null; count: number }[]>`
-        select data->>'channel' as channel, count(*)::int as count from records
-        where workspace_id = ${workspaceId} and object_key = 'report' and deleted_at is null and data->>'status' = any(${[...OPEN_REPORT_STATUSES]})
-        group by 1 order by count desc`,
-    ]);
-
     const yesterday = dates[dates.length - 2]!;
     const hours = (day: string) => {
       const counts = Array.from({ length: 24 }, () => 0);
@@ -129,9 +101,7 @@ export const dashboardRoutes = async (app: FastifyInstance): Promise<void> => {
         findingsClosed: split(toSeries(closed, dates)),
         tasksDone: split(toSeries(tasksDone, dates)),
         aiJobs: split(toSeries(aiJobs, dates)),
-        reportsSent: split(toSeries(reportsSent, dates)),
       },
-      reports: { ...reportCounts!, channels: channels.map((row) => ({ channel: row.channel, count: Number(row.count) })) },
       activity: { today: hours(today), yesterday: hours(yesterday) },
       openFindingsBySeverity: severity.map((row) => ({ severity: row.severity, count: Number(row.count) })),
       openFindingsByProject: byProject.map((row) => ({ id: row.id, number: row.number, title: row.title ?? '', count: Number(row.count) })),

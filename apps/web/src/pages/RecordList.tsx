@@ -1,17 +1,12 @@
 import { FILTER_OP_LABELS, type FieldDefinition, type ObjectDefinition, type ViewConfig, type ViewFilter } from '@bench/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, Columns3, Download, Plus, SlidersHorizontal, Star, Table2, Upload, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Columns3, Plus, SlidersHorizontal, Table2, X } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { api, ApiError, type RecordList as RecordListData, type RecordRow, type RelationTitle } from '../api';
 import { useObject, useWorkspace } from '../context';
-import { coerceImport, download, parseCsv, toCsv } from '../csv';
 import { FieldDisplay, FieldEditor, isArtField, KindPicker } from '../fields';
 import { Avatar, deviceArt, Dialog, Empty, identifierOf, OBJECT_ART, optionOf, Popover, PriorityIcon, shortDate, StatusIcon, titleOf, useToast } from '../ui';
-import { PRESETS } from '../presets';
-import { useFavorites } from './Shell';
-
-export type SavedView = { id: string; objectKey: string; name: string; type: 'table' | 'board'; config: ViewConfig };
 
 const LEAD_FIELDS: Record<string, string> = { finding: 'severity', task: 'priority' };
 
@@ -42,11 +37,6 @@ export const useUpdateRecord = (objectKey: string) => {
     mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) => api<RecordRow>(`/w/${workspaceId}/records/${objectKey}/${id}`, { method: 'PATCH', body: data }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [workspaceId] }),
   });
-};
-
-export const useViews = () => {
-  const { workspaceId } = useWorkspace();
-  return useQuery({ queryKey: [workspaceId, 'views'], queryFn: () => api<SavedView[]>(`/w/${workspaceId}/views`) });
 };
 
 // ---------- 作る ----------
@@ -344,147 +334,26 @@ export const LinearBoard = ({ object, records, relations, groupKey, onOpen, onCr
   );
 };
 
-// ---------- 取り込み ----------
-
-const ImportDialog = ({ object, onClose }: { object: ObjectDefinition; onClose: () => void }) => {
-  const { workspaceId, members, objects } = useWorkspace();
-  const queryClient = useQueryClient();
-  const [rows, setRows] = useState<string[][]>([]);
-  const [mapping, setMapping] = useState<Record<number, string>>({});
-  const [result, setResult] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const header = rows[0] ?? [];
-  const body = rows.slice(1);
-
-  const load = async (file: File | undefined) => {
-    if (!file) return;
-    const parsed = parseCsv(await file.text());
-    setRows(parsed);
-    const auto: Record<number, string> = {};
-    (parsed[0] ?? []).forEach((name, index) => {
-      const field = object.fields.find((candidate) => candidate.label === name.trim() || candidate.key === name.trim());
-      if (field) auto[index] = field.key;
-    });
-    setMapping(auto);
-  };
-
-  const run = async () => {
-    setBusy(true);
-    // relation は「PRJ-1」の形か題名で探す
-    const lookups = new Map<string, Map<string, string>>();
-    for (const field of object.fields.filter((candidate) => candidate.type === 'relation' && Object.values(mapping).includes(candidate.key))) {
-      const target = field.config.relationObject ?? '';
-      const list = await api<RecordListData>(`/w/${workspaceId}/records/${target}`);
-      const targetObject = objects.find((candidate) => candidate.key === target);
-      const map = new Map<string, string>();
-      for (const record of list.records) {
-        map.set(identifierOf(targetObject, record), record.id);
-        map.set(titleOf(targetObject, record), record.id);
-      }
-      lookups.set(field.key, map);
-    }
-    const errors: string[] = [];
-    const payload: Record<string, unknown>[] = [];
-    body.forEach((row, rowIndex) => {
-      const data: Record<string, unknown> = {};
-      for (const [column, key] of Object.entries(mapping)) {
-        if (!key) continue;
-        const field = object.fields.find((candidate) => candidate.key === key)!;
-        const { value, error } = coerceImport(field, row[Number(column)] ?? '', members, lookups.get(key) ?? new Map());
-        if (error) errors.push(`${rowIndex + 2} 行目: ${error}`);
-        else if (value !== null) data[key] = value;
-      }
-      payload.push(data);
-    });
-    let created = 0;
-    for (let start = 0; start < payload.length; start += 500) {
-      const response = await api<{ created: number; results: { row: number; error?: string }[] }>(`/w/${workspaceId}/records/${object.key}/bulk`, { body: { records: payload.slice(start, start + 500) } });
-      created += response.created;
-      response.results.filter((item) => item.error).forEach((item) => errors.push(`${start + item.row + 2} 行目: ${item.error}`));
-    }
-    await queryClient.invalidateQueries({ queryKey: [workspaceId] });
-    setResult(`${created} 件を取り込みました${errors.length ? `。取り込めなかった値: ${errors.slice(0, 8).join(' / ')}${errors.length > 8 ? ' …' : ''}` : ''}`);
-    setBusy(false);
-  };
-
-  return (
-    <Dialog
-      title={`${object.labelPlural}を CSV から取り込む`}
-      onClose={onClose}
-      wide
-      footer={result ? <button className="btn btn-primary" onClick={onClose}>閉じる</button> : (
-        <>
-          <button className="btn" onClick={onClose}>やめる</button>
-          <button className="btn btn-primary" disabled={!body.length || busy || !Object.values(mapping).includes(object.titleField)} onClick={() => void run()}>{body.length} 件を取り込む</button>
-        </>
-      )}
-    >
-      {result ? (
-        <p>{result}</p>
-      ) : (
-        <>
-          <input type="file" accept=".csv,text/csv" onChange={(event) => void load(event.target.files?.[0])} />
-          <p className="help">1 行目は見出し。見出しが項目の名前かキーと同じなら自動でつなぎます。選択肢は表示名でも値でも、メンバーはメールアドレス、つながりは「PRJ-1」の形で書けます。</p>
-          {header.length > 0 && (
-            <table className="table" style={{ marginTop: 12 }}>
-              <thead><tr><th>CSV の列</th><th>例</th><th>入れる項目</th></tr></thead>
-              <tbody>
-                {header.map((name, index) => (
-                  <tr key={index}>
-                    <td className="primary">{name}</td>
-                    <td className="subdued">{body[0]?.[index]?.slice(0, 30)}</td>
-                    <td>
-                      <select className="select" value={mapping[index] ?? ''} onChange={(event) => setMapping({ ...mapping, [index]: event.target.value })}>
-                        <option value="">（入れない）</option>
-                        {object.fields.map((field) => <option key={field.key} value={field.key}>{field.label}</option>)}
-                      </select>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </>
-      )}
-    </Dialog>
-  );
-};
-
 // ---------- 画面 ----------
 
 export const RecordListPage = () => {
   const { objectKey = '' } = useParams();
   const object = useObject(objectKey);
-  const { workspaceId, path, canEdit, members } = useWorkspace();
+  const { path, canEdit } = useWorkspace();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const views = useViews();
-  const favorites = useFavorites();
-  const viewId = searchParams.get('view');
-  const savedViews = (views.data ?? []).filter((view) => view.objectKey === objectKey);
-  const activeView = savedViews.find((view) => view.id === viewId) ?? null;
-  const presetKey = searchParams.get('preset');
-  const preset = PRESETS.find((candidate) => candidate.key === presetKey && candidate.objectKey === objectKey);
-  const base = useMemo(
-    () => (object ? activeView?.config ?? { ...defaultConfig(object), ...(preset ? { filters: preset.filters() } : {}) } : null),
-    [object, activeView, preset],
-  );
+  const base = useMemo(() => (object ? defaultConfig(object) : null), [object]);
+  // 絞り込み・並び・表示は、種類ごとにこの画面の中だけで持つ（保存しない）
   const [draft, setDraft] = useState<{ key: string; config: ViewConfig; type: 'table' | 'board' } | null>(null);
-  const stateKey = `${objectKey}:${viewId ?? 'all'}:${presetKey ?? ''}`;
-  const config = draft?.key === stateKey ? draft.config : base;
-  const type = draft?.key === stateKey ? draft.type : activeView?.type ?? (localStorage.getItem(`bench-type-${objectKey}`) as 'table' | 'board') ?? 'table';
+  const config = draft?.key === objectKey ? draft.config : base;
+  const type = draft?.key === objectKey ? draft.type : (localStorage.getItem(`bench-type-${objectKey}`) as 'table' | 'board' | null) ?? 'table';
   const [search, setSearch] = useState('');
   const [creating, setCreating] = useState<Record<string, unknown> | null>(null);
-  const [importing, setImporting] = useState(false);
-  const toast = useToast();
   const records = useRecords(objectKey, { filters: config?.filters, sorts: config?.sorts, q: search });
 
   if (!object || !config) return <div className="page">見つかりません</div>;
-  const dirty = draft?.key === stateKey;
   const change = (next: Partial<ViewConfig>, nextType = type) => {
-    setDraft({ key: stateKey, config: { ...config, ...next }, type: nextType });
-    if (!activeView) localStorage.setItem(`bench-type-${objectKey}`, nextType);
+    setDraft({ key: objectKey, config: { ...config, ...next }, type: nextType });
+    localStorage.setItem(`bench-type-${objectKey}`, nextType);
   };
   const setFilter = (key: string, filter: ViewFilter | null) => change({ filters: [...config.filters.filter((item) => item.field !== key), ...(filter ? [filter] : [])] });
   const toggleSort = (key: string) => {
@@ -497,35 +366,6 @@ export const RecordListPage = () => {
   const extraFilterFields = object.fields.filter((field) => !pillFields.includes(field) && config.filters.some((filter) => filter.field === field.key));
   const relations = records.data?.relations ?? {};
   const list = records.data?.records ?? [];
-  const favorite = favorites.data?.find((item) => item.viewId && item.viewId === activeView?.id);
-
-  const saveView = async (asNew: boolean) => {
-    if (asNew) {
-      const name = window.prompt('ビューの名前', activeView ? `${activeView.name}（コピー）` : '新しいビュー');
-      if (!name) return;
-      const created = await api<SavedView>(`/w/${workspaceId}/views`, { body: { objectKey, name, type, config } });
-      await queryClient.invalidateQueries({ queryKey: [workspaceId, 'views'] });
-      setDraft(null);
-      setSearchParams({ view: created.id });
-    } else if (activeView) {
-      await api(`/w/${workspaceId}/views/${activeView.id}`, { method: 'PUT', body: { name: activeView.name, type, config } });
-      await queryClient.invalidateQueries({ queryKey: [workspaceId, 'views'] });
-      setDraft(null);
-    }
-    toast.show('ビューを保存しました');
-  };
-  const deleteView = async () => {
-    if (!activeView || !window.confirm(`ビュー「${activeView.name}」を消しますか？`)) return;
-    await api(`/w/${workspaceId}/views/${activeView.id}`, { method: 'DELETE' });
-    await queryClient.invalidateQueries({ queryKey: [workspaceId] });
-    setSearchParams({});
-  };
-  const toggleFavorite = async () => {
-    if (!activeView) return;
-    if (favorite) await api(`/w/${workspaceId}/favorites/${favorite.id}`, { method: 'DELETE' });
-    else await api(`/w/${workspaceId}/favorites`, { body: { viewId: activeView.id } });
-    await queryClient.invalidateQueries({ queryKey: [workspaceId, 'favorites'] });
-  };
   const open = (record: RecordRow) => navigate(path(`/o/${object.key}/${record.id}`));
 
   return (
@@ -533,20 +373,8 @@ export const RecordListPage = () => {
       <div className="page-head">
         <h1 className="page-title">{object.labelPlural}</h1>
         <div className="actions">
-          <button className="btn" onClick={() => download(`${object.key}.csv`, toCsv(object, list, relations, members))}><Download /> 書き出す</button>
-          {canEdit && <button className="btn" onClick={() => setImporting(true)}><Upload /> 取り込む</button>}
           {canEdit && <button className="btn btn-primary" onClick={() => setCreating({})}><Plus /> {object.labelSingular}を作る</button>}
         </div>
-      </div>
-
-      <div className="tabs">
-        <button className={`tab ${!activeView && !preset ? 'active' : ''}`} onClick={() => { setDraft(null); setSearchParams({}); }}>すべて</button>
-        {preset && <button className="tab active">{preset.label}</button>}
-        {savedViews.map((view) => (
-          <button key={view.id} className={`tab ${activeView?.id === view.id ? 'active' : ''}`} onClick={() => { setDraft(null); setSearchParams({ view: view.id }); }}>
-            {view.name}
-          </button>
-        ))}
       </div>
 
       <div className="toolbar">
@@ -605,10 +433,6 @@ export const RecordListPage = () => {
             </>
           )}
         </Popover>
-        {dirty && activeView && <button className="btn btn-primary" onClick={() => void saveView(false)}>ビューを更新</button>}
-        {(dirty || !activeView) && <button className="btn" onClick={() => void saveView(true)}>ビューとして保存</button>}
-        {activeView && <button className="btn btn-ghost icon-btn" title="お気に入り" onClick={() => void toggleFavorite()}><Star fill={favorite ? '#f5b400' : 'none'} color={favorite ? '#f5b400' : undefined} /></button>}
-        {activeView && <button className="btn btn-ghost btn-danger" onClick={() => void deleteView()}>ビューを消す</button>}
       </div>
 
       {records.data && list.length === 0 ? (
@@ -622,8 +446,6 @@ export const RecordListPage = () => {
       )}
 
       {creating && <CreateRecordDialog objectKey={object.key} initial={creating} onClose={() => setCreating(null)} />}
-      {importing && <ImportDialog object={object} onClose={() => setImporting(false)} />}
-      {toast.node}
     </div>
   );
 };
