@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { api, type RecordList, type RelationTitle } from './api';
 import { useObject, useWorkspace } from './context';
+import { t } from './i18n';
 import { Avatar, Badge, deviceArt, hasDeviceArt, identifierOf, optionOf, titleOf } from './ui';
 
 const isEmpty = (value: unknown) => value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
@@ -39,13 +40,13 @@ export const FieldDisplay = ({ field, value, relations }: { field: FieldDefiniti
       return (
         <span className="row">
           <Avatar member={member} />
-          {member?.name ?? '（不明）'}
+          {member?.name ?? t('（不明）')}
         </span>
       );
     }
     case 'relation': {
       const target = relations[value as string];
-      if (!target) return <span className="empty-value">（見つかりません）</span>;
+      if (!target) return <span className="empty-value">{t('（見つかりません）')}</span>;
       return (
         <Link to={path(`/o/${target.objectKey}/${target.id}`)} onClick={(event) => event.stopPropagation()} className="rel">
           {target.title}
@@ -53,7 +54,7 @@ export const FieldDisplay = ({ field, value, relations }: { field: FieldDefiniti
       );
     }
     case 'boolean':
-      return <span>{value ? 'はい' : 'いいえ'}</span>;
+      return <span>{value ? t('はい') : t('いいえ')}</span>;
     case 'url':
       return (
         <a href={String(value)} target="_blank" rel="noreferrer noopener" className="link" onClick={(event) => event.stopPropagation()}>
@@ -85,7 +86,7 @@ const RelationPicker = ({ field, value, onChange, autoFocus }: { field: FieldDef
   const list = useQuery({ queryKey: [workspaceId, 'records', objectKey, 'picker'], queryFn: () => api<RecordList>(`/w/${workspaceId}/records/${objectKey}`) });
   return (
     <select className="select" autoFocus={autoFocus} value={(value as string) ?? ''} onChange={(event) => onChange(event.target.value || null)}>
-      <option value="">（なし）</option>
+      <option value="">{t('（なし）')}</option>
       {list.data?.records.map((record) => (
         <option key={record.id} value={record.id}>
           {identifierOf(object, record)} {titleOf(object, record)}
@@ -107,7 +108,7 @@ export const FieldEditor = ({ field, value, onChange, onDone, autoFocus = true }
       if (isArtField(field)) return <KindPicker field={field} value={value} onChange={commit} />;
       return (
         <select className="select" autoFocus={autoFocus} value={(value as string) ?? ''} onChange={(event) => commit(event.target.value || null)} onBlur={onDone}>
-          <option value="">（なし）</option>
+          <option value="">{t('（なし）')}</option>
           {field.config.options?.map((option) => (
             <option key={option.value} value={option.value}>{option.label}</option>
           ))}
@@ -132,14 +133,14 @@ export const FieldEditor = ({ field, value, onChange, onDone, autoFocus = true }
               {option.label}
             </label>
           ))}
-          <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-end' }} onClick={onDone}>閉じる</button>
+          <button type="button" className="btn btn-ghost" style={{ alignSelf: 'flex-end' }} onClick={onDone}>{t('閉じる')}</button>
         </div>
       );
     }
     case 'user':
       return (
         <select className="select" autoFocus={autoFocus} value={(value as string) ?? ''} onChange={(event) => commit(event.target.value || null)} onBlur={onDone}>
-          <option value="">（なし）</option>
+          <option value="">{t('（なし）')}</option>
           {members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
         </select>
       );

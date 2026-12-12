@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { locale, t } from './i18n';
 
 // グラフの部品。線は 2px、格子は 1px の薄い灰、今の期間は紫、比べる期間は灰。
 export const SERIES = { current: '#7c6cf7', previous: '#a3acba' };
@@ -25,7 +26,7 @@ const niceMax = (value: number) => {
   return step * power;
 };
 
-export const formatNumber = (value: number) => new Intl.NumberFormat('ja-JP', { notation: value >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value);
+export const formatNumber = (value: number) => new Intl.NumberFormat(locale(), { notation: value >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value);
 
 // 1 本目（今の期間）は下を薄く塗って終わりに点、2 本目からは点線（cve.reflex-hs.jp のグラフに合わせる）
 type LineSeries = { name: string; values: (number | null)[]; color: string };
@@ -67,7 +68,7 @@ export const LineChart = ({ labels, series, height = 160, formatLabel = (label) 
   return (
     <div ref={ref} className="chart" style={{ height }}>
       {width > 0 && (
-        <svg width={width} height={height} onPointerMove={onMove} onPointerLeave={() => setHover(null)} role="img" aria-label={series.map((item) => item.name).join('・')}>
+        <svg width={width} height={height} onPointerMove={onMove} onPointerLeave={() => setHover(null)} role="img" aria-label={series.map((item) => item.name).join(t('・'))}>
           <line x1={padding.left} x2={width - padding.right} y1={y(0)} y2={y(0)} stroke={GRID} />
           <defs>
             <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
@@ -155,7 +156,7 @@ export const BarList = ({ rows, color = SERIES.current }: { rows: { key: string;
 
 // 前の期間との差。上がって良いか悪いかで色を変える
 export const Delta = ({ current, previous, upIsGood = true }: { current: number; previous: number; upIsGood?: boolean }) => {
-  if (previous === 0) return <span className="delta">{current === 0 ? '±0' : '新しく'}</span>;
+  if (previous === 0) return <span className="delta">{current === 0 ? '±0' : t('新しく')}</span>;
   const change = (current - previous) / previous;
   const good = change === 0 ? null : change > 0 === upIsGood;
   return (

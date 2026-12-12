@@ -8,6 +8,7 @@
     "build": "esbuild src/index.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/index.js && cp -R src/migrations dist/",
     "db:migrate": "tsx --env-file=../../.env src/migrate.ts",
     "db:seed": "tsx --env-file=../../.env src/seed.ts",
+    "db:seed:en": "tsx --env-file=../../.env src/seedEn.ts",
     "typecheck": "tsc --noEmit -p .",
     "test": "node --test --import tsx 'src/**/*.test.ts'",
     "db:seed:history": "tsx --env-file=../../.env src/seedHistory.ts"

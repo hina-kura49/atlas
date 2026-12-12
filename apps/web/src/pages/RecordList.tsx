@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, ApiError, type RecordList as RecordListData, type RecordRow, type RelationTitle } from '../api';
 import { useObject, useWorkspace } from '../context';
+import { t } from '../i18n';
 import { ProgressCell, useProjectProgress } from '../projects';
 import { FieldDisplay, FieldEditor, isArtField, KindPicker } from '../fields';
 import { Avatar, deviceArt, Dialog, Empty, identifierOf, OBJECT_ART, optionOf, Popover, PriorityIcon, shortDate, StatusIcon, titleOf, useToast } from '../ui';
@@ -88,18 +89,18 @@ export const CreateRecordDialog = ({ objectKey, initial = {}, onClose }: { objec
       onClose();
       navigate(path(`/o/${object.key}/${created.id}`));
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : '作れませんでした');
+      setError(caught instanceof ApiError ? caught.message : t('作れませんでした'));
     }
   };
   return (
     <Dialog
-      title={`${object.labelSingular}を作る`}
+      title={t('{object}を作る', { object: object.labelSingular })}
       onClose={onClose}
       wide={Boolean(artField)}
       footer={
         <>
-          <button className="btn" onClick={onClose}>やめる</button>
-          <button className="btn btn-primary" onClick={() => void submit()}>作る</button>
+          <button className="btn" onClick={onClose}>{t('やめる')}</button>
+          <button className="btn btn-primary" onClick={() => void submit()}>{t('作る')}</button>
         </>
       }
     >
@@ -129,9 +130,9 @@ export const CreateRecordDialog = ({ objectKey, initial = {}, onClose }: { objec
 
 const valueLabel = (field: FieldDefinition, filter: ViewFilter, members: { id: string; name: string }[]): string => {
   const values = Array.isArray(filter.value) ? filter.value : [filter.value];
-  if (field.type === 'select' || field.type === 'multiSelect') return values.map((value) => optionOf(field.config.options, value)?.label ?? String(value)).join('・');
-  if (field.type === 'user') return values.map((value) => members.find((member) => member.id === value)?.name ?? '?').join('・');
-  return values.join('・');
+  if (field.type === 'select' || field.type === 'multiSelect') return values.map((value) => optionOf(field.config.options, value)?.label ?? String(value)).join(t('・'));
+  if (field.type === 'user') return values.map((value) => members.find((member) => member.id === value)?.name ?? '?').join(t('・'));
+  return values.join(t('・'));
 };
 
 const FilterPill = ({ field, filter, onChange, onRemove }: { field: FieldDefinition; filter: ViewFilter | undefined; onChange: (filter: ViewFilter) => void; onRemove: () => void }) => {
@@ -144,13 +145,13 @@ const FilterPill = ({ field, filter, onChange, onRemove }: { field: FieldDefinit
         <button className={`filter-pill ${filter ? 'on' : ''}`} onClick={toggle}>
           {filter ? <X onClick={(event) => { event.stopPropagation(); onRemove(); }} /> : <Plus />}
           {field.label}
-          {filter && <span className="value">{['isEmpty', 'isNotEmpty'].includes(filter.op) ? FILTER_OP_LABELS[filter.op].replace('が', '') : `| ${valueLabel(field, filter, members)}`}</span>}
+          {filter && <span className="value">{['isEmpty', 'isNotEmpty'].includes(filter.op) ? (filter.op === 'isEmpty' ? t('空') : t('空でない')) : `| ${valueLabel(field, filter, members)}`}</span>}
         </button>
       )}
     >
       {() => (
         <>
-          <h4>{field.label}で絞る</h4>
+          <h4>{t('{field}で絞る', { field: field.label })}</h4>
           {choices ? (
             choices.map((choice) => (
               <label key={choice.value} className="check-row">
@@ -172,8 +173,8 @@ const FilterPill = ({ field, filter, onChange, onRemove }: { field: FieldDefinit
             <TextFilter field={field} filter={filter} onChange={onChange} />
           )}
           <div className="row" style={{ marginTop: 8 }}>
-            <button className="link" onClick={() => onChange({ field: field.key, op: 'isEmpty' })}>空のもの</button>
-            <button className="link" onClick={() => onChange({ field: field.key, op: 'isNotEmpty' })}>空でないもの</button>
+            <button className="link" onClick={() => onChange({ field: field.key, op: 'isEmpty' })}>{t('空のもの')}</button>
+            <button className="link" onClick={() => onChange({ field: field.key, op: 'isNotEmpty' })}>{t('空でないもの')}</button>
           </div>
         </>
       )}
@@ -188,10 +189,10 @@ const TextFilter = ({ field, filter, onChange }: { field: FieldDefinition; filte
   return (
     <form className="stack" onSubmit={(event) => { event.preventDefault(); onChange({ field: field.key, op, value: field.type === 'number' ? Number(value) : value }); }}>
       <select className="select" value={op} onChange={(event) => setOp(event.target.value as ViewFilter['op'])}>
-        {ops.map((candidate) => <option key={candidate} value={candidate}>{FILTER_OP_LABELS[candidate]}</option>)}
+        {ops.map((candidate) => <option key={candidate} value={candidate}>{t(FILTER_OP_LABELS[candidate])}</option>)}
       </select>
       <input className="input" type={field.type === 'date' ? 'date' : field.type === 'number' ? 'number' : 'text'} value={value} onChange={(event) => setValue(event.target.value)} autoFocus />
-      <button className="btn btn-primary">当てる</button>
+      <button className="btn btn-primary">{t('当てる')}</button>
     </form>
   );
 };
@@ -238,8 +239,8 @@ const RecordTable = ({ object, records, relations, config, onSort, onOpen }: { o
                 {field.label} {sortOf(field.key) && (sortOf(field.key)!.direction === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}
               </th>
             ))}
-            {isProject && <th style={{ width: 150 }}>進み具合</th>}
-            <th style={{ width: 76, textAlign: 'right' }}>更新</th>
+            {isProject && <th style={{ width: 150 }}>{t('進み具合')}</th>}
+            <th style={{ width: 76, textAlign: 'right' }}>{t('更新')}</th>
           </tr>
         </thead>
         <tbody>
@@ -255,7 +256,7 @@ const RecordTable = ({ object, records, relations, config, onSort, onOpen }: { o
                   record={record}
                   relations={relations}
                   editable={canEdit}
-                  onSave={(value) => update.mutate({ id: record.id, data: { [field.key]: value } }, { onError: (error) => toast.show(error instanceof ApiError ? error.message : '保存できませんでした') })}
+                  onSave={(value) => update.mutate({ id: record.id, data: { [field.key]: value } }, { onError: (error) => toast.show(error instanceof ApiError ? error.message : t('保存できませんでした')) })}
                 />
               ))}
               {isProject && <td><ProgressCell progress={progressOf(record.id)} /></td>}
@@ -264,7 +265,7 @@ const RecordTable = ({ object, records, relations, config, onSort, onOpen }: { o
           ))}
         </tbody>
       </table>
-      <div className="table-foot">{records.length} 件</div>
+      <div className="table-foot">{t('{count} 件', { count: records.length })}</div>
       {toast.node}
     </div>
   );
@@ -310,7 +311,7 @@ export const LinearBoard = ({ object, records, relations, groupKey, display, onO
   const groupField = object.fields.find((field) => field.key === groupKey);
   if (!groupField) return null;
   const options = groupField.config.options ?? [];
-  const columns = [...options.map((option) => ({ key: option.value, label: option.label })), { key: '', label: '未設定' }];
+  const columns = [...options.map((option) => ({ key: option.value, label: option.label })), { key: '', label: t('未設定') }];
   const shown = (key: string) => display.cardFields.includes(key);
   const userField = object.fields.find((field) => field.type === 'user' && shown(field.key));
   const metaFields = display.cardFields
@@ -338,7 +339,7 @@ export const LinearBoard = ({ object, records, relations, groupKey, display, onO
             <div className="lb-head">
               {isArtField(groupField) ? <img src={deviceArt(column.key)} alt="" width={20} height={18} style={{ objectFit: 'contain' }} /> : <StatusIcon options={options} value={column.key} />}
               {column.label} <span className="count">{items.length}</span>
-              {canEdit && <button className="add" title="足す" onClick={() => onCreate({ [groupField.key]: column.key || null })}><Plus size={14} /></button>}
+              {canEdit && <button className="add" title={t('足す')} onClick={() => onCreate({ [groupField.key]: column.key || null })}><Plus size={14} /></button>}
             </div>
             {items.map((record) => {
               const member = userField ? members.find((candidate) => candidate.id === record.data[userField.key]) : undefined;
@@ -409,7 +410,7 @@ export const RecordListPage = () => {
   }, [searchParams, setSearchParams, canEdit]);
   const records = useRecords(objectKey, { filters: config?.filters, sorts: config?.sorts, q: search });
 
-  if (!object || !config) return <div className="page">見つかりません</div>;
+  if (!object || !config) return <div className="page">{t('見つかりません')}</div>;
   const save = (next: Stored) => {
     setDraft({ key: objectKey, ...next });
     localStorage.setItem(storageKey(workspaceId, objectKey), JSON.stringify(next));
@@ -447,7 +448,7 @@ export const RecordListPage = () => {
       <div className="page-head">
         <h1 className="page-title">{object.labelPlural}</h1>
         <div className="actions">
-          {canEdit && <button className="btn btn-primary" onClick={() => setCreating({})}><Plus /> {object.labelSingular}を作る</button>}
+          {canEdit && <button className="btn btn-primary" onClick={() => setCreating({})}><Plus /> {t('{object}を作る', { object: object.labelSingular })}</button>}
         </div>
       </div>
 
@@ -458,59 +459,59 @@ export const RecordListPage = () => {
         {extraFilterFields.map((field) => (
           <FilterPill key={field.key} field={field} filter={config.filters.find((filter) => filter.field === field.key)} onChange={(filter) => setFilter(field.key, filter)} onRemove={() => setFilter(field.key, null)} />
         ))}
-        <Popover trigger={(toggle) => <button className="filter-pill" onClick={toggle}><Plus /> ほかの項目</button>}>
+        <Popover trigger={(toggle) => <button className="filter-pill" onClick={toggle}><Plus /> {t('ほかの項目')}</button>}>
           {(close) => (
             <>
-              <h4>絞り込む項目</h4>
+              <h4>{t('絞り込む項目')}</h4>
               {object.fields.filter((field) => !pillFields.includes(field)).map((field) => (
                 <div key={field.key} className="check-row" onClick={() => { setFilter(field.key, { field: field.key, op: 'isNotEmpty' }); close(); }}>{field.label}</div>
               ))}
             </>
           )}
         </Popover>
-        <input className="input search-input" placeholder="題名で探す" value={search} onChange={(event) => setSearch(event.target.value)} />
+        <input className="input search-input" placeholder={t('題名で探す')} value={search} onChange={(event) => setSearch(event.target.value)} />
         <span className="grow" />
-        <div className="segmented view-switch" role="group" aria-label="表示の形">
-          <button className={type === 'table' ? 'active' : ''} aria-pressed={type === 'table'} onClick={() => change({}, 'table')}><Table2 /> 表</button>
-          {groupKey && <button className={type === 'board' ? 'active' : ''} aria-pressed={type === 'board'} onClick={() => change({}, 'board')}><Columns3 /> ボード</button>}
+        <div className="segmented view-switch" role="group" aria-label={t('表示の形')}>
+          <button className={type === 'table' ? 'active' : ''} aria-pressed={type === 'table'} onClick={() => change({}, 'table')}><Table2 /> {t('表')}</button>
+          {groupKey && <button className={type === 'board' ? 'active' : ''} aria-pressed={type === 'board'} onClick={() => change({}, 'board')}><Columns3 /> {t('ボード')}</button>}
         </div>
         <Popover
           align="right"
-          trigger={(toggle) => <button className="btn" onClick={toggle}><SlidersHorizontal /> 表示</button>}
+          trigger={(toggle) => <button className="btn" onClick={toggle}><SlidersHorizontal /> {t('表示')}</button>}
         >
           {() => (
             <div className="display-menu">
               <div className="display-tabs">
-                <button className={type === 'table' ? 'active' : ''} onClick={() => change({}, 'table')}><Table2 size={16} /> 表</button>
-                <button className={type === 'board' ? 'active' : ''} disabled={!groupKey} onClick={() => change({}, 'board')}><Columns3 size={16} /> ボード</button>
+                <button className={type === 'table' ? 'active' : ''} onClick={() => change({}, 'table')}><Table2 size={16} /> {t('表')}</button>
+                <button className={type === 'board' ? 'active' : ''} disabled={!groupKey} onClick={() => change({}, 'board')}><Columns3 size={16} /> {t('ボード')}</button>
               </div>
               {type === 'board' && (
                 <div className="display-row">
-                  <span>まとめ方</span>
+                  <span>{t('まとめ方')}</span>
                   <select className="select" value={groupKey ?? ''} onChange={(event) => change({ groupField: event.target.value })}>
                     {groupable.map((field) => <option key={field.key} value={field.key}>{field.label}</option>)}
                   </select>
                 </div>
               )}
               <div className="display-row">
-                <span>並び順</span>
+                <span>{t('並び順')}</span>
                 <div className="row" style={{ gap: 4 }}>
                   <select className="select" value={order?.field ?? ''} onChange={(event) => change({ sorts: event.target.value ? [{ field: event.target.value, direction: order?.direction ?? 'asc' }] : [] })}>
-                    <option value="">更新した順</option>
+                    <option value="">{t('更新した順')}</option>
                     {sortable.map((field) => <option key={field.key} value={field.key}>{field.label}</option>)}
                   </select>
-                  <button className="btn icon-btn" title={order?.direction === 'desc' ? '大きい順' : '小さい順'} disabled={!order} onClick={() => order && change({ sorts: [{ field: order.field, direction: order.direction === 'asc' ? 'desc' : 'asc' }] })}>
+                  <button className="btn icon-btn" title={order?.direction === 'desc' ? t('大きい順') : t('小さい順')} disabled={!order} onClick={() => order && change({ sorts: [{ field: order.field, direction: order.direction === 'asc' ? 'desc' : 'asc' }] })}>
                     {order?.direction === 'desc' ? <ArrowDown /> : <ArrowUp />}
                   </button>
                 </div>
               </div>
               {type === 'board' && (
                 <label className="display-row toggle">
-                  <span>空の列を出す</span>
+                  <span>{t('空の列を出す')}</span>
                   <input type="checkbox" checked={display.showEmpty} onChange={(event) => changeDisplay({ showEmpty: event.target.checked })} />
                 </label>
               )}
-              <div className="display-section">{type === 'board' ? 'カードに出す項目' : '表に出す項目'}</div>
+              <div className="display-section">{type === 'board' ? t('カードに出す項目') : t('表に出す項目')}</div>
               <div className="display-chips">
                 {type === 'board' && (
                   <button className={shownKeys.includes('id') ? 'on' : ''} onClick={() => toggleShown('id')}>ID</button>
@@ -520,7 +521,7 @@ export const RecordListPage = () => {
                 ))}
               </div>
               <div className="display-foot">
-                <button className="link" onClick={reset}>最初の形に戻す</button>
+                <button className="link" onClick={reset}>{t('最初の形に戻す')}</button>
               </div>
             </div>
           )}
@@ -528,8 +529,8 @@ export const RecordListPage = () => {
       </div>
 
       {records.data && list.length === 0 ? (
-        <Empty image={search || config.filters.length ? '/reflex/security/scan.svg' : OBJECT_ART[object.key] ?? '/reflex/boards/pcb.svg'} title={search || config.filters.length ? '当てはまるものがありません' : `${object.labelSingular}はまだありません`}>
-          {!search && !config.filters.length && canEdit && <button className="btn btn-primary" onClick={() => setCreating({})}><Plus /> 最初の{object.labelSingular}を作る</button>}
+        <Empty image={search || config.filters.length ? '/reflex/security/scan.svg' : OBJECT_ART[object.key] ?? '/reflex/boards/pcb.svg'} title={search || config.filters.length ? t('当てはまるものがありません') : t('{object}はまだありません', { object: object.labelSingular })}>
+          {!search && !config.filters.length && canEdit && <button className="btn btn-primary" onClick={() => setCreating({})}><Plus /> {t('最初の{object}を作る', { object: object.labelSingular })}</button>}
         </Empty>
       ) : type === 'board' && groupKey ? (
         <LinearBoard object={object} records={list} relations={relations} groupKey={groupKey} display={display} onOpen={open} onCreate={setCreating} />

@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router';
 import { api, ApiError, type RecordList } from '../api';
 import { useWorkspace } from '../context';
+import { t } from '../i18n';
 import { Avatar, Dialog, identifierOf, objectIcon, Popover, titleOf, WorkspaceMark } from '../ui';
 import { ProgressRing, useProjectProgress } from '../projects';
 import { CreateRecordDialog, useRecords } from './RecordList';
@@ -24,25 +25,25 @@ const CommandPalette = ({ onClose, onCreate }: { onClose: () => void; onCreate: 
   };
   return (
     <div className="palette-overlay" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <Command label="探す" onKeyDown={(event) => event.key === 'Escape' && onClose()} loop>
-        <Command.Input autoFocus placeholder="記録・画面を探す、作る…" />
+      <Command label={t('探す')} onKeyDown={(event) => event.key === 'Escape' && onClose()} loop>
+        <Command.Input autoFocus placeholder={t('記録・画面を探す、作る…')} />
         <Command.List>
-          <Command.Empty>見つかりません</Command.Empty>
-          <Command.Group heading="作る">
+          <Command.Empty>{t('見つかりません@@search')}</Command.Empty>
+          <Command.Group heading={t('作る')}>
             {objects.map((object) => (
               <Command.Item key={`new-${object.key}`} onSelect={() => { onClose(); onCreate(object.key); }}>
-                <Plus /> {object.labelSingular}を作る
+                <Plus /> {t('{label}を作る', { label: object.labelSingular })}
               </Command.Item>
             ))}
           </Command.Group>
-          <Command.Group heading="移動">
-            <Command.Item onSelect={() => go(path(''))}><House /> ホーム</Command.Item>
+          <Command.Group heading={t('移動')}>
+            <Command.Item onSelect={() => go(path(''))}><House /> {t('ホーム')}</Command.Item>
             {objects.map((object) => {
               const Icon = objectIcon(object);
               return <Command.Item key={`go-${object.key}`} onSelect={() => go(path(`/o/${object.key}`))}><Icon /> {object.labelPlural}</Command.Item>;
             })}
-            <Command.Item onSelect={() => go(path('/automations'))}><Workflow /> 自動化</Command.Item>
-            <Command.Item onSelect={() => go(path('/settings'))}><Settings /> 設定</Command.Item>
+            <Command.Item onSelect={() => go(path('/automations'))}><Workflow /> {t('自動化')}</Command.Item>
+            <Command.Item onSelect={() => go(path('/settings'))}><Settings /> {t('設定')}</Command.Item>
           </Command.Group>
           {objects.map((object, index) => {
             const Icon = objectIcon(object);
@@ -68,6 +69,9 @@ const CommandPalette = ({ onClose, onCreate }: { onClose: () => void; onCreate: 
 
 const ROLE_LABEL: Record<string, string> = { owner: '所有者', admin: '管理者', member: 'メンバー', viewer: '閲覧のみ' };
 
+// 役割の名前は描くときに t() で訳す
+const roleLabel = (role: string): string => (ROLE_LABEL[role] ? t(ROLE_LABEL[role]) : '');
+
 // Linear のようなワークスペースの切り替え。ここから新しく作れる
 const WorkspaceSwitcher = () => {
   const { workspaceId, me, role } = useWorkspace();
@@ -89,7 +93,7 @@ const WorkspaceSwitcher = () => {
       setName('');
       navigate(`/w/${result.workspaceId}?welcome=1`);
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : '作れませんでした');
+      setError(caught instanceof ApiError ? caught.message : t('作れませんでした'));
     } finally {
       setBusy(false);
     }
@@ -98,11 +102,11 @@ const WorkspaceSwitcher = () => {
     <>
       <Popover
         trigger={(toggle, open) => (
-          <button className={`account ${open ? 'open' : ''}`} onClick={toggle} aria-label="ワークスペースを切り替える">
+          <button className={`account ${open ? 'open' : ''}`} onClick={toggle} aria-label={t('ワークスペースを切り替える')}>
             <WorkspaceMark workspace={workspace} />
             <span className="account-text">
               <span className="account-name">{workspace?.name}</span>
-              <span className="account-role">{ROLE_LABEL[role]}</span>
+              <span className="account-role">{roleLabel(role)}</span>
             </span>
             <ChevronDown size={14} className="account-chevron" />
           </button>
@@ -115,26 +119,26 @@ const WorkspaceSwitcher = () => {
               <button key={candidate.id} className="ws-menu-item" onClick={() => { close(); navigate(`/w/${candidate.id}`); }}>
                 <WorkspaceMark workspace={candidate} size={20} />
                 <span className="ws-menu-name">{candidate.name}</span>
-                <span className="ws-menu-role">{ROLE_LABEL[candidate.role]}</span>
+                <span className="ws-menu-role">{roleLabel(candidate.role)}</span>
                 {candidate.id === workspaceId && <Check size={14} className="ws-menu-check" />}
               </button>
             ))}
             <div className="ws-menu-sep" />
-            <button className="ws-menu-item" onClick={() => { close(); navigate(`/w/${workspaceId}/settings?tab=workspace`); }}><Settings size={16} /> ワークスペースの設定</button>
-            <button className="ws-menu-item" onClick={() => { close(); setCreating(true); }}><Plus size={16} /> ワークスペースを作る</button>
+            <button className="ws-menu-item" onClick={() => { close(); navigate(`/w/${workspaceId}/settings?tab=workspace`); }}><Settings size={16} /> {t('ワークスペースの設定')}</button>
+            <button className="ws-menu-item" onClick={() => { close(); setCreating(true); }}><Plus size={16} /> {t('ワークスペースを作る')}</button>
           </div>
         )}
       </Popover>
       {creating && (
         <Dialog
-          title="ワークスペースを作る"
+          title={t('ワークスペースを作る')}
           onClose={() => setCreating(false)}
-          footer={<><button className="btn" onClick={() => setCreating(false)}>やめる</button><button className="btn btn-primary" form="new-workspace" disabled={busy || !name.trim()}>作る</button></>}
+          footer={<><button className="btn" onClick={() => setCreating(false)}>{t('やめる')}</button><button className="btn btn-primary" form="new-workspace" disabled={busy || !name.trim()}>{t('作る')}</button></>}
         >
           <form id="new-workspace" onSubmit={create}>
-            <p className="muted" style={{ marginBottom: 12 }}>チームや会社、お客さんごとに分けて使えます。案件・所見・メンバー・自動化は、ワークスペースごとに別々です。</p>
-            <label className="label" htmlFor="workspace-name">名前</label>
-            <input id="workspace-name" className="input" autoFocus maxLength={80} placeholder="例: Reflex 診断チーム" value={name} onChange={(event) => setName(event.target.value)} />
+            <p className="muted" style={{ marginBottom: 12 }}>{t('チームや会社、お客さんごとに分けて使えます。案件・所見・メンバー・自動化は、ワークスペースごとに別々です。')}</p>
+            <label className="label" htmlFor="workspace-name">{t('名前')}</label>
+            <input id="workspace-name" className="input" autoFocus maxLength={80} placeholder={t('例: Reflex 診断チーム')} value={name} onChange={(event) => setName(event.target.value)} />
             {error && <div className="error" style={{ marginTop: 10 }}>{error}</div>}
           </form>
         </Dialog>
@@ -184,7 +188,7 @@ export const Shell = () => {
             <span>Reflex Atlas</span>
           </div>
           <WorkspaceSwitcher />
-          <NavLink end to={path('')} className="nav-item"><House /> ホーム</NavLink>
+          <NavLink end to={path('')} className="nav-item"><House /> {t('ホーム')}</NavLink>
           {objects.map((object) => {
             const Icon = objectIcon(object);
             return <NavLink key={object.key} to={path(`/o/${object.key}`)} className="nav-item"><Icon /> {object.labelPlural}</NavLink>;
@@ -192,7 +196,7 @@ export const Shell = () => {
 
           {projects.length > 0 && (
             <>
-              <div className="nav-section">進行中の案件</div>
+              <div className="nav-section">{t('進行中の案件')}</div>
               {projects.map((project) => (
                 <NavLink key={project.id} to={path(`/o/project/${project.id}`)} className="nav-item nav-project">
                   <ProgressRing progress={progressOf(project.id)} />
@@ -202,23 +206,23 @@ export const Shell = () => {
             </>
           )}
 
-          <div className="nav-section">自動化</div>
-          <NavLink to={path('/automations')} className="nav-item"><Workflow /> 自動化</NavLink>
+          <div className="nav-section">{t('自動化')}</div>
+          <NavLink to={path('/automations')} className="nav-item"><Workflow /> {t('自動化')}</NavLink>
 
           <div className="sidebar-foot">
-            <NavLink to={path('/settings')} className="nav-item"><Settings /> 設定</NavLink>
+            <NavLink to={path('/settings')} className="nav-item"><Settings /> {t('設定')}</NavLink>
             <NavLink to={path('/account')} className="nav-item nav-me"><Avatar member={me.user} size={18} /> <span className="nav-me-name">{me.user.name}</span></NavLink>
-            <button className="nav-item" onClick={logout}><LogOut /> ログアウト</button>
+            <button className="nav-item" onClick={logout}><LogOut /> {t('ログアウト')}</button>
           </div>
         </aside>
         <main className="main">
           <div className="topbar">
             <button className="search" onClick={() => setPaletteOpen(true)}>
-              <Search size={16} /> <span>探す</span> <kbd>⌘K</kbd>
+              <Search size={16} /> <span>{t('探す')}</span> <kbd>⌘K</kbd>
             </button>
             <span className="spacer" />
-            <button className="top-icon" title="設定" onClick={() => navigate(path('/settings'))}><Settings size={18} /></button>
-            <button className="top-plus" title="作る（C）" onClick={() => setCreating(objectKey ?? 'task')}><Plus size={16} /></button>
+            <button className="top-icon" title={t('設定')} onClick={() => navigate(path('/settings'))}><Settings size={18} /></button>
+            <button className="top-plus" title={t('作る（C）')} onClick={() => setCreating(objectKey ?? 'task')}><Plus size={16} /></button>
           </div>
           <div className="content">
             <Outlet />

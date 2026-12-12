@@ -70,7 +70,7 @@ const typed = (field: FieldDefinition, value: unknown): unknown => {
 // 絞り込みを SQL にする。項目のキーは定義と照合し、値はすべて引数として渡す。
 const filterSql = (object: ObjectDefinition, filter: ViewFilter) => {
   const field = object.fields.find((candidate) => candidate.key === filter.field);
-  if (!field) throw new HttpError(400, `項目「${filter.field}」はありません`);
+  if (!field) throw new HttpError(400, '項目「{key}」はありません', { key: filter.field });
   const key = field.key;
   const text = sql`(data->>${key})`;
   const empty = sql`(data->${key} is null or data->${key} = 'null'::jsonb or data->>${key} = '' or data->${key} = '[]'::jsonb)`;
@@ -102,7 +102,7 @@ const filterSql = (object: ObjectDefinition, filter: ViewFilter) => {
 // select の項目は、選択肢の並び（深刻度なら Critical が先）で並べる
 const sortSql = (object: ObjectDefinition, sort: ViewSort) => {
   const field = object.fields.find((candidate) => candidate.key === sort.field);
-  if (!field) throw new HttpError(400, `項目「${sort.field}」はありません`);
+  if (!field) throw new HttpError(400, '項目「{key}」はありません', { key: sort.field });
   const direction = sort.direction === 'asc' ? sql`asc` : sql`desc`;
   if (field.type === 'number') return sql`(data->>${field.key})::numeric ${direction} nulls last`;
   if (field.type === 'select') {
@@ -223,7 +223,7 @@ export const recordRoutes = async (app: FastifyInstance): Promise<void> => {
     });
     try {
       await pipeline(part.file, meter, createWriteStream(temporaryPath));
-      if (part.file.truncated) throw new HttpError(413, `ファイルは ${Math.floor(env.maxUploadBytes / 1024 / 1024)}MB までです`);
+      if (part.file.truncated) throw new HttpError(413, 'ファイルは {size}MB までです', { size: Math.floor(env.maxUploadBytes / 1024 / 1024) });
       await rename(temporaryPath, finalPath);
     } catch (error) {
       await rm(temporaryPath, { force: true });

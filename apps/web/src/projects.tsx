@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { RecordRow } from './api';
 import { api, type RecordList } from './api';
 import { useWorkspace } from './context';
+import { t } from './i18n';
 
 // 案件ごとの進み具合（Linear のプロジェクトのように）。作業の完了の割合と、対応中の所見の数
 export type Progress = { done: number; total: number; openFindings: number; urgentFindings: number };
@@ -66,17 +67,17 @@ export const ProjectSummary = ({ project }: { project: RecordRow }) => {
     <div className="project-summary">
       <div className="project-summary-bar">
         <div className="row" style={{ justifyContent: 'space-between' }}>
-          <span className="subdued">作業の進み具合</span>
-          <span className="tabular"><b>{percent}%</b> <span className="subdued">{progress.done}/{progress.total} 完了</span></span>
+          <span className="subdued">{t('作業の進み具合')}</span>
+          <span className="tabular"><b>{percent}%</b> <span className="subdued">{t('{done}/{total} 完了', { done: progress.done, total: progress.total })}</span></span>
         </div>
         <div className="progress-track"><span style={{ width: `${percent}%` }} /></div>
       </div>
-      <div className="project-summary-stat"><span className="subdued">対応中の所見</span><b className="tabular">{progress.openFindings}</b></div>
-      <div className="project-summary-stat"><span className="subdued">Critical・High</span><b className="tabular">{progress.urgentFindings}</b></div>
+      <div className="project-summary-stat"><span className="subdued">{t('対応中の所見')}</span><b className="tabular">{progress.openFindings}</b></div>
+      <div className="project-summary-stat"><span className="subdued">{t('Critical・High')}</span><b className="tabular">{progress.urgentFindings}</b></div>
       <div className="project-summary-stat">
-        <span className="subdued">期間</span>
+        <span className="subdued">{t('期間')}</span>
         <b className="tabular">{start ?? '—'} 〜 {end ?? '—'}</b>
-        {left !== null && <span className={`subdued ${left < 0 ? 'overdue' : ''}`}>{left < 0 ? `${-left} 日過ぎた` : `あと ${left} 日`}</span>}
+        {left !== null && <span className={`subdued ${left < 0 ? 'overdue' : ''}`}>{left < 0 ? t('{days} 日過ぎた', { days: -left }) : t('あと {days} 日', { days: left })}</span>}
       </div>
     </div>
   );

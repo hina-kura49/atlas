@@ -69,18 +69,18 @@ export const validateRecordData = async (
   const fieldsByKey = new Map(object.fields.map((field) => [field.key, field]));
 
   for (const key of Object.keys(input)) {
-    if (!fieldsByKey.has(key)) throw new HttpError(400, `項目「${key}」はありません`);
+    if (!fieldsByKey.has(key)) throw new HttpError(400, '項目「{key}」はありません', { key });
   }
 
   for (const field of object.fields) {
     const present = Object.hasOwn(input, field.key);
     if (!present) {
-      if (mode === 'create' && field.required) throw new HttpError(400, `「${field.label}」は必須です`);
+      if (mode === 'create' && field.required) throw new HttpError(400, '「{label}」は必須です', { label: field.label });
       continue;
     }
     const value = input[field.key];
     if (isEmpty(value)) {
-      if (field.required) throw new HttpError(400, `「${field.label}」は必須です`);
+      if (field.required) throw new HttpError(400, '「{label}」は必須です', { label: field.label });
       output[field.key] = null;
       continue;
     }
@@ -90,7 +90,7 @@ export const validateRecordData = async (
 };
 
 const fail = (field: FieldDefinition): never => {
-  throw new HttpError(400, `「${field.label}」の値が正しくありません`);
+  throw new HttpError(400, '「{label}」の値が正しくありません', { label: field.label });
 };
 
 const coerce = async (db: Queryable, workspaceId: string, field: FieldDefinition, value: unknown): Promise<unknown> => {

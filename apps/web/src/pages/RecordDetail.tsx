@@ -5,6 +5,7 @@ import { useEffect, useState, type DragEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, ApiError, type RecordRow, type RelationTitle } from '../api';
 import { useObject, useWorkspace } from '../context';
+import { t } from '../i18n';
 import { FieldDisplay, isArtField, PropertyRow } from '../fields';
 import { Badge, deviceArt, Empty, fullDate, identifierOf, Md, optionOf, Popover, shortDate, titleOf, useToast } from '../ui';
 import { ProjectSummary } from '../projects';
@@ -29,20 +30,20 @@ const LongField = ({ field, value, editable, onSave }: { field: FieldDefinition;
     <div className="long-field">
       <h3>
         {field.label}
-        {editable && !editing && <button className="btn btn-ghost icon-btn" style={{ height: 22, width: 22 }} onClick={start} title="編集"><Pencil size={12} /></button>}
+        {editable && !editing && <button className="btn btn-ghost icon-btn" style={{ height: 22, width: 22 }} onClick={start} title={t('編集')}><Pencil size={12} /></button>}
       </h3>
       {editing ? (
         <div className="stack">
           <textarea className="textarea mono" autoFocus value={draft} onChange={(event) => setDraft(event.target.value)} />
           <div className="row">
-            <button className="btn btn-primary" onClick={() => { onSave(draft.trim() ? draft : null); setEditing(false); }}>保存</button>
-            <button className="btn" onClick={() => setEditing(false)}>やめる</button>
-            <span className="help">Markdown が使えます</span>
+            <button className="btn btn-primary" onClick={() => { onSave(draft.trim() ? draft : null); setEditing(false); }}>{t('保存')}</button>
+            <button className="btn" onClick={() => setEditing(false)}>{t('やめる')}</button>
+            <span className="help">{t('Markdown が使えます')}</span>
           </div>
         </div>
       ) : (
         <div className={`markdown ${editable ? 'editable' : ''}`} onClick={() => editable && !text && start()} onDoubleClick={() => editable && start()}>
-          {text ? <Md>{text}</Md> : <span className="placeholder">{editable ? 'クリックして書く…' : '—'}</span>}
+          {text ? <Md>{text}</Md> : <span className="placeholder">{editable ? t('クリックして書く…') : '—'}</span>}
         </div>
       )}
     </div>
@@ -52,11 +53,11 @@ const LongField = ({ field, value, editable, onSave }: { field: FieldDefinition;
 const describeEvent = (event: TimelineEvent, object: ObjectDefinition): string => {
   switch (event.type) {
     case 'record.created':
-      return `${object.labelSingular}を作成`;
+      return t('{object}を作成', { object: object.labelSingular });
     case 'record.updated':
-      return `${(event.payload.changed ?? []).map((key) => object.fields.find((field) => field.key === key)?.label ?? key).join('・')}を変更`;
+      return t('{fields}を変更', { fields: (event.payload.changed ?? []).map((key) => object.fields.find((field) => field.key === key)?.label ?? key).join(t('・')) });
     case 'file.uploaded':
-      return `「${String(event.payload.name ?? '')}」を添付`;
+      return t('「{name}」を添付', { name: String(event.payload.name ?? '') });
     default:
       return event.type;
   }
@@ -105,8 +106,8 @@ export const RecordDetailPage = () => {
   const update = useUpdateRecord(objectKey);
   const refresh = () => queryClient.invalidateQueries({ queryKey: [workspaceId] });
 
-  if (!object) return <div className="page">見つかりません</div>;
-  if (detail.isError) return <div className="page"><Empty image="/reflex/security/scan.svg" title="記録が見つかりません" /></div>;
+  if (!object) return <div className="page">{t('見つかりません')}</div>;
+  if (detail.isError) return <div className="page"><Empty image="/reflex/security/scan.svg" title={t('記録が見つかりません')} /></div>;
   if (!detail.data) return null;
   const { record, backlinks, relations } = detail.data;
   const longFields = object.fields.filter((field) => field.type === 'longText');
@@ -122,7 +123,7 @@ export const RecordDetailPage = () => {
     .filter((group) => group.records.length > 0);
   const manualAutomations = (automations.data ?? []).filter((automation) => automation.enabled && automation.trigger.type === 'manual' && automation.trigger.objectKey === object.key);
 
-  const save = (data: Record<string, unknown>) => update.mutate({ id: record.id, data }, { onError: (error) => toast.show(error instanceof ApiError ? error.message : '保存できませんでした') });
+  const save = (data: Record<string, unknown>) => update.mutate({ id: record.id, data }, { onError: (error) => toast.show(error instanceof ApiError ? error.message : t('保存できませんでした')) });
   const upload = async (files: FileList | null) => {
     for (const file of Array.from(files ?? [])) {
       const form = new FormData();
@@ -130,7 +131,7 @@ export const RecordDetailPage = () => {
       try {
         await api(`/w/${workspaceId}/files/${record.id}`, { form });
       } catch (error) {
-        toast.show(error instanceof ApiError ? error.message : '添付できませんでした');
+        toast.show(error instanceof ApiError ? error.message : t('添付できませんでした'));
       }
     }
     void refresh();
@@ -142,27 +143,27 @@ export const RecordDetailPage = () => {
     void refresh();
   };
   const remove = async () => {
-    if (!window.confirm(`${identifierOf(object, record)} を消しますか？（元に戻せません）`)) return;
+    if (!window.confirm(t('{id} を消しますか？（元に戻せません）', { id: identifierOf(object, record) }))) return;
     await api(`/w/${workspaceId}/records/${object.key}/${record.id}`, { method: 'DELETE' });
     await refresh();
     navigate(path(`/o/${object.key}`));
   };
   const runAutomation = async (automation: Automation) => {
     const result = await api<{ status: string; detail: string }>(`/w/${workspaceId}/automations/${automation.id}/run`, { body: { recordId: record.id } });
-    toast.show(`「${automation.name}」: ${result.status === 'succeeded' ? '完了' : result.status === 'skipped' ? '条件に合わず飛ばした' : '失敗'} ${result.detail}`);
+    toast.show(t('「{name}」: {status} {detail}', { name: automation.name, status: result.status === 'succeeded' ? t('完了') : result.status === 'skipped' ? t('条件に合わず飛ばした') : t('失敗'), detail: result.detail }));
     void refresh();
   };
 
-  const memberName = (id: string | null) => members.find((member) => member.id === id)?.name ?? '不明';
+  const memberName = (id: string | null) => members.find((member) => member.id === id)?.name ?? t('不明');
   const entries = [
     ...(timeline.data?.events ?? []).map((event) => ({ at: event.createdAt, kind: 'event' as const, event })),
     ...(timeline.data?.comments ?? []).map((item) => ({ at: item.createdAt, kind: 'comment' as const, comment: item })),
   ].sort((left, right) => right.at.localeCompare(left.at));
   const tabs: { key: Tab; label: string; count?: number }[] = [
-    { key: 'overview', label: '概要' },
-    { key: 'activity', label: '動き', count: timeline.data?.comments.length },
-    ...(object.key === 'task' ? [] : [{ key: 'tasks' as const, label: '作業', count: tasks.length }]),
-    { key: 'files', label: 'ファイル', count: timeline.data?.files.length },
+    { key: 'overview', label: t('概要') },
+    { key: 'activity', label: t('動き'), count: timeline.data?.comments.length },
+    ...(object.key === 'task' ? [] : [{ key: 'tasks' as const, label: t('作業'), count: tasks.length }]),
+    { key: 'files', label: t('ファイル'), count: timeline.data?.files.length },
   ];
 
   return (
@@ -174,7 +175,7 @@ export const RecordDetailPage = () => {
         <div className="device-hero">
           <img src={deviceArt(record.data.kind)} alt="" />
           <div className="device-meta">
-            <span className="device-kind">{optionOf(object.fields.find((field) => field.key === 'kind')?.config.options, record.data.kind)?.label ?? '種類が未設定'}</span>
+            <span className="device-kind">{optionOf(object.fields.find((field) => field.key === 'kind')?.config.options, record.data.kind)?.label ?? t('種類が未設定')}</span>
             <span className="muted">{[record.data.vendor, record.data.model].filter(Boolean).join(' ')}</span>
             {Boolean(record.data.firmwareVersion) && <span className="mono muted">firmware {String(record.data.firmwareVersion)}</span>}
           </div>
@@ -197,15 +198,15 @@ export const RecordDetailPage = () => {
           <div className="row" style={{ marginTop: 6 }}>
             {statusField && <Badge option={optionOf(statusField.config.options, record.data[statusField.key])} />}
             {leadField && <Badge option={optionOf(leadField.config.options, record.data[leadField.key])} />}
-            <span className="subdued" style={{ fontSize: 13 }}>更新 {fullDate(record.updatedAt)}</span>
+            <span className="subdued" style={{ fontSize: 13 }}>{t('更新 {date}', { date: fullDate(record.updatedAt) })}</span>
           </div>
         </div>
         <div className="actions">
           {canEdit && manualAutomations.length > 0 && (
-            <Popover align="right" trigger={(toggle) => <button className="btn" onClick={toggle}><Play /> 実行</button>}>
+            <Popover align="right" trigger={(toggle) => <button className="btn" onClick={toggle}><Play /> {t('実行')}</button>}>
               {(close) => (
                 <>
-                  <h4>自動化を実行</h4>
+                  <h4>{t('自動化を実行')}</h4>
                   {manualAutomations.map((automation) => (
                     <div key={automation.id} className="check-row" onClick={() => { close(); void runAutomation(automation); }}><Workflow size={14} /> {automation.name}</div>
                   ))}
@@ -213,7 +214,7 @@ export const RecordDetailPage = () => {
               )}
             </Popover>
           )}
-          {canEdit && <button className="btn btn-ghost icon-btn btn-danger" onClick={() => void remove()} title="消す"><Trash2 /></button>}
+          {canEdit && <button className="btn btn-ghost icon-btn btn-danger" onClick={() => void remove()} title={t('消す')}><Trash2 /></button>}
         </div>
       </div>
 
@@ -245,9 +246,9 @@ export const RecordDetailPage = () => {
             <>
               {canEdit && (
                 <div className="composer" style={{ marginBottom: 24 }}>
-                  <textarea className="textarea" placeholder="コメントを書く（⌘Enter で送る）" value={comment} onChange={(event) => setComment(event.target.value)}
+                  <textarea className="textarea" placeholder={t('コメントを書く（⌘Enter で送る）')} value={comment} onChange={(event) => setComment(event.target.value)}
                     onKeyDown={(event) => (event.metaKey || event.ctrlKey) && event.key === 'Enter' && void postComment()} />
-                  <footer><button className="btn btn-primary" disabled={!comment.trim()} onClick={() => void postComment()}>送る</button></footer>
+                  <footer><button className="btn btn-primary" disabled={!comment.trim()} onClick={() => void postComment()}>{t('送る')}</button></footer>
                 </div>
               )}
               <div className="timeline">
@@ -256,7 +257,7 @@ export const RecordDetailPage = () => {
                     <div key={entry.event.id} className="tl-item">
                       <span className="tl-icon">{entry.event.actorKind === 'automation' ? <Workflow /> : entry.event.actorKind === 'api' ? <Bot /> : entry.event.type === 'file.uploaded' ? <Paperclip /> : <Pencil />}</span>
                       <div>
-                        <div className="tl-title">{entry.event.actorKind === 'automation' ? '自動化' : entry.event.actorKind === 'api' ? `${memberName(entry.event.actorUserId)}（MCP）` : memberName(entry.event.actorUserId)} が{describeEvent(entry.event, object)}</div>
+                        <div className="tl-title">{t('{actor} が{action}', { actor: entry.event.actorKind === 'automation' ? t('自動化@@actor') : entry.event.actorKind === 'api' ? t('{name}（MCP）', { name: memberName(entry.event.actorUserId) }) : memberName(entry.event.actorUserId), action: describeEvent(entry.event, object) })}</div>
                         <div className="tl-time">{fullDate(entry.event.createdAt)}</div>
                       </div>
                     </div>
@@ -265,7 +266,7 @@ export const RecordDetailPage = () => {
                       <span className={`tl-icon ${entry.comment.authorKind === 'ai' ? 'brand' : ''}`}>{entry.comment.authorKind === 'ai' ? <Sparkles /> : entry.comment.authorKind === 'automation' ? <Workflow /> : <MessageSquare />}</span>
                       <div>
                         <div className="tl-title">
-                          {entry.comment.authorKind === 'ai' ? `AI（${memberName(entry.comment.authorUserId)} の依頼）` : entry.comment.authorKind === 'automation' ? '自動化' : memberName(entry.comment.authorUserId)}
+                          {entry.comment.authorKind === 'ai' ? t('AI（{name} の依頼）', { name: memberName(entry.comment.authorUserId) }) : entry.comment.authorKind === 'automation' ? t('自動化@@actor') : memberName(entry.comment.authorUserId)}
                         </div>
                         <div className="tl-time">{fullDate(entry.comment.createdAt)}</div>
                         <div className={`tl-body markdown ${entry.comment.authorKind === 'ai' ? 'ai' : ''}`}><Md>{entry.comment.body}</Md></div>
@@ -280,8 +281,8 @@ export const RecordDetailPage = () => {
           {tab === 'tasks' && (
             <>
               <div className="section-head" style={{ marginTop: 0 }}>
-                <h2>作業</h2>
-                {canEdit && taskLinkField && <div className="actions"><button className="btn" onClick={() => setCreatingTask({ [taskLinkField.key]: record.id, status: 'todo' })}><Plus /> 作業を足す</button></div>}
+                <h2>{t('作業')}</h2>
+                {canEdit && taskLinkField && <div className="actions"><button className="btn" onClick={() => setCreatingTask({ [taskLinkField.key]: record.id, status: 'todo' })}><Plus /> {t('作業を足す')}</button></div>}
               </div>
               {tasks.length && taskObject ? (
                 object.key === 'project' ? (
@@ -297,14 +298,14 @@ export const RecordDetailPage = () => {
                 ) : (
                   <RelatedTable object={taskObject} records={tasks} relations={relations} />
                 )
-              ) : <Empty image="/reflex/tools/logic-analyzer.svg" title="つながった作業はありません" />}
+              ) : <Empty image="/reflex/tools/logic-analyzer.svg" title={t('つながった作業はありません')} />}
             </>
           )}
 
 
           {tab === 'files' && (
             <>
-              <div className="section-head" style={{ marginTop: 0 }}><h2>証拠のファイル</h2></div>
+              <div className="section-head" style={{ marginTop: 0 }}><h2>{t('証拠のファイル')}</h2></div>
               {timeline.data?.files.map((file) => (
                 <div key={file.id} className="file-row">
                   <FileText size={16} className="muted" />
@@ -312,7 +313,7 @@ export const RecordDetailPage = () => {
                   <span className="subdued">{formatSize(file.size)}</span>
                   <span className="mono subdued" title={`SHA-256 ${file.sha256}`}>sha256:{file.sha256.slice(0, 16)}</span>
                   <span className="subdued" style={{ marginLeft: 'auto' }}>{fullDate(file.createdAt)}</span>
-                  <a className="btn btn-ghost icon-btn" href={`/api/w/${workspaceId}/files/download/${file.id}`} title="ダウンロード"><Download /></a>
+                  <a className="btn btn-ghost icon-btn" href={`/api/w/${workspaceId}/files/download/${file.id}`} title={t('ダウンロード')}><Download /></a>
                 </div>
               ))}
               {canEdit && (
@@ -320,7 +321,7 @@ export const RecordDetailPage = () => {
                   onDragOver={(event: DragEvent) => { event.preventDefault(); setDropping(true); }}
                   onDragLeave={() => setDropping(false)}
                   onDrop={(event: DragEvent) => { event.preventDefault(); setDropping(false); void upload(event.dataTransfer.files); }}>
-                  ダンプ・ログ・写真をここに落とす（SHA-256 を記録します）
+                  {t('ダンプ・ログ・写真をここに落とす（SHA-256 を記録します）')}
                   <input type="file" multiple hidden onChange={(event) => void upload(event.target.files)} />
                 </label>
               )}
@@ -329,13 +330,13 @@ export const RecordDetailPage = () => {
         </div>
 
         <aside className="detail-side">
-          <div className="section-head" style={{ marginTop: 0 }}><h2>詳細</h2></div>
+          <div className="section-head" style={{ marginTop: 0 }}><h2>{t('詳細')}</h2></div>
           <div className="kv">
             {propFields.map((field) => (
               <PropertyRow key={field.key} field={field} value={record.data[field.key]} relations={relations} editable={canEdit} onChange={(value) => save({ [field.key]: value })} />
             ))}
             <div className="k">ID</div><div className="v mono">{identifierOf(object, record)}</div>
-            <div className="k">作成</div><div className="v subdued">{fullDate(record.createdAt)}</div>
+            <div className="k">{t('作成')}</div><div className="v subdued">{fullDate(record.createdAt)}</div>
           </div>
         </aside>
       </div>

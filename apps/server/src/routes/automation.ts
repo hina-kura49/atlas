@@ -7,6 +7,7 @@ import { sql } from '../db.js';
 import { env } from '../env.js';
 import { runInbound, runManual, type AutomationRow } from '../automation/engine.js';
 import { loadObject } from '../metadata.js';
+import { requestLang, st } from '../i18n/index.js';
 import { getRecord } from '../records.js';
 import { assertSendableUrl } from '../safeFetch.js';
 import { assertUuid, parse } from '../validation.js';
@@ -22,15 +23,15 @@ const checkAutomation = async (workspaceId: string, input: AutomationInput): Pro
   const fieldKeys = new Set(object?.fields.map((field) => field.key) ?? []);
   if (!object && input.conditions.length) throw new HttpError(400, '定期と Webhook のきっかけには条件を付けられません');
   for (const condition of input.conditions) {
-    if (!fieldKeys.has(condition.field)) throw new HttpError(400, `条件の項目「${condition.field}」はありません`);
+    if (!fieldKeys.has(condition.field)) throw new HttpError(400, '条件の項目「{key}」はありません', { key: condition.field });
   }
   for (const action of input.actions) {
     if (!object && RECORD_ACTIONS.has(action.type)) throw new HttpError(400, 'このきっかけには元の記録がないので、記録を変える動作は使えません');
-    if (action.type === 'setField' && !fieldKeys.has(action.field)) throw new HttpError(400, `項目「${action.field}」はありません`);
+    if (action.type === 'setField' && !fieldKeys.has(action.field)) throw new HttpError(400, '項目「{key}」はありません', { key: action.field });
     if (action.type === 'createRecord') {
       const target = await loadObject(workspaceId, action.objectKey);
       if (action.linkField && !target.fields.some((field) => field.key === action.linkField && field.type === 'relation')) {
-        throw new HttpError(400, `「${action.linkField}」はつなぐ項目ではありません`);
+        throw new HttpError(400, '「{key}」はつなぐ項目ではありません', { key: action.linkField });
       }
     }
     if (action.type === 'webhook') {
@@ -43,15 +44,28 @@ const checkAutomation = async (workspaceId: string, input: AutomationInput): Pro
   }
 };
 
-const loadAutomation = async (workspaceId: string, automationId: string): Promise<AutomationRow> => {
+const inboundUrl = (automationId: string, token: string) => `${env.appUrl}/api/hooks/${automationId}/${token}`;
+
+// 作る。公開の一覧から入れるときも、ここを通して同じ確かめをする
+export const createAutomation = async (workspaceId: string, userId: string, input: AutomationInput) => {
+  await checkAutomation(workspaceId, input);
+  const inbound = input.trigger.type === 'webhook' ? newToken('hook') : null;
+  const [row] = await sql<{ id: string; webhookSecret: string }[]>`
+    insert into automations (workspace_id, name, enabled, trigger, conditions, actions, webhook_secret, created_by, inbound_token_hash)
+    values (${workspaceId}, ${input.name}, ${input.enabled}, ${sql.json(input.trigger)}, ${sql.json(input.conditions as never)},
+            ${sql.json(input.actions as never)}, ${randomSecret()}, ${userId}, ${inbound?.hash ?? null})
+    returning id, webhook_secret`;
+  // 署名の鍵と受け口の URL は、作ったときに一度だけ見せる
+  return { ...row!, inboundUrl: inbound ? inboundUrl(row!.id, inbound.token) : null };
+};
+
+export const loadAutomation = async (workspaceId: string, automationId: string): Promise<AutomationRow> => {
   const [automation] = await sql<AutomationRow[]>`
     select id, workspace_id, name, trigger, conditions, actions, webhook_secret, created_by
     from automations where id = ${assertUuid(automationId, '自動化')} and workspace_id = ${workspaceId}`;
   if (!automation) throw new HttpError(404, '自動化が見つかりません');
   return automation;
 };
-
-const inboundUrl = (automationId: string, token: string) => `${env.appUrl}/api/hooks/${automationId}/${token}`;
 
 export const inboundHookRoutes = async (app: FastifyInstance): Promise<void> => {
   // 外の CI や診断ツールから。URL の中のトークンが鍵。
@@ -79,16 +93,7 @@ export const automationRoutes = async (app: FastifyInstance): Promise<void> => {
   app.post<{ Params: WorkspaceParams }>('/automations', async (request) => {
     const { workspaceId } = requireRole(request, 'admin');
     const auth = requireUser(request);
-    const input = parse(automationInputSchema, request.body);
-    await checkAutomation(workspaceId, input);
-    const inbound = input.trigger.type === 'webhook' ? newToken('hook') : null;
-    const [row] = await sql<{ id: string; webhookSecret: string }[]>`
-      insert into automations (workspace_id, name, enabled, trigger, conditions, actions, webhook_secret, created_by, inbound_token_hash)
-      values (${workspaceId}, ${input.name}, ${input.enabled}, ${sql.json(input.trigger)}, ${sql.json(input.conditions as never)},
-              ${sql.json(input.actions as never)}, ${randomSecret()}, ${auth.userId}, ${inbound?.hash ?? null})
-      returning id, webhook_secret`;
-    // 署名の鍵と受け口の URL は、作ったときに一度だけ見せる
-    return { ...row, inboundUrl: inbound ? inboundUrl(row!.id, inbound.token) : null };
+    return createAutomation(workspaceId, auth.userId, parse(automationInputSchema, request.body));
   });
 
   app.put<{ Params: WorkspaceParams & { automationId: string } }>('/automations/:automationId', async (request) => {
@@ -123,7 +128,9 @@ export const automationRoutes = async (app: FastifyInstance): Promise<void> => {
     if (automation.trigger.type !== 'manual') throw new HttpError(400, '手動で動かす自動化ではありません');
     const record = await getRecord(workspaceId, recordId);
     if (record.objectKey !== automation.trigger.objectKey) throw new HttpError(400, 'この種類の記録では動かせません');
-    return runManual(automation, record);
+    const result = await runManual(automation, record);
+    // 返すだけの文（条件に合わないとき）は訳す。履歴に残る文はそのまま
+    return { ...result, detail: st(requestLang(request), result.detail) };
   });
 
   app.get<{ Params: WorkspaceParams & { automationId: string } }>('/automations/:automationId/runs', async (request) => {

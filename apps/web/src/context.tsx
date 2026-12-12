@@ -1,7 +1,8 @@
-import type { ObjectDefinition } from '@bench/shared';
+import { localizeObjects, type ObjectDefinition } from '@bench/shared';
 import { useQuery } from '@tanstack/react-query';
 import { createContext, useContext, type ReactNode } from 'react';
 import { api, type Me, type Member, type Role } from './api';
+import { getLang, t } from './i18n';
 
 type WorkspaceState = {
   workspaceId: string;
@@ -27,7 +28,7 @@ export const WorkspaceProvider = ({ workspaceId, me, children }: { workspaceId: 
     workspaceId,
     me,
     role,
-    objects: metadata.data,
+    objects: localizeObjects(metadata.data, getLang()),
     members: members.data,
     canEdit: role !== 'viewer',
     isAdmin: role === 'admin' || role === 'owner',
@@ -38,7 +39,7 @@ export const WorkspaceProvider = ({ workspaceId, me, children }: { workspaceId: 
 
 export const useWorkspace = (): WorkspaceState => {
   const value = useContext(WorkspaceContext);
-  if (!value) throw new Error('WorkspaceProvider の外です');
+  if (!value) throw new Error(t('WorkspaceProvider の外です'));
   return value;
 };
 

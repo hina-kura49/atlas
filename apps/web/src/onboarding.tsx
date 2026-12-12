@@ -3,6 +3,7 @@ import { Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { api } from './api';
+import { t } from './i18n';
 import { useWorkspace } from './context';
 import { useRecords } from './pages/RecordList';
 
@@ -39,21 +40,21 @@ export const WelcomeTour = () => {
   const last = index === SLIDES.length - 1;
   return (
     <div className="overlay" onMouseDown={(event) => event.target === event.currentTarget && close()} onKeyDown={(event) => event.key === 'Escape' && close()}>
-      <div className="dialog tour" role="dialog" aria-label={slide.title}>
-        <button className="btn btn-ghost icon-btn tour-close" title="閉じる" onClick={close}><X /></button>
+      <div className="dialog tour" role="dialog" aria-label={t(slide.title)}>
+        <button className="btn btn-ghost icon-btn tour-close" title={t('閉じる')} onClick={close}><X /></button>
         <div className="tour-art"><img key={slide.image} src={slide.image} alt="" /></div>
         <div className="tour-body">
           <div className="tour-step">{index + 1} / {SLIDES.length}</div>
-          <h2>{slide.title}</h2>
-          <p>{slide.body}</p>
+          <h2>{t(slide.title)}</h2>
+          <p>{t(slide.body)}</p>
         </div>
         <footer className="tour-foot">
           <div className="tour-dots">
-            {SLIDES.map((item, dot) => <button key={item.title} className={dot === index ? 'on' : ''} aria-label={`${dot + 1} 枚目`} onClick={() => setIndex(dot)} />)}
+            {SLIDES.map((item, dot) => <button key={item.title} className={dot === index ? 'on' : ''} aria-label={t('{n} 枚目', { n: dot + 1 })} onClick={() => setIndex(dot)} />)}
           </div>
           <div className="row" style={{ gap: 8 }}>
-            {index > 0 && <button className="btn" onClick={() => setIndex(index - 1)}>戻る</button>}
-            {last ? <button className="btn btn-primary" autoFocus onClick={close}>はじめる</button> : <button className="btn btn-primary" autoFocus onClick={() => setIndex(index + 1)}>次へ</button>}
+            {index > 0 && <button className="btn" onClick={() => setIndex(index - 1)}>{t('戻る')}</button>}
+            {last ? <button className="btn btn-primary" autoFocus onClick={close}>{t('はじめる')}</button> : <button className="btn btn-primary" autoFocus onClick={() => setIndex(index + 1)}>{t('次へ')}</button>}
           </div>
         </footer>
       </div>
@@ -73,12 +74,12 @@ export const GettingStarted = () => {
   const tokens = useQuery({ queryKey: [workspaceId, 'mcp-tokens'], queryFn: () => api<unknown[]>(`/w/${workspaceId}/mcp-tokens`) });
   const has = (query: { data?: { records: unknown[] } }) => (query.data?.records.length ?? 0) > 0;
   const steps = [
-    { label: '案件を作る', hint: '依頼 1 件を案件にする', done: has(projects), to: '/o/project?new=1' },
-    { label: '対象機器を足す', hint: '診断する機器を登録する', done: has(targets), to: '/o/target?new=1' },
-    { label: '所見を残す', hint: '見つけたことに深刻度を付ける', done: has(findings), to: '/o/finding?new=1' },
-    { label: '作業に分ける', hint: 'やることをボードで進める', done: has(tasks), to: '/o/task?new=1' },
-    { label: 'メンバーを招く', hint: '招待のリンクを渡す', done: members.length > 1, to: '/settings?tab=members' },
-    { label: '手元の AI とつなぐ', hint: 'MCP の鍵を作る', done: (tokens.data?.length ?? 0) > 0, to: '/settings?tab=mcp' },
+    { label: t('案件を作る'), hint: t('依頼 1 件を案件にする'), done: has(projects), to: '/o/project?new=1' },
+    { label: t('対象機器を足す'), hint: t('診断する機器を登録する'), done: has(targets), to: '/o/target?new=1' },
+    { label: t('所見を残す'), hint: t('見つけたことに深刻度を付ける'), done: has(findings), to: '/o/finding?new=1' },
+    { label: t('作業に分ける'), hint: t('やることをボードで進める'), done: has(tasks), to: '/o/task?new=1' },
+    { label: t('メンバーを招く'), hint: t('招待のリンクを渡す'), done: members.length > 1, to: '/settings?tab=members' },
+    { label: t('手元の AI とつなぐ'), hint: t('MCP の鍵を作る'), done: (tokens.data?.length ?? 0) > 0, to: '/settings?tab=mcp' },
   ];
   const loading = [projects, targets, findings, tasks, tokens].some((query) => query.isLoading);
   const doneCount = steps.filter((step) => step.done).length;
@@ -91,10 +92,10 @@ export const GettingStarted = () => {
     <section className="gs">
       <div className="gs-head">
         <div>
-          <h2>はじめの一歩</h2>
-          <p className="muted">{doneCount} / {steps.length} 完了</p>
+          <h2>{t('はじめの一歩')}</h2>
+          <p className="muted">{t('{done} / {total} 完了', { done: doneCount, total: steps.length })}</p>
         </div>
-        <button className="btn btn-ghost icon-btn" title="閉じる" onClick={close}><X /></button>
+        <button className="btn btn-ghost icon-btn" title={t('閉じる')} onClick={close}><X /></button>
       </div>
       <div className="gs-track"><span style={{ width: `${(doneCount / steps.length) * 100}%` }} /></div>
       <ol className="gs-list">

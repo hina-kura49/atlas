@@ -1,3 +1,4 @@
+import { interpolate, type Vars } from '@bench/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { hashToken, newToken } from './crypto.js';
 import { sql } from './db.js';
@@ -22,12 +23,16 @@ declare module 'fastify' {
   }
 }
 
+// message は日本語の文。{name} の差し込みは vars で渡す（返すときに言語に合わせて訳す）
 export class HttpError extends Error {
   constructor(
     readonly status: number,
-    message: string,
+    readonly template: string,
+    readonly vars?: Vars,
+    // 訳さずに頭に付ける文字（入力の項目の名前など）
+    readonly prefix = '',
   ) {
-    super(message);
+    super(prefix + interpolate(template, vars));
   }
 }
 

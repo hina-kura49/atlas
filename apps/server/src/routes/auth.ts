@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { LANGS } from '@bench/shared';
 import { z } from 'zod';
 import { createSession, destroySession, HttpError, requireUser } from '../auth.js';
 import { hashPassword, hashToken, verifyPassword } from '../crypto.js';
@@ -85,9 +86,10 @@ export const authRoutes = async (app: FastifyInstance): Promise<void> => {
   // 本人の名前とアイコン
   app.patch('/api/me', async (request) => {
     const auth = requireUser(request);
-    const body = parse(z.object({ name: z.string().trim().min(1, '名前を入れてください').max(80).optional(), avatar: imageSchema.optional() }), request.body);
+    const body = parse(z.object({ name: z.string().trim().min(1, '名前を入れてください').max(80).optional(), avatar: imageSchema.optional(), locale: z.enum(LANGS).nullable().optional() }), request.body);
     if (body.name !== undefined) await sql`update users set name = ${body.name} where id = ${auth.userId}`;
     if (body.avatar !== undefined) await sql`update users set avatar = ${body.avatar} where id = ${auth.userId}`;
+    if (body.locale !== undefined) await sql`update users set locale = ${body.locale} where id = ${auth.userId}`;
     return { ok: true };
   });
 
@@ -106,7 +108,7 @@ export const authRoutes = async (app: FastifyInstance): Promise<void> => {
 
   app.get('/api/me', async (request) => {
     const auth = requireUser(request);
-    const [user] = await sql<{ id: string; email: string; name: string; avatar: string | null }[]>`select id, email, name, avatar from users where id = ${auth.userId}`;
+    const [user] = await sql<{ id: string; email: string; name: string; avatar: string | null; locale: string | null }[]>`select id, email, name, avatar, locale from users where id = ${auth.userId}`;
     const workspaces = await sql<{ id: string; name: string; role: string; icon: string | null; color: string | null }[]>`
       select w.id, w.name, w.icon, w.color, m.role from members m join workspaces w on w.id = m.workspace_id
       where m.user_id = ${auth.userId}

@@ -6,7 +6,8 @@ export const parse = <TSchema extends z.ZodType>(schema: TSchema, value: unknown
   if (!result.success) {
     const issue = result.error.issues[0];
     const where = issue?.path.length ? `${issue.path.join('.')}: ` : '';
-    throw new HttpError(400, `${where}${issue?.message ?? '入力が正しくありません'}`);
+    // 項目の名前（where）は訳さず、文だけを訳す
+    throw new HttpError(400, issue?.message ?? '入力が正しくありません', undefined, where);
   }
   return result.data;
 };

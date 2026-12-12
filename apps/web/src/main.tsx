@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { StrictMode } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider, useLocation, useParams } from 'react-router';
 import { WorkspaceProvider, useMe } from './context';
@@ -11,6 +11,7 @@ import { RecordListPage } from './pages/RecordList';
 import { AccountPage } from './pages/Account';
 import { SettingsPage } from './pages/Settings';
 import { Shell } from './pages/Shell';
+import { getLang, onLangChange, setLang } from './i18n';
 import './styles.css';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 10_000, refetchOnWindowFocus: true } } });
@@ -18,6 +19,11 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 10
 const RequireLogin = ({ children }: { children: (me: NonNullable<ReturnType<typeof useMe>['data']>) => React.ReactNode }) => {
   const me = useMe();
   const location = useLocation();
+  // 本人が言語を選んでいれば、それに合わせる
+  const saved = me.data?.user.locale;
+  useEffect(() => {
+    if (saved && saved !== getLang()) setLang(saved);
+  }, [saved]);
   if (me.isLoading) return null;
   if (!me.data) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
   return <>{children(me.data)}</>;
@@ -61,10 +67,21 @@ const router = createBrowserRouter([
   },
 ]);
 
+// 言語が変わったら、画面をまるごと描き直す（文は描くときに t() で引くため）
+const App = () => {
+  const [lang, setCurrent] = useState(getLang());
+  useEffect(() => onLangChange((next) => {
+    setCurrent(next);
+    // 標準の項目名などはサーバーから来た後に訳すので、取り直す
+    void queryClient.invalidateQueries();
+  }), []);
+  return <RouterProvider key={lang} router={router} />;
+};
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <App />
     </QueryClientProvider>
   </StrictMode>,
 );

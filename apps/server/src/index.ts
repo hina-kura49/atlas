@@ -1,11 +1,14 @@
+import { galleryRoutes, galleryWorkspaceRoutes } from './routes/gallery.js';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cookie from '@fastify/cookie';
 import multipart from '@fastify/multipart';
 import fastifyStatic from '@fastify/static';
+import { STANDARD_EN } from '@bench/shared';
 import Fastify, { type FastifyError } from 'fastify';
 import { HttpError, resolveAuth, resolveMember } from './auth.js';
+import { requestLang, st } from './i18n/index.js';
 import { env } from './env.js';
 import { syncStandardObjects } from './metadata.js';
 import { migrate } from './migrate.js';
@@ -33,12 +36,18 @@ export const buildApp = async () => {
   });
 
   app.setErrorHandler((error: FastifyError | HttpError, request, reply) => {
-    if (error instanceof HttpError) return reply.code(error.status).send({ error: error.message });
+    const lang = requestLang(request);
+    if (error instanceof HttpError) {
+      // 標準の項目の名前（{label}）も、言語に合わせて出す
+      const label = error.vars?.label;
+      const vars = lang === 'en' && typeof label === 'string' ? { ...error.vars, label: STANDARD_EN[label] ?? label } : error.vars;
+      return reply.code(error.status).send({ error: error.prefix + st(lang, error.template, vars) });
+    }
     if ('statusCode' in error && error.statusCode && error.statusCode < 500) {
-      return reply.code(error.statusCode).send({ error: error.message });
+      return reply.code(error.statusCode).send({ error: st(lang, error.message) });
     }
     request.log.error(error);
-    return reply.code(500).send({ error: 'サーバーで問題が起きました' });
+    return reply.code(500).send({ error: st(lang, 'サーバーで問題が起きました') });
   });
 
   app.get('/api/health', async () => ({ ok: true }));
@@ -48,6 +57,7 @@ export const buildApp = async () => {
     api.addHook('onRequest', resolveAuth);
     await api.register(authRoutes);
     await api.register(inboundHookRoutes);
+    await api.register(galleryRoutes);
     await api.register(
       async (scoped) => {
         scoped.addHook('preHandler', async (request) => {
@@ -57,6 +67,7 @@ export const buildApp = async () => {
         await scoped.register(workspaceRoutes);
         await scoped.register(recordRoutes);
         await scoped.register(automationRoutes);
+        await scoped.register(galleryWorkspaceRoutes);
         await scoped.register(dashboardRoutes);
         await scoped.register(mcpTokenRoutes);
       },
@@ -69,7 +80,7 @@ export const buildApp = async () => {
   if (existsSync(webDist)) {
     await app.register(fastifyStatic, { root: webDist, wildcard: false });
     app.setNotFoundHandler((request, reply) => {
-      if (request.url.startsWith('/api/')) return reply.code(404).send({ error: '見つかりません' });
+      if (request.url.startsWith('/api/')) return reply.code(404).send({ error: st(requestLang(request), '見つかりません') });
       return reply.sendFile('index.html');
     });
   }

@@ -4,12 +4,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { Member, RecordRow } from './api';
+import { locale, t } from './i18n';
 
 export const OBJECT_ICONS: Record<string, LucideIcon> = { briefcase: Briefcase, cpu: Cpu, bug: Bug, check: CircleCheck, box: Box };
 export const objectIcon = (object: ObjectDefinition | undefined): LucideIcon => OBJECT_ICONS[object?.icon ?? 'box'] ?? Box;
 
 export const identifierOf = (object: ObjectDefinition | undefined, record: Pick<RecordRow, 'number'>): string => `${object?.prefix ?? '?'}-${record.number}`;
-export const titleOf = (object: ObjectDefinition | undefined, record: RecordRow): string => String(record.data[object?.titleField ?? 'name'] ?? '') || '（無題）';
+export const titleOf = (object: ObjectDefinition | undefined, record: RecordRow): string => String(record.data[object?.titleField ?? 'name'] ?? '') || t('（無題）');
 
 // reflex-design の図版。種類の値と同じ名前の SVG を出す。
 const DEVICE_ART = new Set(['router', 'ip-camera', 'smart-lock', 'smart-speaker', 'car-ecu', 'ev-charger', 'drone', 'robot-arm', 'medical-device', 'wearable', 'smartphone']);
@@ -63,8 +64,8 @@ export const WorkspaceMark = ({ workspace, size = 22 }: { workspace: { name: str
 // 選んだ画像を真ん中で正方形に切り、128px に縮めた data URL にする（サーバーには小さな画像だけを送る）
 export const readIcon = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
-    if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)) return reject(new Error('PNG・JPEG・WebP・GIF の画像を選んでください'));
-    if (file.size > 10 * 1024 * 1024) return reject(new Error('10 MB までの画像にしてください'));
+    if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)) return reject(new Error(t('PNG・JPEG・WebP・GIF の画像を選んでください')));
+    if (file.size > 10 * 1024 * 1024) return reject(new Error(t('10 MB までの画像にしてください')));
     const url = URL.createObjectURL(file);
     const image = new Image();
     image.onload = () => {
@@ -80,7 +81,7 @@ export const readIcon = (file: File): Promise<string> =>
     };
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('画像を読めませんでした'));
+      reject(new Error(t('画像を読めませんでした')));
     };
     image.src = url;
   });
@@ -161,10 +162,10 @@ export const Empty = ({ image, title, children }: { image: string; title: string
 
 export const shortDate = (value: string): string => {
   const date = new Date(value);
-  if (date.toDateString() === new Date().toDateString()) return date.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
-  return date.toLocaleDateString('ja-JP', { month: 'short', day: 'numeric' });
+  if (date.toDateString() === new Date().toDateString()) return date.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+  return date.toLocaleDateString(locale(), { month: 'short', day: 'numeric' });
 };
-export const fullDate = (value: string): string => new Date(value).toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' });
+export const fullDate = (value: string): string => new Date(value).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' });
 
 export const useToast = () => {
   const [message, setMessage] = useState<string | null>(null);

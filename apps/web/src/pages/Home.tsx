@@ -10,6 +10,7 @@ import { useDashboard, type Dashboard, type Pair } from '../dashboard';
 import { FieldDisplay } from '../fields';
 import { Badge, deviceArt, Empty, identifierOf, optionOf, shortDate, titleOf } from '../ui';
 import { useRecords } from './RecordList';
+import { locale, t } from '../i18n';
 
 const RANGES = [
   { days: 7, label: '過去 7 日' },
@@ -17,11 +18,13 @@ const RANGES = [
   { days: 90, label: '過去 3 か月' },
 ];
 const OPEN_TASK = ['todo', 'inProgress', 'review'];
-const WEEKDAYS = ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'];
+// 「12月12日」「Dec 12」の形。日付だけの文字列は UTC として読み、日がずれないようにする
 const dayLabel = (date: string) => {
-  const [, month, day] = date.split('-');
-  return `${Number(month)}月${Number(day)}日`;
+  const [year, month, day] = date.split('-').map(Number);
+  return new Intl.DateTimeFormat(locale(), { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year!, month! - 1, day!)));
 };
+const rangeLabel = (dates: string[]) => t('{start}〜{end}', { start: dayLabel(dates[0]!), end: dayLabel(dates[dates.length - 1]!) });
+const countLabel = (value: number) => t('{count} 件@@stat', { count: formatNumber(value) });
 const hourLabel = (hour: string) => `${hour}:00`;
 const cumulative = (values: number[]) => values.reduce<number[]>((sums, value, index) => [...sums, (sums[index - 1] ?? 0) + value], []);
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
@@ -34,24 +37,24 @@ const MetricCard = ({ title, hint, pair, data, compare, to, upIsGood = true }: {
   const current = sum(pair.current);
   const previous = sum(pair.previous);
   const series = [
-    { name: '今の期間（累計）', values: cumulative(pair.current), color: SERIES.current },
-    ...(compare ? [{ name: '前の期間（累計）', values: cumulative(pair.previous), color: SERIES.previous }] : []),
+    { name: t('今の期間（累計）'), values: cumulative(pair.current), color: SERIES.current },
+    ...(compare ? [{ name: t('前の期間（累計）'), values: cumulative(pair.previous), color: SERIES.previous }] : []),
   ];
   return (
     <div className="dash-card">
       <div className="dash-card-head">
         <h3>{title} <span className="dash-hint" title={hint}><Info size={13} /></span></h3>
-        <button className={`btn btn-ghost icon-btn ${asTable ? 'on' : ''}`} title="表で見る" onClick={() => setAsTable(!asTable)}><Table2 /></button>
+        <button className={`btn btn-ghost icon-btn ${asTable ? 'on' : ''}`} title={t('表で見る')} onClick={() => setAsTable(!asTable)}><Table2 /></button>
       </div>
-      <div className="dash-value">{formatNumber(current)} 件 {compare && <Delta current={current} previous={previous} upIsGood={upIsGood} />}</div>
-      {compare && <div className="dash-sub">前の期間: {formatNumber(previous)} 件</div>}
+      <div className="dash-value">{countLabel(current)} {compare && <Delta current={current} previous={previous} upIsGood={upIsGood} />}</div>
+      {compare && <div className="dash-sub">{t('前の期間: {count} 件', { count: formatNumber(previous) })}</div>}
       <div className="dash-body">
         {current === 0 && previous === 0 ? (
-          <div className="dash-empty"><span>この期間の記録はありません</span></div>
+          <div className="dash-empty"><span>{t('この期間の記録はありません')}</span></div>
         ) : asTable ? (
           <div className="dash-table">
             <table className="table">
-              <thead><tr><th>日</th><th style={{ textAlign: 'right' }}>その日の数</th>{compare && <th style={{ textAlign: 'right' }}>前の期間</th>}</tr></thead>
+              <thead><tr><th>{t('日')}</th><th style={{ textAlign: 'right' }}>{t('その日の数')}</th>{compare && <th style={{ textAlign: 'right' }}>{t('前の期間')}</th>}</tr></thead>
               <tbody>
                 {data.dates.map((date, index) => (
                   <tr key={date}>
@@ -64,12 +67,12 @@ const MetricCard = ({ title, hint, pair, data, compare, to, upIsGood = true }: {
             </table>
           </div>
         ) : (
-          <LineChart labels={data.dates} series={series} formatLabel={dayLabel} height={170} endLabel={(value) => `${formatNumber(value)} 件`} />
+          <LineChart labels={data.dates} series={series} formatLabel={dayLabel} height={170} endLabel={countLabel} />
         )}
       </div>
       <div className="dash-foot">
-        <span>{formatNumber(current + previous)} 件から集計</span>
-        <button className="link-quiet" onClick={() => navigate(path(to))}>詳細を見る</button>
+        <span>{t('{count} 件から集計', { count: formatNumber(current + previous) })}</span>
+        <button className="link-quiet" onClick={() => navigate(path(to))}>{t('詳細を見る')}</button>
       </div>
     </div>
   );
@@ -81,12 +84,12 @@ const BarCard = ({ title, hint, total, to, children }: { title: string; hint: st
   return (
     <div className="dash-card">
       <div className="dash-card-head"><h3>{title} <span className="dash-hint" title={hint}><Info size={13} /></span></h3></div>
-      <div className="dash-value">{formatNumber(total)} 件</div>
-      <div className="dash-sub">いまの数</div>
-      <div className="dash-body">{total === 0 ? <div className="dash-empty"><span>対応中のものはありません</span></div> : children}</div>
+      <div className="dash-value">{countLabel(total)}</div>
+      <div className="dash-sub">{t('いまの数')}</div>
+      <div className="dash-body">{total === 0 ? <div className="dash-empty"><span>{t('対応中のものはありません')}</span></div> : children}</div>
       <div className="dash-foot">
-        <span>{formatNumber(total)} 件から集計</span>
-        <button className="link-quiet" onClick={() => navigate(path(to))}>詳細を見る</button>
+        <span>{t('{count} 件から集計', { count: formatNumber(total) })}</span>
+        <button className="link-quiet" onClick={() => navigate(path(to))}>{t('詳細を見る')}</button>
       </div>
     </div>
   );
@@ -103,7 +106,7 @@ const MiniTable = ({ object, records, relations, columns }: { object: ObjectDefi
           <th>ID</th>
           <th>{object.fields.find((field) => field.key === object.titleField)?.label}</th>
           {fields.map((field) => <th key={field.key}>{field.label}</th>)}
-          <th style={{ textAlign: 'right' }}>更新</th>
+          <th style={{ textAlign: 'right' }}>{t('更新')}</th>
         </tr>
       </thead>
       <tbody>
@@ -129,9 +132,9 @@ const StatCard = ({ title, value, sub, onOpen, tone }: { title: string; value: n
   <div className="ov-stat">
     <div className="ov-stat-head">
       <span>{title}</span>
-      <button className="link" onClick={onOpen}>一覧を見る</button>
+      <button className="link" onClick={onOpen}>{t('一覧を見る')}</button>
     </div>
-    <div className={`ov-stat-value ${tone ?? ''}`}>{formatNumber(value)} 件</div>
+    <div className={`ov-stat-value ${tone ?? ''}`}>{countLabel(value)}</div>
     <div className="ov-stat-sub">{sub}</div>
   </div>
 );
@@ -148,34 +151,34 @@ const OverviewChart = ({ data }: { data: Dashboard }) => {
   const pair = data.series[metric];
   const current = sum(pair.current);
   const previous = sum(pair.previous);
-  const range = `${dayLabel(data.dates[0]!)}〜${dayLabel(data.dates[data.dates.length - 1]!)}`;
-  const previousRange = `${dayLabel(data.previousDates[0]!)}〜${dayLabel(data.previousDates[data.previousDates.length - 1]!)}`;
+  const range = rangeLabel(data.dates);
+  const previousRange = rangeLabel(data.previousDates);
   return (
     <div className="ov-chart">
       <div className="ov-chart-figures">
         <div>
-          <select className="ov-metric" value={metric} onChange={(event) => setMetric(event.target.value as keyof Dashboard['series'])} aria-label="指標">
-            {METRICS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+          <select className="ov-metric" value={metric} onChange={(event) => setMetric(event.target.value as keyof Dashboard['series'])} aria-label={t('指標')}>
+            {METRICS.map((item) => <option key={item.key} value={item.key}>{t(item.label)}</option>)}
           </select>
-          <div className="ov-figure">{formatNumber(current)} 件 <Delta current={current} previous={previous} /></div>
+          <div className="ov-figure">{countLabel(current)} <Delta current={current} previous={previous} /></div>
           <div className="ov-figure-sub">{range}</div>
         </div>
         <div>
-          <div className="ov-figure-label">前の期間</div>
-          <div className="ov-figure muted">{formatNumber(previous)} 件</div>
+          <div className="ov-figure-label">{t('前の期間')}</div>
+          <div className="ov-figure muted">{countLabel(previous)}</div>
           <div className="ov-figure-sub">{previousRange}</div>
         </div>
       </div>
       <LineChart
         labels={data.dates}
         series={[
-          { name: '今の期間（累計）', values: cumulative(pair.current), color: SERIES.current },
-          { name: '前の期間（累計）', values: cumulative(pair.previous), color: SERIES.previous },
+          { name: t('今の期間（累計）'), values: cumulative(pair.current), color: SERIES.current },
+          { name: t('前の期間（累計）'), values: cumulative(pair.previous), color: SERIES.previous },
         ]}
         formatLabel={dayLabel}
         height={200}
       />
-      <Legend items={[{ name: '今の期間（累計）', color: SERIES.current }, { name: '前の期間（累計）', color: SERIES.previous }]} />
+      <Legend items={[{ name: t('今の期間（累計）'), color: SERIES.current }, { name: t('前の期間（累計）'), color: SERIES.previous }]} />
     </div>
   );
 };
@@ -187,27 +190,27 @@ const NowPanel = ({ data }: { data: Dashboard }) => {
   const [hidden, setHidden] = useState(false);
   const critical = data.openFindingsBySeverity.find((row) => row.severity === 'critical')?.count ?? 0;
   const notes = [
-    critical > 0 && `対応中の Critical が ${critical} 件あります。`,
-    data.overdueTasks > 0 && `期限を過ぎた作業が ${data.overdueTasks} 件あります。`,
+    critical > 0 && t('対応中の Critical が {count} 件あります。', { count: critical }),
+    data.overdueTasks > 0 && t('期限を過ぎた作業が {count} 件あります。', { count: data.overdueTasks }),
   ].filter(Boolean) as string[];
   return (
     <aside className="ov-side">
       {!hidden && (
         <>
           <div className="ov-side-head">
-            <h3>いまの状況</h3>
-            <button className="ov-close" title="閉じる" onClick={() => setHidden(true)}><X size={16} /></button>
+            <h3>{t('いまの状況')}</h3>
+            <button className="ov-close" title={t('閉じる')} onClick={() => setHidden(true)}><X size={16} /></button>
           </div>
-          <p className="ov-note">{notes.length ? notes.join(' ') : 'いま気をつけることはありません。'}</p>
+          <p className="ov-note">{notes.length ? notes.join(' ') : t('いま気をつけることはありません。')}</p>
         </>
       )}
-      <h3>案件ごとの対応中</h3>
+      <h3>{t('案件ごとの対応中')}</h3>
       <div className="ov-list">
-        {data.openFindingsByProject.length === 0 && <p className="muted">対応中の所見はありません。</p>}
+        {data.openFindingsByProject.length === 0 && <p className="muted">{t('対応中の所見はありません。')}</p>}
         {data.openFindingsByProject.slice(0, 6).map((row) => (
           <div key={row.id} className="ov-list-row" onClick={() => navigate(path(`/o/project/${row.id}`))}>
             <span>{row.title}</span>
-            <span className="tabular">{row.count} 件</span>
+            <span className="tabular">{countLabel(row.count)}</span>
           </div>
         ))}
       </div>
@@ -242,21 +245,21 @@ export const HomePage = () => {
 
   return (
     <div className="page dash" style={{ opacity: dashboard.isPlaceholderData ? 0.6 : 1 }}>
-      <h1 className="date-title">{WEEKDAYS[now.getDay()]}、<span>{now.getMonth() + 1}月{now.getDate()}日</span></h1>
+      <h1 className="date-title">{t('{weekday}、', { weekday: now.toLocaleDateString(locale(), { weekday: 'long' }) })}<span>{now.toLocaleDateString(locale(), { month: 'short', day: 'numeric' })}</span></h1>
       <WelcomeTour />
       <GettingStarted />
 
       <div className="ov-head">
-        <h2>概要</h2>
-        <button className="btn" onClick={() => navigate(path('/o/finding'))}>対応中を開く</button>
+        <h2>{t('概要')}</h2>
+        <button className="btn" onClick={() => navigate(path('/o/finding'))}>{t('対応中を開く')}</button>
       </div>
       {data && (
         <div className="ov">
           <div className="ov-main">
             <div className="ov-stats">
-              <StatCard title="対応中の所見" value={openFindings} sub={`Critical・High ${urgent} 件`} onOpen={() => navigate(path('/o/finding'))} />
-              <StatCard title="対応中の作業" value={sum(data.tasksByStatus.filter((row) => OPEN_TASK.includes(row.status ?? '')).map((row) => row.count))} sub="未着手・作業中・確認待ち" onOpen={() => navigate(path('/o/task'))} />
-              <StatCard title="期限を過ぎた作業" value={data.overdueTasks} sub="終わっていないもの" onOpen={() => navigate(path('/o/task'))} tone={data.overdueTasks > 0 ? 'danger' : undefined} />
+              <StatCard title={t('対応中の所見')} value={openFindings} sub={t('Critical・High {count} 件', { count: urgent })} onOpen={() => navigate(path('/o/finding'))} />
+              <StatCard title={t('対応中の作業')} value={sum(data.tasksByStatus.filter((row) => OPEN_TASK.includes(row.status ?? '')).map((row) => row.count))} sub={t('未着手・作業中・確認待ち')} onOpen={() => navigate(path('/o/task'))} />
+              <StatCard title={t('期限を過ぎた作業')} value={data.overdueTasks} sub={t('終わっていないもの')} onOpen={() => navigate(path('/o/task'))} tone={data.overdueTasks > 0 ? 'danger' : undefined} />
             </div>
             <OverviewChart key={days} data={data} />
           </div>
@@ -265,51 +268,51 @@ export const HomePage = () => {
       )}
 
       <div className="section-head" style={{ marginTop: 48 }}>
-        <h2 style={{ fontSize: 20, lineHeight: '28px' }}>パフォーマンス</h2>
+        <h2 style={{ fontSize: 20, lineHeight: '28px' }}>{t('パフォーマンス')}</h2>
       </div>
       <div className="dash-filters">
         <label className="dash-pill">
-          日付範囲<span className="dash-pill-sep" /><span className="dash-pill-value">{RANGES.find((range) => range.days === days)?.label}</span><ChevronDown size={14} />
-          <select value={days} onChange={(event) => setDays(Number(event.target.value))} aria-label="日付範囲">
-            {RANGES.map((range) => <option key={range.days} value={range.days}>{range.label}</option>)}
+          {t('日付範囲')}<span className="dash-pill-sep" /><span className="dash-pill-value">{t(RANGES.find((range) => range.days === days)?.label ?? '')}</span><ChevronDown size={14} />
+          <select value={days} onChange={(event) => setDays(Number(event.target.value))} aria-label={t('日付範囲')}>
+            {RANGES.map((range) => <option key={range.days} value={range.days}>{t(range.label)}</option>)}
           </select>
         </label>
         <button className="dash-pill" onClick={() => setCompare(!compare)}>
-          {compare ? <X size={14} /> : <Plus size={14} />} 比較{compare && <><span className="dash-pill-sep" /><span className="dash-pill-value">前の期間</span></>}
+          {compare ? <X size={14} /> : <Plus size={14} />} {t('比較')}{compare && <><span className="dash-pill-sep" /><span className="dash-pill-value">{t('前の期間')}</span></>}
         </button>
       </div>
 
       {data && (
         <div className="dash-grid">
           <div className="dash-card">
-            <div className="dash-card-head"><h3>今日の動き <span className="dash-hint" title="今日 0 時からの、記録の作成・変更・コメントなどの数"><Info size={13} /></span></h3></div>
-            <div className="dash-value">{formatNumber(sum(data.activity.today))} 件</div>
-            <div className="dash-sub">昨日のこの時刻まで: {formatNumber(sum(data.activity.yesterday.slice(0, nowHour + 1)))} 件</div>
+            <div className="dash-card-head"><h3>{t('今日の動き')} <span className="dash-hint" title={t('今日 0 時からの、記録の作成・変更・コメントなどの数')}><Info size={13} /></span></h3></div>
+            <div className="dash-value">{countLabel(sum(data.activity.today))}</div>
+            <div className="dash-sub">{t('昨日のこの時刻まで: {count} 件', { count: formatNumber(sum(data.activity.yesterday.slice(0, nowHour + 1))) })}</div>
             <div className="dash-body">
             <LineChart
-              endLabel={(value) => `${formatNumber(value)} 件`}
+              endLabel={countLabel}
               labels={Array.from({ length: 24 }, (_, hour) => String(hour))}
               series={[
-                { name: '今日', values: cumulative(data.activity.today).map((value, hour) => (hour <= nowHour ? value : null)), color: SERIES.current },
-                { name: '昨日', values: cumulative(data.activity.yesterday), color: SERIES.previous },
+                { name: t('今日'), values: cumulative(data.activity.today).map((value, hour) => (hour <= nowHour ? value : null)), color: SERIES.current },
+                { name: t('昨日'), values: cumulative(data.activity.yesterday), color: SERIES.previous },
               ]}
               formatLabel={hourLabel}
               height={170}
             />
             </div>
-            <div className="dash-foot"><span>今日 {formatNumber(sum(data.activity.today))} 件から集計</span><span /></div>
+            <div className="dash-foot"><span>{t('今日 {count} 件から集計', { count: formatNumber(sum(data.activity.today)) })}</span><span /></div>
           </div>
-          <MetricCard title="見つかった所見" hint="この期間に作られた所見の数（累計）" to="/o/finding" pair={data.series.findingsFound} data={data} compare={compare} />
-          <MetricCard title="閉じた所見" hint="この期間に修正済み・対応しないになった所見の数（累計）" to="/o/finding" pair={data.series.findingsClosed} data={data} compare={compare} />
-          <MetricCard title="終わった作業" hint="この期間に完了になった作業の数（累計）" to="/o/task" pair={data.series.tasksDone} data={data} compare={compare} />
-          <BarCard title="対応中の所見（深刻度）" hint="いま対応中の所見を深刻度で分けた数" to="/o/finding" total={openFindings}>
+          <MetricCard title={t('見つかった所見')} hint={t('この期間に作られた所見の数（累計）')} to="/o/finding" pair={data.series.findingsFound} data={data} compare={compare} />
+          <MetricCard title={t('閉じた所見')} hint={t('この期間に修正済み・対応しないになった所見の数（累計）')} to="/o/finding" pair={data.series.findingsClosed} data={data} compare={compare} />
+          <MetricCard title={t('終わった作業')} hint={t('この期間に完了になった作業の数（累計）')} to="/o/task" pair={data.series.tasksDone} data={data} compare={compare} />
+          <BarCard title={t('対応中の所見（深刻度）')} hint={t('いま対応中の所見を深刻度で分けた数')} to="/o/finding" total={openFindings}>
             <BarList rows={severityRows} />
           </BarCard>
-          <BarCard title="案件ごとの対応中の所見" hint="いま対応中の所見を案件で分けた数" to="/o/project" total={openFindings}>
+          <BarCard title={t('案件ごとの対応中の所見')} hint={t('いま対応中の所見を案件で分けた数')} to="/o/project" total={openFindings}>
             {data.openFindingsByProject.length ? (
               <BarList rows={data.openFindingsByProject.map((row) => ({ key: row.id, label: row.title, value: row.count, onClick: () => navigate(path(`/o/project/${row.id}`)) }))} />
             ) : (
-              <p className="muted">対応中の所見はありません</p>
+              <p className="muted">{t('対応中の所見はありません')}</p>
             )}
           </BarCard>
         </div>
@@ -318,8 +321,8 @@ export const HomePage = () => {
       {targetObject && (targets.data?.records.length ?? 0) > 0 && (
         <>
           <div className="section-head" style={{ marginTop: 48 }}>
-            <h2>対象機器</h2>
-            <div className="actions"><button className="link" onClick={() => navigate(path('/o/target'))}>すべて見る</button></div>
+            <h2>{t('対象機器')}</h2>
+            <div className="actions"><button className="link" onClick={() => navigate(path('/o/target'))}>{t('すべて見る')}</button></div>
           </div>
           <div className="device-strip">
             {targets.data!.records.slice(0, 20).map((record) => (
@@ -333,18 +336,18 @@ export const HomePage = () => {
         </>
       )}
 
-      <div className="section-head" style={{ marginTop: 48 }}><h2>Critical・High の所見</h2></div>
+      <div className="section-head" style={{ marginTop: 48 }}><h2>{t('Critical・High の所見')}</h2></div>
       {findingObject && findings.data?.records.length ? (
         <MiniTable object={findingObject} records={findings.data.records.slice(0, 8)} relations={findings.data.relations} columns={['severity', 'status', 'project']} />
       ) : (
-        <Empty image="/reflex/security/shield-lock.svg" title="対応中の Critical・High はありません" />
+        <Empty image="/reflex/security/shield-lock.svg" title={t('対応中の Critical・High はありません')} />
       )}
 
-      <div className="section-head" style={{ marginTop: 48 }}><h2>自分の作業</h2></div>
+      <div className="section-head" style={{ marginTop: 48 }}><h2>{t('自分の作業')}</h2></div>
       {taskObject && tasks.data?.records.length ? (
         <MiniTable object={taskObject} records={tasks.data.records} relations={tasks.data.relations} columns={['priority', 'status', 'dueDate']} />
       ) : (
-        <Empty image="/reflex/tools/logic-analyzer.svg" title="手元の作業はありません" />
+        <Empty image="/reflex/tools/logic-analyzer.svg" title={t('手元の作業はありません')} />
       )}
     </div>
   );

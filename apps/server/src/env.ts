@@ -11,4 +11,6 @@ export const env = {
   storageDir: process.env.STORAGE_DIR ?? './storage',
   maxUploadBytes: Number(process.env.MAX_UPLOAD_MB ?? 512) * 1024 * 1024,
   production: process.env.PRODUCTION === 'true',
+  // 公開の一覧を見張る人（隠す・戻す・消すができる）。カンマ区切りのメールアドレス
+  galleryModerators: new Set((process.env.GALLERY_MODERATORS ?? '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean)),
 };

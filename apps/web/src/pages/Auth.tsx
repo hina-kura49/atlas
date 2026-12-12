@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, ApiError, type Me } from '../api';
 import { useMe } from '../context';
+import { t } from '../i18n';
 
 // Stripe のログイン画面の形（斜めの色の帯・白いカード・下に別の導線）。色は Reflex の紫
 const AuthLayout = ({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) => (
@@ -29,7 +30,7 @@ const useSubmit = (action: () => Promise<void>) => {
     try {
       await action();
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : '送れませんでした');
+      setError(caught instanceof ApiError ? caught.message : t('送れませんでした'));
     } finally {
       setBusy(false);
     }
@@ -54,15 +55,15 @@ export const LoginPage = () => {
     await afterLogin(queryClient, navigate, next?.startsWith('/') && !next.startsWith('//') ? next : undefined);
   });
   return (
-    <AuthLayout footer={<>アカウントをお持ちでない場合は <Link to={`/signup${location.search}`} className="link">ワークスペースを作る</Link></>}>
-      <h1>アカウントにログイン</h1>
+    <AuthLayout footer={<>{t('アカウントをお持ちでない場合は')} <Link to={`/signup${location.search}`} className="link">{t('ワークスペースを作る')}</Link></>}>
+      <h1>{t('アカウントにログイン')}</h1>
       <form onSubmit={submit}>
-        <label className="label" htmlFor="email">メールアドレス</label>
+        <label className="label" htmlFor="email">{t('メールアドレス')}</label>
         <input id="email" className="input" type="email" autoComplete="email" autoFocus required value={email} onChange={(event) => setEmail(event.target.value)} />
-        <label className="label" htmlFor="password">パスワード</label>
+        <label className="label" htmlFor="password">{t('パスワード')}</label>
         <input id="password" className="input" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
         {error && <div className="error">{error}</div>}
-        <button className="btn btn-primary" disabled={busy}>{busy ? 'ログインしています…' : 'ログイン'}</button>
+        <button className="btn btn-primary" disabled={busy}>{busy ? t('ログインしています…') : t('ログイン')}</button>
       </form>
     </AuthLayout>
   );
@@ -79,20 +80,20 @@ export const SignupPage = () => {
   });
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: event.target.value });
   return (
-    <AuthLayout footer={<>アカウントをお持ちの場合は <Link to={`/login${location.search}`} className="link">ログイン</Link></>}>
-      <h1>ワークスペースを作る</h1>
+    <AuthLayout footer={<>{t('アカウントをお持ちの場合は')} <Link to={`/login${location.search}`} className="link">{t('ログイン')}</Link></>}>
+      <h1>{t('ワークスペースを作る')}</h1>
       <form onSubmit={submit}>
-        <label className="label" htmlFor="name">お名前</label>
+        <label className="label" htmlFor="name">{t('お名前')}</label>
         <input id="name" className="input" autoComplete="name" autoFocus required value={form.name} onChange={set('name')} />
-        <label className="label" htmlFor="email">メールアドレス</label>
+        <label className="label" htmlFor="email">{t('メールアドレス')}</label>
         <input id="email" className="input" type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
-        <label className="label" htmlFor="password">パスワード</label>
+        <label className="label" htmlFor="password">{t('パスワード')}</label>
         <input id="password" className="input" type="password" autoComplete="new-password" minLength={10} required value={form.password} onChange={set('password')} />
-        <p className="auth-hint">10 文字以上</p>
-        <label className="label" htmlFor="workspace">チーム・会社の名前</label>
+        <p className="auth-hint">{t('10 文字以上')}</p>
+        <label className="label" htmlFor="workspace">{t('チーム・会社の名前')}</label>
         <input id="workspace" className="input" autoComplete="organization" required value={form.workspaceName} onChange={set('workspaceName')} />
         {error && <div className="error">{error}</div>}
-        <button className="btn btn-primary" disabled={busy}>{busy ? '作っています…' : 'ワークスペースを作る'}</button>
+        <button className="btn btn-primary" disabled={busy}>{busy ? t('作っています…') : t('ワークスペースを作る')}</button>
       </form>
     </AuthLayout>
   );
@@ -112,21 +113,21 @@ export const InvitePage = () => {
   const here = encodeURIComponent(`/invite/${token}`);
   return (
     <AuthLayout>
-      <h1>招待</h1>
-      {invite.isError && <p className="error">招待が見つからないか、期限が切れています。</p>}
+      <h1>{t('招待')}</h1>
+      {invite.isError && <p className="error">{t('招待が見つからないか、期限が切れています。')}</p>}
       {invite.data && (
         <>
-          <p>「{invite.data.workspaceName}」に招待されています。</p>
+          <p>{t('「{workspace}」に招待されています。', { workspace: invite.data.workspaceName })}</p>
           {me.data ? (
             <form onSubmit={submit}>
-              <p className="muted">{me.data.user.email} として参加します。</p>
+              <p className="muted">{t('{email} として参加します。', { email: me.data.user.email })}</p>
               {error && <div className="error">{error}</div>}
-              <button className="btn btn-primary" disabled={busy}>参加する</button>
+              <button className="btn btn-primary" disabled={busy}>{t('参加する')}</button>
             </form>
           ) : (
             <p className="muted">
-              <Link to={`/login?next=${here}`} className="link">ログイン</Link> するか、
-              <Link to={`/signup?next=${here}`} className="link">アカウントを作って</Link> から参加してください。
+              <Link to={`/login?next=${here}`} className="link">{t('ログイン')}</Link> {t('するか、')}
+              <Link to={`/signup?next=${here}`} className="link">{t('アカウントを作って')}</Link> {t('から参加してください。')}
             </p>
           )}
         </>
