@@ -37,10 +37,10 @@ const useSubmit = (action: () => Promise<void>) => {
   return { error, busy, submit };
 };
 
-const afterLogin = async (queryClient: ReturnType<typeof useQueryClient>, navigate: ReturnType<typeof useNavigate>, next?: string) => {
+const afterLogin = async (queryClient: ReturnType<typeof useQueryClient>, navigate: ReturnType<typeof useNavigate>, next?: string, welcome = false) => {
   await queryClient.invalidateQueries({ queryKey: ['me'] });
   const me = await queryClient.fetchQuery({ queryKey: ['me'], queryFn: () => api<Me>('/me') });
-  navigate(next ?? `/w/${me.workspaces[0]?.id ?? ''}`);
+  navigate(next ?? `/w/${me.workspaces[0]?.id ?? ''}${welcome ? '?welcome=1' : ''}`);
 };
 
 export const LoginPage = () => {
@@ -75,7 +75,7 @@ export const SignupPage = () => {
   const next = new URLSearchParams(location.search).get('next') ?? undefined;
   const { error, busy, submit } = useSubmit(async () => {
     await api('/auth/signup', { body: form });
-    await afterLogin(queryClient, navigate, next?.startsWith('/') && !next.startsWith('//') ? next : undefined);
+    await afterLogin(queryClient, navigate, next?.startsWith('/') && !next.startsWith('//') ? next : undefined, true);
   });
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: event.target.value });
   return (
@@ -107,7 +107,7 @@ export const InvitePage = () => {
   const { error, busy, submit } = useSubmit(async () => {
     const { workspaceId } = await api<{ workspaceId: string }>(`/invites/${token}/accept`, { method: 'POST' });
     await queryClient.invalidateQueries({ queryKey: ['me'] });
-    navigate(`/w/${workspaceId}`);
+    navigate(`/w/${workspaceId}?welcome=1`);
   });
   const here = encodeURIComponent(`/invite/${token}`);
   return (

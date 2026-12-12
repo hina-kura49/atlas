@@ -1,8 +1,8 @@
 import { FILTER_OP_LABELS, type FieldDefinition, type ObjectDefinition, type ViewConfig, type ViewFilter } from '@bench/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Columns3, Plus, SlidersHorizontal, Table2, X } from 'lucide-react';
-import { useMemo, useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, ApiError, type RecordList as RecordListData, type RecordRow, type RelationTitle } from '../api';
 import { useObject, useWorkspace } from '../context';
 import { ProgressCell, useProjectProgress } from '../projects';
@@ -400,6 +400,13 @@ export const RecordListPage = () => {
   const display = current?.display ?? { cardFields: [], showEmpty: true };
   const [search, setSearch] = useState('');
   const [creating, setCreating] = useState<Record<string, unknown> | null>(null);
+  // はじめの一歩から来たとき（?new=1）は、すぐ作るダイアログを開く
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    if (searchParams.get('new') !== '1') return;
+    if (canEdit) setCreating({});
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams, canEdit]);
   const records = useRecords(objectKey, { filters: config?.filters, sorts: config?.sorts, q: search });
 
   if (!object || !config) return <div className="page">見つかりません</div>;

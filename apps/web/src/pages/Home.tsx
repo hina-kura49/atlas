@@ -1,3 +1,4 @@
+import { GettingStarted, WelcomeTour } from '../onboarding';
 import { SEVERITY_OPTIONS, type ObjectDefinition } from '@bench/shared';
 import { ChevronDown, Info, Plus, Table2, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -242,6 +243,8 @@ export const HomePage = () => {
   return (
     <div className="page dash" style={{ opacity: dashboard.isPlaceholderData ? 0.6 : 1 }}>
       <h1 className="date-title">{WEEKDAYS[now.getDay()]}、<span>{now.getMonth() + 1}月{now.getDate()}日</span></h1>
+      <WelcomeTour />
+      <GettingStarted />
 
       <div className="ov-head">
         <h2>概要</h2>

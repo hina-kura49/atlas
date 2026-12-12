@@ -146,17 +146,17 @@ export const FieldEditor = ({ field, value, onChange, onDone, autoFocus = true }
     case 'relation':
       return <RelationPicker field={field} value={value} onChange={commit} autoFocus={autoFocus} />;
     case 'boolean':
-      return <input type="checkbox" autoFocus checked={Boolean(value)} onChange={(event) => commit(event.target.checked)} onBlur={onDone} />;
+      return <input type="checkbox" autoFocus={autoFocus} checked={Boolean(value)} onChange={(event) => commit(event.target.checked)} onBlur={onDone} />;
     case 'date':
-      return <input className="input" type="date" autoFocus defaultValue={(value as string) ?? ''} onChange={(event) => onChange(event.target.value || null)} onBlur={onDone} />;
+      return <input className="input" type="date" autoFocus={autoFocus} defaultValue={(value as string) ?? ''} onChange={(event) => onChange(event.target.value || null)} onBlur={onDone} />;
     case 'number':
       return (
-        <input className="input" type="number" autoFocus value={draft} onChange={(event) => setDraft(event.target.value)}
+        <input className="input" type="number" autoFocus={autoFocus} value={draft} onChange={(event) => setDraft(event.target.value)}
           onBlur={() => commit(draft === '' ? null : Number(draft))} onKeyDown={(event) => event.key === 'Enter' && commit(draft === '' ? null : Number(draft))} />
       );
     default:
       return (
-        <input className="input" autoFocus value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={() => commit(draft.trim() || null)}
+        <input className="input" autoFocus={autoFocus} value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={() => commit(draft.trim() || null)}
           onKeyDown={(event) => {
             if (event.key === 'Enter') commit(draft.trim() || null);
             if (event.key === 'Escape') onDone();
