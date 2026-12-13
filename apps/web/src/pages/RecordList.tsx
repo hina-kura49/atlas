@@ -1,13 +1,13 @@
 import { FILTER_OP_LABELS, type FieldDefinition, type ObjectDefinition, type ViewConfig, type ViewFilter } from '@bench/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Columns3, Plus, SlidersHorizontal, Table2, X } from 'lucide-react';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, ApiError, type RecordList as RecordListData, type RecordRow, type RelationTitle } from '../api';
 import { useObject, useWorkspace } from '../context';
 import { t } from '../i18n';
 import { ProgressCell, useProjectProgress } from '../projects';
-import { FieldDisplay, FieldEditor, isArtField, KindPicker } from '../fields';
+import { FieldDisplay, FieldEditor, isArtField } from '../fields';
 import { Avatar, deviceArt, Dialog, Empty, identifierOf, OBJECT_ART, optionOf, Popover, PriorityIcon, shortDate, StatusIcon, titleOf, useToast } from '../ui';
 
 // 表は画面の幅に収める。題名の列が残りの幅を使い、ほかの列は種類ごとの幅にする
@@ -64,67 +64,8 @@ export const useUpdateRecord = (objectKey: string) => {
 
 // ---------- 作る ----------
 
-export const CreateRecordDialog = ({ objectKey, initial = {}, onClose }: { objectKey: string; initial?: Record<string, unknown>; onClose: () => void }) => {
-  const { workspaceId, path } = useWorkspace();
-  const object = useObject(objectKey);
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [data, setData] = useState<Record<string, unknown>>(initial);
-  const [error, setError] = useState<string | null>(null);
-  if (!object) return null;
-  const artField = object.fields.find(isArtField);
-  const quickFields = object.fields.filter(
-    (field, index, all) =>
-      field !== artField &&
-      field.key !== object.titleField &&
-      (initial[field.key] !== undefined ||
-        (['select', 'user', 'relation', 'date'].includes(field.type) && all.filter((candidate) => candidate !== artField && candidate.key !== object.titleField && ['select', 'user', 'relation', 'date'].includes(candidate.type)).indexOf(field) < 5)),
-  );
-  const set = (key: string, value: unknown) => setData((current) => ({ ...current, [key]: value }));
-  const submit = async (event?: FormEvent) => {
-    event?.preventDefault();
-    try {
-      const created = await api<RecordRow>(`/w/${workspaceId}/records/${object.key}`, { body: data });
-      await queryClient.invalidateQueries({ queryKey: [workspaceId] });
-      onClose();
-      navigate(path(`/o/${object.key}/${created.id}`));
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : t('作れませんでした'));
-    }
-  };
-  return (
-    <Dialog
-      title={t('{object}を作る', { object: object.labelSingular })}
-      onClose={onClose}
-      wide={Boolean(artField)}
-      footer={
-        <>
-          <button className="btn" onClick={onClose}>{t('やめる')}</button>
-          <button className="btn btn-primary" onClick={() => void submit()}>{t('作る')}</button>
-        </>
-      }
-    >
-      <form onSubmit={submit}>
-        <label className="label">{object.fields.find((field) => field.key === object.titleField)?.label}</label>
-        <input className="input" autoFocus value={String(data[object.titleField] ?? '')} onChange={(event) => set(object.titleField, event.target.value)} />
-        {artField && (
-          <>
-            <label className="label">{artField.label}</label>
-            <KindPicker field={artField} value={data[artField.key]} onChange={(value) => set(artField.key, value)} />
-          </>
-        )}
-        {quickFields.map((field) => (
-          <div key={field.key}>
-            <label className="label">{field.label}</label>
-            <FieldEditor field={field} value={data[field.key]} onChange={(value) => set(field.key, value)} onDone={() => {}} autoFocus={false} />
-          </div>
-        ))}
-        {error && <div className="error">{error}</div>}
-        <button hidden />
-      </form>
-    </Dialog>
-  );
-};
+import { CreateRecordDialog } from '../composer';
+export { CreateRecordDialog };
 
 // ---------- 絞り込みの部品（Stripe のフィルターの丸い札） ----------
 
