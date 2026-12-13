@@ -102,7 +102,8 @@ export const SignupPage = () => {
       </AuthLayout>
     );
   }
-  if (!code && !invite && !config.data?.openSignup) {
+  // ?operator は運営が最初のアカウントを作るとき（サーバーは運営のアドレスだけ通す）
+  if (!code && !invite && !config.data?.openSignup && !params.has('operator')) {
     return (
       <AuthLayout footer={footer}>
         <h1>{t('いまは申し込み制です')}</h1>
