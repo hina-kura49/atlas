@@ -20,7 +20,3 @@ export const migrate = async (): Promise<void> => {
   }
 };
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  await migrate();
-  await sql.end();
-}

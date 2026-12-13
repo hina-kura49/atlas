@@ -13,7 +13,7 @@ const credentials = z.object({
   password: z.string().min(10, 'パスワードは 10 文字以上にしてください').max(200),
 });
 
-// 同じメールアドレスへのログインの試行を 15 分に 10 回までにする
+// ログイン（メールアドレスごと）と登録（接続元ごと）の試行を 15 分に 10 回までにする
 const attempts = new Map<string, { count: number; resetAt: number }>();
 const checkRate = (key: string): void => {
   const now = Date.now();
@@ -38,6 +38,8 @@ export const authRoutes = async (app: FastifyInstance): Promise<void> => {
       }),
       request.body,
     );
+    // 公開すると誰でも登録できるので、同じ接続元からの作りすぎを止める
+    checkRate(`signup:${request.ip}`);
     const passwordHash = await hashPassword(body.password);
     const userId = await sql.begin(async (tx) => {
       const [exists] = await tx`select 1 from users where email = ${body.email}`;
