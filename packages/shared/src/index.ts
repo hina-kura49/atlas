@@ -6,3 +6,4 @@ export * from './automationTemplates.js';
 export * from './i18n.js';
 export * from './i18nStandard.js';
 export * from './gallery.js';
+export * from './tutorial.js';

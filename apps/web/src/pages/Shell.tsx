@@ -3,6 +3,7 @@ import { Command } from 'cmdk';
 import { Check, ChevronDown, House, Inbox, LogOut, Plus, Search, Settings, Workflow } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router';
+import { TourGuide } from '../onboarding';
 import { api, ApiError, type RecordList } from '../api';
 import { useWorkspace } from '../context';
 import { t } from '../i18n';
@@ -227,6 +228,7 @@ export const Shell = () => {
           </div>
           <div className="content">
             <Outlet />
+            <TourGuide />
           </div>
         </main>
       </div>

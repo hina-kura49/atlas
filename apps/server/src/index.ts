@@ -19,6 +19,7 @@ import { automationRoutes, inboundHookRoutes } from './routes/automation.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { mcpRoutes, mcpTokenRoutes } from './routes/mcp.js';
 import { recordRoutes } from './routes/records.js';
+import { sampleRoutes } from './routes/sample.js';
 import { workspaceRoutes } from './routes/workspace.js';
 import { assertUuid } from './validation.js';
 
@@ -68,6 +69,7 @@ export const buildApp = async () => {
         });
         await scoped.register(workspaceRoutes);
         await scoped.register(recordRoutes);
+        await scoped.register(sampleRoutes);
         await scoped.register(automationRoutes);
         await scoped.register(galleryWorkspaceRoutes);
         await scoped.register(dashboardRoutes);
