@@ -72,7 +72,7 @@ const RelatedTable = ({ object, records, relations }: { object: ObjectDefinition
     <table className="table">
       <tbody>
         {records.map((record) => (
-          <tr key={record.id} className="clickable" onClick={() => navigate(path(`/o/${object.key}/${record.id}`))}>
+          <tr key={record.id} data-record-id={record.id} className="clickable" onClick={() => navigate(path(`/o/${object.key}/${record.id}`))}>
             <td className="id">{identifierOf(object, record)}</td>
             <td className="primary">{titleOf(object, record)}</td>
             <td>{leadField && <FieldDisplay field={leadField} value={record.data[leadField.key]} relations={relations} />}</td>
@@ -222,7 +222,7 @@ export const RecordDetailPage = () => {
 
       <div className="tabs">
         {tabs.map((item) => (
-          <button key={item.key} className={`tab ${tab === item.key ? 'active' : ''}`} onClick={() => setTab(item.key)}>
+          <button key={item.key} data-tab={item.key} className={`tab ${tab === item.key ? 'active' : ''}`} onClick={() => setTab(item.key)}>
             {item.label} {item.count ? <span className="count">{item.count}</span> : null}
           </button>
         ))}

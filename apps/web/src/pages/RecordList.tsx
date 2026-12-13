@@ -245,7 +245,7 @@ const RecordTable = ({ object, records, relations, config, onSort, onOpen }: { o
         </thead>
         <tbody>
           {records.map((record) => (
-            <tr key={record.id} className="clickable" onClick={() => onOpen(record)}>
+            <tr key={record.id} data-record-id={record.id} className="clickable" onClick={() => onOpen(record)}>
               {object.key === 'target' && <td><img className="thumb" src={deviceArt(record.data.kind)} alt="" /></td>}
               <td className="id">{identifierOf(object, record)}</td>
               <td className="primary">{titleOf(object, record)}</td>
@@ -346,6 +346,7 @@ export const LinearBoard = ({ object, records, relations, groupKey, display, onO
               return (
                 <div
                   key={record.id}
+                  data-record-id={record.id}
                   className={`lb-card ${dragging === record.id ? 'dragging' : ''}`}
                   draggable={canEdit}
                   onDragStart={(event) => { event.dataTransfer.setData('text/plain', record.id); setDragging(record.id); }}

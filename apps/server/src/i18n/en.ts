@@ -91,4 +91,5 @@ export const EN: Dictionary = {
   '会社・チームの名前を入れてください': 'Enter your company or team name',
   '登録のリンクが見つからないか、期限が切れています': 'This sign-up link is invalid or has expired',
   '申し込みのときのメールアドレスで登録してください': 'Use the email address you applied with',
+  見本の案件はもうあります: 'The sample engagement already exists',
 };

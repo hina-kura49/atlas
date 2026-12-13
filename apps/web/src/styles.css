@@ -672,3 +672,26 @@ img.ws-mark { object-fit: cover; }
 .ops-row-actions { display: flex; gap: 6px; align-items: center; height: 56px; }
 .auth-lead { margin: -8px 0 16px; font-size: 14px; line-height: 1.7; }
 .auth-card > .muted { font-size: 14px; line-height: 1.7; margin: 0 0 20px; }
+
+/* ---------- 最初のチュートリアル: 見本の案件を実際に操作する ---------- */
+.tour-plan { margin: 14px 0 4px; padding: 0; list-style: none; counter-reset: plan; display: grid; gap: 6px; }
+.tour-plan li { counter-increment: plan; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-strong); }
+.tour-plan li::before { content: counter(plan); width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-size: 12px; font-weight: 600; }
+.tour-foot .btn-primary svg { width: 14px; height: 14px; }
+/* 光らせる枠: 周りを少し暗くするが、押すのは邪魔しない */
+.tour-spot { position: fixed; z-index: 900; border-radius: 10px; pointer-events: none; box-shadow: 0 0 0 2px var(--brand), 0 0 0 6px color-mix(in srgb, var(--brand) 28%, transparent), 0 0 0 9999px rgba(15, 14, 30, .28); transition: top 180ms, left 180ms, width 180ms, height 180ms; animation: tour-pulse 1.8s ease-in-out infinite; }
+@keyframes tour-pulse { 50% { box-shadow: 0 0 0 2px var(--brand), 0 0 0 10px color-mix(in srgb, var(--brand) 14%, transparent), 0 0 0 9999px rgba(15, 14, 30, .28); } }
+@media (prefers-reduced-motion: reduce) { .tour-spot { animation: none; transition: none; } }
+.tour-bubble { position: fixed; z-index: 901; width: 320px; max-width: calc(100vw - 24px); padding: 16px 18px 12px; border-radius: var(--radius-lg); background: var(--bg); border: 1px solid var(--border); box-shadow: 0 18px 50px -18px rgba(20, 16, 60, .45); }
+.tour-bubble.docked, .tour-bubble.tour-done { right: 24px; bottom: 24px; }
+.tour-bubble-step { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--brand); margin-bottom: 4px; }
+.tour-bubble h3 { font: 600 15px/22px var(--font); color: var(--text-strong); margin: 0 0 4px; }
+.tour-bubble p { font-size: 13px; line-height: 1.7; color: var(--text-muted); margin: 0 0 10px; }
+.tour-bubble-dots { display: flex; gap: 5px; margin-bottom: 8px; }
+.tour-bubble-dots span { height: 4px; flex: 1; border-radius: 2px; background: var(--border); }
+.tour-bubble-dots span.on { background: var(--brand); }
+.tour-bubble-dots span.now { background: color-mix(in srgb, var(--brand) 40%, transparent); }
+.gs-list .gs-tour button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--brand); border-radius: var(--radius-md); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.gs-list .gs-tour button:disabled { cursor: default; }
+.gs-list .gs-tour:not(.done) .gs-check { background: var(--brand); border-color: var(--brand); }
+.gs-list .gs-tour .gs-check svg { width: 10px; height: 10px; color: #fff; fill: #fff; }

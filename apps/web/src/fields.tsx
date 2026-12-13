@@ -173,11 +173,11 @@ export const PropertyRow = ({ field, value, relations, editable, onChange }: { f
     <>
       <div className="k">{field.label}</div>
       {editing ? (
-        <div className="v" style={{ padding: '4px 0', ...(isArtField(field) ? { gridColumn: '1 / -1' } : {}) }}>
+        <div className="v" data-field={field.key} style={{ padding: '4px 0', ...(isArtField(field) ? { gridColumn: '1 / -1' } : {}) }}>
           <FieldEditor field={field} value={value} onChange={onChange} onDone={() => setEditing(false)} />
         </div>
       ) : (
-        <div className={`v ${editable ? 'editable' : ''}`} onClick={() => editable && setEditing(true)} role={editable ? 'button' : undefined}>
+        <div className={`v ${editable ? 'editable' : ''}`} data-field={field.key} onClick={() => editable && setEditing(true)} role={editable ? 'button' : undefined}>
           <FieldDisplay field={field} value={value} relations={relations} />
         </div>
       )}
