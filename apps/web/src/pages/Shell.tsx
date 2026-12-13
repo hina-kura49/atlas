@@ -10,6 +10,7 @@ import { t } from '../i18n';
 import { Avatar, Dialog, identifierOf, objectIcon, Popover, titleOf, WorkspaceMark } from '../ui';
 import { ProgressRing, useProjectProgress } from '../projects';
 import { CreateRecordDialog, useRecords } from './RecordList';
+import { NoticeHost } from '../composer';
 
 const CommandPalette = ({ onClose, onCreate }: { onClose: () => void; onCreate: (objectKey: string) => void }) => {
   const { workspaceId, objects, path } = useWorkspace();
@@ -150,11 +151,17 @@ const WorkspaceSwitcher = () => {
 
 export const Shell = () => {
   const { me, objects, path } = useWorkspace();
-  const { objectKey } = useParams();
+  const { objectKey, recordId } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [creating, setCreating] = useState<string | null>(null);
+  const [creating, setCreating] = useState<{ objectKey: string; initial: Record<string, unknown> } | null>(null);
+  // 今いる画面に合わせて、作る種類と最初の値を決める（案件の画面なら、その案件の作業）
+  const startCreate = (key?: string) => {
+    if (key) return setCreating({ objectKey: key, initial: {} });
+    if (objectKey === 'project' && recordId) return setCreating({ objectKey: 'task', initial: { project: recordId } });
+    setCreating({ objectKey: objectKey ?? 'task', initial: {} });
+  };
   const projectList = useRecords('project', { filters: [{ field: 'status', op: 'in', value: ['proposal', 'active', 'reporting'] }], sorts: [{ field: 'startDate', direction: 'desc' }] });
   const projects = objects.some((object) => object.key === 'project') ? (projectList.data?.records ?? []).slice(0, 8) : [];
   const progressOf = useProjectProgress();
@@ -167,12 +174,12 @@ export const Shell = () => {
         setPaletteOpen((open) => !open);
       } else if (!typing && !event.metaKey && !event.ctrlKey && event.key === 'c' && !paletteOpen && !creating) {
         event.preventDefault();
-        setCreating(objectKey ?? 'task');
+        startCreate();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [objectKey, paletteOpen, creating]);
+  }, [objectKey, recordId, paletteOpen, creating]);
 
   const logout = async () => {
     await api('/auth/logout', { method: 'POST' });
@@ -224,7 +231,7 @@ export const Shell = () => {
             </button>
             <span className="spacer" />
             <button className="top-icon" title={t('設定')} onClick={() => navigate(path('/settings'))}><Settings size={18} /></button>
-            <button className="top-plus" title={t('作る（C）')} onClick={() => setCreating(objectKey ?? 'task')}><Plus size={16} /></button>
+            <button className="top-plus" title={t('作る（C）')} onClick={() => startCreate()}><Plus size={16} /></button>
           </div>
           <div className="content">
             <Outlet />
@@ -232,8 +239,9 @@ export const Shell = () => {
           </div>
         </main>
       </div>
-      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onCreate={setCreating} />}
-      {creating && <CreateRecordDialog objectKey={creating} onClose={() => setCreating(null)} />}
+      {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onCreate={(key) => startCreate(key)} />}
+      {creating && <CreateRecordDialog objectKey={creating.objectKey} initial={creating.initial} onClose={() => setCreating(null)} />}
+      <NoticeHost />
     </div>
   );
 };

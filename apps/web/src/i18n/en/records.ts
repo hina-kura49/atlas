@@ -102,4 +102,15 @@ export default {
   '{object}はまだありません': 'No {object} yet',
   '最初の{object}を作る': 'Create your first {object}',
   'Critical・High': 'Critical / High',
+
+  // composer.tsx（記録を作る小さな画面）
+  '開く': 'Open',
+  '日付を消す': 'Clear date',
+  '題名を書いてください': 'Add a title',
+  '{id} を作りました': 'Created {id}',
+  '種類を変える': 'Change type',
+  '新しい{object}': 'New {object}',
+  '{object}の題名': '{object} title',
+  '{field}を書く（任意）': 'Add {field} (optional)',
+  '続けて作る': 'Create more',
 };
