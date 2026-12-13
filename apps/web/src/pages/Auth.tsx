@@ -150,7 +150,7 @@ export const ApplyPage = () => {
     return (
       <AuthLayout footer={footer}>
         <h1>{t('申し込みを受け付けました')}</h1>
-        <p className="muted">{t('内容を確かめて、{email} に登録のリンクをお送りします。数日お待ちください。', { email: form.email })}</p>
+        <p className="muted">{t('ありがとうございます。2 営業日以内に、{email} へ登録のリンクをお送りします。', { email: form.email })}</p>
       </AuthLayout>
     );
   }

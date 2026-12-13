@@ -64,7 +64,7 @@ export default {
   'いまは申し込み制です': 'Early access is by application',
   'Reflex Atlas は先行して使う方を募集しています。申し込みを確かめたあと、登録のリンクをメールでお送りします。': 'Reflex Atlas is in early access. Once we review your application, we’ll email you a sign-up link.',
   '申し込みを受け付けました': 'Application received',
-  '内容を確かめて、{email} に登録のリンクをお送りします。数日お待ちください。': 'We’ll review it and send a sign-up link to {email}. Please allow a few days.',
+  'ありがとうございます。2 営業日以内に、{email} へ登録のリンクをお送りします。': 'Thanks! We’ll send a sign-up link to {email} within 2 business days.',
   'Reflex Atlas は、ハードウェアの脆弱性診断の案件・対象・所見をひとつにまとめる道具です。いまは先行して使う方を募集しています。': 'Reflex Atlas brings hardware security engagements, targets and findings into one place. We’re now inviting early users.',
   '仕事のメールアドレス': 'Work email',
   '会社・チームの名前': 'Company or team',
