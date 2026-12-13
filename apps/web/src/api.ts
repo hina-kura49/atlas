@@ -34,7 +34,7 @@ export const api = async <TResult = unknown>(path: string, options: Options = {}
 };
 
 export type WorkspaceSummary = { id: string; name: string; role: Role; icon: string | null; color: string | null };
-export type Me = { user: { id: string; email: string; name: string; avatar: string | null; locale: Lang | null }; workspaces: WorkspaceSummary[] };
+export type Me = { user: { id: string; email: string; name: string; avatar: string | null; locale: Lang | null }; workspaces: WorkspaceSummary[]; operator?: boolean };
 export type Role = 'owner' | 'admin' | 'member' | 'viewer';
 export type Member = { id: string; name: string; email: string; role: Role; avatar?: string | null };
 export type RecordRow = {

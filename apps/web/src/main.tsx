@@ -3,7 +3,8 @@ import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Navigate, RouterProvider, useLocation, useParams } from 'react-router';
 import { WorkspaceProvider, useMe } from './context';
-import { InvitePage, LoginPage, SignupPage } from './pages/Auth';
+import { ApplyPage, InvitePage, LoginPage, SignupPage } from './pages/Auth';
+import { OpsPage } from './pages/Ops';
 import { AutomationsPage } from './pages/Automations';
 import { HomePage } from './pages/Home';
 import { RecordDetailPage } from './pages/RecordDetail';
@@ -46,13 +47,15 @@ const WorkspaceRoute = () => {
   );
 };
 
-const Root = () => <RequireLogin>{(me) => <Navigate to={me.workspaces[0] ? `/w/${me.workspaces[0].id}` : '/signup'} replace />}</RequireLogin>;
+const Root = () => <RequireLogin>{(me) => <Navigate to={me.workspaces[0] ? `/w/${me.workspaces[0].id}` : '/apply'} replace />}</RequireLogin>;
 
 const router = createBrowserRouter([
   { path: '/', element: <Root /> },
   { path: '/login', element: <LoginPage /> },
   { path: '/signup', element: <SignupPage /> },
   { path: '/invite/:token', element: <InvitePage /> },
+  { path: '/apply', element: <ApplyPage /> },
+  { path: '/ops', element: <RequireLogin>{() => <OpsPage />}</RequireLogin> },
   {
     path: '/w/:workspaceId',
     element: <WorkspaceRoute />,

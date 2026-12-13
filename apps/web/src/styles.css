@@ -660,3 +660,15 @@ img.ws-mark { object-fit: cover; }
 .gal-meta span { display: inline-flex; align-items: center; gap: 4px; }
 .gal-notes { margin: 14px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--text-muted); }
 .gal-bar .select { width: auto; flex: none; }
+
+/* 運営の画面（先行利用の申し込み） */
+.ops-approved { border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin: 0 0 24px; background: var(--bg-subtle); display: flex; flex-direction: column; gap: 8px; }
+.ops-message { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+.ops-message pre { margin: 8px 0 0; white-space: pre-wrap; font: inherit; line-height: 1.7; }
+.ops-actions { display: flex; gap: 8px; }
+.ops-table td { vertical-align: middle; height: 56px; }
+.ops-table .small { font-size: 12px; }
+.ops-usecase { max-width: 280px; }
+.ops-row-actions { display: flex; gap: 6px; align-items: center; height: 56px; }
+.auth-lead { margin: -8px 0 16px; font-size: 14px; line-height: 1.7; }
+.auth-card > .muted { font-size: 14px; line-height: 1.7; margin: 0 0 20px; }

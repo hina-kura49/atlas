@@ -5,8 +5,10 @@ import { createSession, destroySession, HttpError, requireUser } from '../auth.j
 import { hashPassword, hashToken, verifyPassword } from '../crypto.js';
 import { sql } from '../db.js';
 import { seedStandardObjects } from '../metadata.js';
+import { env } from '../env.js';
 import { imageSchema } from '../images.js';
 import { parse } from '../validation.js';
+import { isOperator } from './access.js';
 
 const credentials = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
@@ -15,7 +17,7 @@ const credentials = z.object({
 
 // ログイン（メールアドレスごと）と登録（接続元ごと）の試行を 15 分に 10 回までにする
 const attempts = new Map<string, { count: number; resetAt: number }>();
-const checkRate = (key: string): void => {
+export const checkRate = (key: string): void => {
   const now = Date.now();
   const entry = attempts.get(key);
   if (!entry || entry.resetAt < now) {
@@ -30,29 +32,54 @@ const checkRate = (key: string): void => {
 const DUMMY_HASH = await hashPassword('dummy-password-for-timing');
 
 export const authRoutes = async (app: FastifyInstance): Promise<void> => {
+  // 登録は申し込み制。承認のリンク（code）か、ワークスペースへの招待（invite）があるときだけ受け付ける
   app.post('/api/auth/signup', async (request, reply) => {
     const body = parse(
       credentials.extend({
         name: z.string().trim().min(1).max(80),
-        workspaceName: z.string().trim().min(1).max(80),
+        workspaceName: z.string().trim().min(1).max(80).optional(),
+        code: z.string().max(200).optional(),
+        invite: z.string().max(200).optional(),
       }),
       request.body,
     );
-    // 公開すると誰でも登録できるので、同じ接続元からの作りすぎを止める
     checkRate(`signup:${request.ip}`);
+    // 運営のアドレスだけは、申し込みなしで作れる（最初の運営のアカウントを作るため）
+    if (!body.code && !body.invite && !env.openSignup && !env.operators.has(body.email)) throw new HttpError(403, 'いまは申し込み制です。先行利用を申し込んでください');
+    if (!body.invite && !body.workspaceName) throw new HttpError(400, 'チーム・会社の名前を入れてください');
     const passwordHash = await hashPassword(body.password);
-    const userId = await sql.begin(async (tx) => {
+    const result = await sql.begin(async (tx) => {
+      if (body.code) {
+        const [access] = await tx<{ email: string }[]>`
+          update access_requests set used_at = now()
+          where code_hash = ${hashToken(body.code)} and status = 'approved' and used_at is null and code_expires_at > now()
+          returning email`;
+        if (!access) throw new HttpError(404, '登録のリンクが見つからないか、期限が切れています');
+        if (access.email.toLowerCase() !== body.email) throw new HttpError(400, '申し込みのときのメールアドレスで登録してください');
+      }
+      let invited: { workspaceId: string; role: string } | undefined;
+      if (body.invite) {
+        [invited] = await tx<{ workspaceId: string; role: string }[]>`
+          update invites set used_at = now()
+          where token_hash = ${hashToken(body.invite)} and used_at is null and expires_at > now()
+          returning workspace_id, role`;
+        if (!invited) throw new HttpError(404, '招待が見つからないか、期限が切れています');
+      }
       const [exists] = await tx`select 1 from users where email = ${body.email}`;
       if (exists) throw new HttpError(409, 'このメールアドレスは登録済みです');
       const [user] = await tx<{ id: string }[]>`
         insert into users (email, name, password_hash) values (${body.email}, ${body.name}, ${passwordHash}) returning id`;
-      const [workspace] = await tx<{ id: string }[]>`insert into workspaces (name) values (${body.workspaceName}) returning id`;
+      if (invited) {
+        await tx`insert into members (workspace_id, user_id, role) values (${invited.workspaceId}, ${user!.id}, ${invited.role})`;
+        return { userId: user!.id, workspaceId: invited.workspaceId };
+      }
+      const [workspace] = await tx<{ id: string }[]>`insert into workspaces (name) values (${body.workspaceName!}) returning id`;
       await tx`insert into members (workspace_id, user_id, role) values (${workspace!.id}, ${user!.id}, 'owner')`;
       await seedStandardObjects(tx, workspace!.id);
-      return user!.id;
+      return { userId: user!.id, workspaceId: workspace!.id };
     });
-    await createSession(reply, userId);
-    return { ok: true };
+    await createSession(reply, result.userId);
+    return { ok: true, workspaceId: result.workspaceId };
   });
 
   app.post('/api/auth/login', async (request, reply) => {
@@ -115,7 +142,7 @@ export const authRoutes = async (app: FastifyInstance): Promise<void> => {
       select w.id, w.name, w.icon, w.color, m.role from members m join workspaces w on w.id = m.workspace_id
       where m.user_id = ${auth.userId}
       order by m.created_at`;
-    return { user, workspaces };
+    return { user, workspaces, operator: await isOperator(auth.userId) };
   });
 
   app.get<{ Params: { token: string } }>('/api/invites/:token', async (request) => {

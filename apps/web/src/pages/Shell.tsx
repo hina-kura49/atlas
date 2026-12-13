@@ -1,6 +1,6 @@
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { Command } from 'cmdk';
-import { Check, ChevronDown, House, LogOut, Plus, Search, Settings, Workflow } from 'lucide-react';
+import { Check, ChevronDown, House, Inbox, LogOut, Plus, Search, Settings, Workflow } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router';
 import { api, ApiError, type RecordList } from '../api';
@@ -210,6 +210,7 @@ export const Shell = () => {
           <NavLink to={path('/automations')} className="nav-item"><Workflow /> {t('自動化')}</NavLink>
 
           <div className="sidebar-foot">
+            {me.operator && <NavLink to="/ops" className="nav-item"><Inbox /> 申し込み</NavLink>}
             <NavLink to={path('/settings')} className="nav-item"><Settings /> {t('設定')}</NavLink>
             <NavLink to={path('/account')} className="nav-item nav-me"><Avatar member={me.user} size={18} /> <span className="nav-me-name">{me.user.name}</span></NavLink>
             <button className="nav-item" onClick={logout}><LogOut /> {t('ログアウト')}</button>

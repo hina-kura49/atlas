@@ -84,4 +84,11 @@ export const EN: Dictionary = {
   '公開は 1 日に {count} 件までです': 'You can share up to {count} automations a day',
   '送り先の URL を入れてから使ってください': 'Enter a destination URL before using this',
   '公開した自動化': 'Shared automation',
+
+  // 先行利用の申し込み
+  'いまは申し込み制です。先行利用を申し込んでください': 'Reflex Atlas is invite-only for now. Please apply for early access.',
+  'チーム・会社の名前を入れてください': 'Enter your team or company name',
+  '会社・チームの名前を入れてください': 'Enter your company or team name',
+  '登録のリンクが見つからないか、期限が切れています': 'This sign-up link is invalid or has expired',
+  '申し込みのときのメールアドレスで登録してください': 'Use the email address you applied with',
 };

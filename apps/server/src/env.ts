@@ -13,4 +13,12 @@ export const env = {
   production: process.env.PRODUCTION === 'true',
   // 公開の一覧を見張る人（隠す・戻す・消すができる）。カンマ区切りのメールアドレス
   galleryModerators: new Set((process.env.GALLERY_MODERATORS ?? '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean)),
+  // 誰でも登録できるようにする（手元の開発用）。本番は申し込み制なので false のまま
+  openSignup: process.env.OPEN_SIGNUP === 'true',
+  // 運営（先行利用の申し込みを見て承認する人）。カンマ区切りのメールアドレス
+  operators: new Set((process.env.OPERATOR_EMAILS ?? '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean)),
+  // 申し込みが来たことを知らせる先
+  accessRequestNotify: process.env.ACCESS_REQUEST_NOTIFY ?? '',
+  resendApiKey: process.env.RESEND_API_KEY ?? '',
+  mailFrom: process.env.MAIL_FROM ?? 'Reflex Atlas <atlas@reflex-hs.jp>',
 };

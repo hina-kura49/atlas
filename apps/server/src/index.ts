@@ -12,6 +12,7 @@ import { requestLang, st } from './i18n/index.js';
 import { env } from './env.js';
 import { syncStandardObjects } from './metadata.js';
 import { migrate } from './migrate.js';
+import { accessRoutes } from './routes/access.js';
 import { authRoutes } from './routes/auth.js';
 import { runDueSchedules } from './automation/engine.js';
 import { automationRoutes, inboundHookRoutes } from './routes/automation.js';
@@ -56,6 +57,7 @@ export const buildApp = async () => {
   await app.register(async (api) => {
     api.addHook('onRequest', resolveAuth);
     await api.register(authRoutes);
+    await api.register(accessRoutes);
     await api.register(inboundHookRoutes);
     await api.register(galleryRoutes);
     await api.register(

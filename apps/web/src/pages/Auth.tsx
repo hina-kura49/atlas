@@ -55,7 +55,7 @@ export const LoginPage = () => {
     await afterLogin(queryClient, navigate, next?.startsWith('/') && !next.startsWith('//') ? next : undefined);
   });
   return (
-    <AuthLayout footer={<>{t('アカウントをお持ちでない場合は')} <Link to={`/signup${location.search}`} className="link">{t('ワークスペースを作る')}</Link></>}>
+    <AuthLayout footer={<>{t('アカウントをお持ちでない場合は')} <Link to={location.search.includes('invite') ? `/signup${location.search}` : '/apply'} className="link">{location.search.includes('invite') ? t('アカウントを作る') : t('先行利用を申し込む')}</Link></>}>
       <h1>{t('アカウントにログイン')}</h1>
       <form onSubmit={submit}>
         <label className="label" htmlFor="email">{t('メールアドレス')}</label>
@@ -69,31 +69,107 @@ export const LoginPage = () => {
   );
 };
 
+// 登録。承認のリンク（?code=）か、招待（?next=/invite/…）から来たときだけ作れる
 export const SignupPage = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const params = new URLSearchParams(location.search);
+  const code = params.get('code') ?? undefined;
+  const next = params.get('next') ?? undefined;
+  const invite = /^\/invite\/([\w-]+)$/.exec(next ?? '')?.[1];
+  const config = useQuery({ queryKey: ['auth-config'], queryFn: () => api<{ openSignup: boolean }>('/auth/config') });
+  const access = useQuery({ queryKey: ['access-code', code], queryFn: () => api<{ name: string; email: string; company: string }>(`/access-codes/${code}`), enabled: !!code, retry: false });
   const [form, setForm] = useState({ name: '', email: '', password: '', workspaceName: '' });
-  const next = new URLSearchParams(location.search).get('next') ?? undefined;
+  const [filled, setFilled] = useState(false);
+  if (access.data && !filled) {
+    setFilled(true);
+    setForm({ ...form, name: access.data.name, email: access.data.email, workspaceName: access.data.company });
+  }
   const { error, busy, submit } = useSubmit(async () => {
-    await api('/auth/signup', { body: form });
-    await afterLogin(queryClient, navigate, next?.startsWith('/') && !next.startsWith('//') ? next : undefined, true);
+    const { workspaceId } = await api<{ workspaceId: string }>('/auth/signup', { body: { ...form, workspaceName: invite ? undefined : form.workspaceName, code, invite } });
+    await queryClient.invalidateQueries({ queryKey: ['me'] });
+    navigate(`/w/${workspaceId}?welcome=1`);
   });
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: event.target.value });
+  const footer = <>{t('アカウントをお持ちの場合は')} <Link to={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="link">{t('ログイン')}</Link></>;
+  if (config.isLoading || (code && access.isLoading)) return <AuthLayout footer={footer}>{null}</AuthLayout>;
+  if (code && access.isError) {
+    return (
+      <AuthLayout footer={footer}>
+        <h1>{t('登録のリンクが使えません')}</h1>
+        <p className="muted">{t('リンクが見つからないか、期限が切れています。お手数ですが、もう一度申し込むか、届いたメールに返信してください。')}</p>
+        <Link to="/apply" className="btn btn-primary">{t('先行利用を申し込む')}</Link>
+      </AuthLayout>
+    );
+  }
+  if (!code && !invite && !config.data?.openSignup) {
+    return (
+      <AuthLayout footer={footer}>
+        <h1>{t('いまは申し込み制です')}</h1>
+        <p className="muted">{t('Reflex Atlas は先行して使う方を募集しています。申し込みを確かめたあと、登録のリンクをメールでお送りします。')}</p>
+        <Link to="/apply" className="btn btn-primary">{t('先行利用を申し込む')}</Link>
+      </AuthLayout>
+    );
+  }
   return (
-    <AuthLayout footer={<>{t('アカウントをお持ちの場合は')} <Link to={`/login${location.search}`} className="link">{t('ログイン')}</Link></>}>
-      <h1>{t('ワークスペースを作る')}</h1>
+    <AuthLayout footer={footer}>
+      <h1>{invite ? t('アカウントを作る') : t('ワークスペースを作る')}</h1>
       <form onSubmit={submit}>
         <label className="label" htmlFor="name">{t('お名前')}</label>
         <input id="name" className="input" autoComplete="name" autoFocus required value={form.name} onChange={set('name')} />
         <label className="label" htmlFor="email">{t('メールアドレス')}</label>
-        <input id="email" className="input" type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
+        <input id="email" className="input" type="email" autoComplete="email" required readOnly={!!code} value={form.email} onChange={set('email')} />
         <label className="label" htmlFor="password">{t('パスワード')}</label>
         <input id="password" className="input" type="password" autoComplete="new-password" minLength={10} required value={form.password} onChange={set('password')} />
         <p className="auth-hint">{t('10 文字以上')}</p>
-        <label className="label" htmlFor="workspace">{t('チーム・会社の名前')}</label>
-        <input id="workspace" className="input" autoComplete="organization" required value={form.workspaceName} onChange={set('workspaceName')} />
+        {!invite && (
+          <>
+            <label className="label" htmlFor="workspace">{t('チーム・会社の名前')}</label>
+            <input id="workspace" className="input" autoComplete="organization" required value={form.workspaceName} onChange={set('workspaceName')} />
+          </>
+        )}
         {error && <div className="error">{error}</div>}
-        <button className="btn btn-primary" disabled={busy}>{busy ? t('作っています…') : t('ワークスペースを作る')}</button>
+        <button className="btn btn-primary" disabled={busy}>{busy ? t('作っています…') : invite ? t('アカウントを作って参加する') : t('ワークスペースを作る')}</button>
+      </form>
+    </AuthLayout>
+  );
+};
+
+// 先行利用の申し込み。運営に知らせが届き、承認すると登録のリンクをメールで送る
+export const ApplyPage = () => {
+  const [form, setForm] = useState({ name: '', email: '', company: '', role: '', useCase: '' });
+  const [done, setDone] = useState(false);
+  const { error, busy, submit } = useSubmit(async () => {
+    await api('/access-requests', { body: form });
+    setDone(true);
+  });
+  const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [key]: event.target.value });
+  const footer = <>{t('アカウントをお持ちの場合は')} <Link to="/login" className="link">{t('ログイン')}</Link></>;
+  if (done) {
+    return (
+      <AuthLayout footer={footer}>
+        <h1>{t('申し込みを受け付けました')}</h1>
+        <p className="muted">{t('内容を確かめて、{email} に登録のリンクをお送りします。数日お待ちください。', { email: form.email })}</p>
+      </AuthLayout>
+    );
+  }
+  return (
+    <AuthLayout footer={footer}>
+      <h1>{t('先行利用を申し込む')}</h1>
+      <p className="muted auth-lead">{t('Reflex Atlas は、ハードウェアの脆弱性診断の案件・対象・所見をひとつにまとめる道具です。いまは先行して使う方を募集しています。')}</p>
+      <form onSubmit={submit}>
+        <label className="label" htmlFor="name">{t('お名前')}</label>
+        <input id="name" className="input" autoComplete="name" autoFocus required maxLength={80} value={form.name} onChange={set('name')} />
+        <label className="label" htmlFor="email">{t('仕事のメールアドレス')}</label>
+        <input id="email" className="input" type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
+        <label className="label" htmlFor="company">{t('会社・チームの名前')}</label>
+        <input id="company" className="input" autoComplete="organization" required maxLength={120} value={form.company} onChange={set('company')} />
+        <label className="label" htmlFor="role">{t('役割（任意）')}</label>
+        <input id="role" className="input" autoComplete="organization-title" maxLength={120} placeholder={t('例: 診断の担当、セキュリティの責任者')} value={form.role} onChange={set('role')} />
+        <label className="label" htmlFor="useCase">{t('使いたいこと（任意）')}</label>
+        <textarea id="useCase" className="textarea" maxLength={2000} placeholder={t('例: IoT 機器の診断の案件と所見を、チームで管理したい')} value={form.useCase} onChange={set('useCase')} />
+        {error && <div className="error">{error}</div>}
+        <button className="btn btn-primary" disabled={busy}>{busy ? t('送っています…') : t('申し込む')}</button>
       </form>
     </AuthLayout>
   );
