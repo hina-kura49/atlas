@@ -243,9 +243,12 @@ const callTool = async (context: Context, name: string, args: Record<string, unk
       const where = await toInput(context, object, (args.where as Record<string, unknown>) ?? {});
       const limit = Math.min(Math.max(Number(args.limit ?? 30) || 30, 1), 100);
       const query = typeof args.query === 'string' ? args.query.trim() : '';
-      const conditions = Object.entries(where).map(([key, value]) =>
-        value === null ? sql`and (data->>${key}) is null` : Array.isArray(value) ? sql`and (data->${key}) @> ${sql.json(value)}` : sql`and (data->>${key}) = ${String(value)}`,
-      );
+      // 条件の断片は 1 つの断片につなぐ（配列のまま埋めると、空のときに値として扱われて SQL が壊れる）
+      const conditions = Object.entries(where)
+        .map(([key, value]) =>
+          value === null ? sql`and (data->>${key}) is null` : Array.isArray(value) ? sql`and (data->${key}) @> ${sql.json(value)}` : sql`and (data->>${key}) = ${String(value)}`,
+        )
+        .reduce((joined, condition) => sql`${joined} ${condition}`, sql``);
       const rows = await sql<RecordRow[]>`
         select id, workspace_id, object_key, number, data, created_by, created_at, updated_at from records
         where workspace_id = ${context.workspaceId} and object_key = ${object.key} and deleted_at is null
