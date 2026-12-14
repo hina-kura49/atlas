@@ -96,7 +96,7 @@ export const RecordDetailPage = () => {
   useEffect(() => setTab('overview'), [recordId]);
   const [comment, setComment] = useState('');
   const [dropping, setDropping] = useState(false);
-  const [creatingTask, setCreatingTask] = useState<Record<string, unknown> | null>(null);
+  const [creating, setCreating] = useState<{ objectKey: string; initial: Record<string, unknown> } | null>(null);
   const detail = useQuery({ queryKey: [workspaceId, 'record', recordId], queryFn: () => api<Detail>(`/w/${workspaceId}/records/${objectKey}/${recordId}`) });
   const timeline = useQuery({
     queryKey: [workspaceId, 'timeline', recordId],
@@ -117,10 +117,25 @@ export const RecordDetailPage = () => {
   const taskObject = objects.find((candidate) => candidate.key === 'task');
   const taskLinkField = taskObject?.fields.find((field) => field.type === 'relation' && field.config.relationObject === object.key);
   const tasks = backlinks.filter((link) => link.objectKey === 'task');
+  // この記録につながる種類（案件なら対象機器・所見）。0 件でも出して、ここから足せるようにする
+  const linksTo = (candidate: ObjectDefinition) => candidate.fields.some((field) => field.type === 'relation' && field.config.relationObject === object.key);
   const otherBacklinks = objects
-    .filter((candidate) => candidate.key !== 'task')
+    .filter((candidate) => candidate.key !== 'task' && candidate.key !== object.key)
     .map((candidate) => ({ object: candidate, records: backlinks.filter((link) => link.objectKey === candidate.key) }))
-    .filter((group) => group.records.length > 0);
+    .filter((group) => group.records.length > 0 || (canEdit && linksTo(group.object)));
+  // ここから足すときの初期値: この記録につなぎ、この記録がつながっている先（案件など）も引き継ぐ
+  const presetFor = (child: ObjectDefinition): Record<string, unknown> => {
+    const initial: Record<string, unknown> = {};
+    for (const field of child.fields) {
+      if (field.type !== 'relation') continue;
+      const target = field.config.relationObject;
+      if (target === object.key) { initial[field.key] = record.id; continue; }
+      const own = object.fields.find((candidate) => candidate.type === 'relation' && candidate.config.relationObject === target);
+      if (own && record.data[own.key]) initial[field.key] = record.data[own.key];
+    }
+    return initial;
+  };
+  const startChild = (child: ObjectDefinition, extra: Record<string, unknown> = {}) => setCreating({ objectKey: child.key, initial: { ...presetFor(child), ...extra } });
   const manualAutomations = (automations.data ?? []).filter((automation) => automation.enabled && automation.trigger.type === 'manual' && automation.trigger.objectKey === object.key);
 
   const save = (data: Record<string, unknown>) => update.mutate({ id: record.id, data }, { onError: (error) => toast.show(error instanceof ApiError ? error.message : t('保存できませんでした')) });
@@ -234,9 +249,14 @@ export const RecordDetailPage = () => {
             <>
               {longFields.map((field) => <LongField key={`${record.id}-${field.key}`} field={field} value={record.data[field.key]} editable={canEdit} onSave={(value) => save({ [field.key]: value })} />)}
               {otherBacklinks.map((group) => (
-                <div key={group.object.key}>
-                  <div className="section-head"><h2>{group.object.labelPlural}</h2><span className="subdued">{group.records.length}</span></div>
-                  <RelatedTable object={group.object} records={group.records} relations={relations} />
+                <div key={group.object.key} data-children={group.object.key}>
+                  <div className="section-head">
+                    <h2>{group.object.labelPlural}</h2><span className="subdued">{group.records.length}</span>
+                    {canEdit && linksTo(group.object) && <div className="actions"><button className="btn" onClick={() => startChild(group.object)}><Plus /> {t('{object}を足す', { object: group.object.labelSingular })}</button></div>}
+                  </div>
+                  {group.records.length
+                    ? <RelatedTable object={group.object} records={group.records} relations={relations} />
+                    : <div className="subdued children-empty">{t('つながった{object}はまだありません', { object: group.object.labelPlural })}</div>}
                 </div>
               ))}
             </>
@@ -282,7 +302,7 @@ export const RecordDetailPage = () => {
             <>
               <div className="section-head" style={{ marginTop: 0 }}>
                 <h2>{t('作業')}</h2>
-                {canEdit && taskLinkField && <div className="actions"><button className="btn" onClick={() => setCreatingTask({ [taskLinkField.key]: record.id, status: 'todo' })}><Plus /> {t('作業を足す')}</button></div>}
+                {canEdit && taskLinkField && <div className="actions"><button className="btn" onClick={() => taskObject && startChild(taskObject, { status: 'todo' })}><Plus /> {t('作業を足す')}</button></div>}
               </div>
               {tasks.length && taskObject ? (
                 object.key === 'project' ? (
@@ -293,7 +313,7 @@ export const RecordDetailPage = () => {
                     groupKey="status"
                     display={{ cardFields: ['id', 'priority', 'assignee', 'finding', 'dueDate'], showEmpty: true }}
                     onOpen={(task) => navigate(path(`/o/task/${task.id}`))}
-                    onCreate={(initial) => setCreatingTask({ ...initial, ...(taskLinkField ? { [taskLinkField.key]: record.id } : {}) })}
+                    onCreate={(initial) => startChild(taskObject, initial)}
                   />
                 ) : (
                   <RelatedTable object={taskObject} records={tasks} relations={relations} />
@@ -340,7 +360,7 @@ export const RecordDetailPage = () => {
           </div>
         </aside>
       </div>
-      {creatingTask && <CreateRecordDialog objectKey="task" initial={creatingTask} onClose={() => setCreatingTask(null)} />}
+      {creating && <CreateRecordDialog objectKey={creating.objectKey} initial={creating.initial} onClose={() => setCreating(null)} />}
       {toast.node}
     </div>
   );

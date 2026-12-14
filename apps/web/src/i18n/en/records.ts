@@ -51,6 +51,8 @@ export default {
   '{name}（MCP）': '{name} (MCP)',
   'AI（{name} の依頼）': 'AI (requested by {name})',
   '作業を足す': 'Add task',
+  '{object}を足す': 'Add {object}',
+  'つながった{object}はまだありません': 'No linked {object} yet',
   'つながった作業はありません': 'No linked tasks',
   '証拠のファイル': 'Evidence files',
   'ダウンロード': 'Download',

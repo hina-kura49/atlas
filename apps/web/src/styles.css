@@ -737,3 +737,5 @@ img.ws-mark { object-fit: cover; }
 .notice-open { padding: 2px 10px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 6px; background: none; color: #fff; font: inherit; font-size: 13px; cursor: pointer; }
 .notice-open:hover { background: rgba(255, 255, 255, .12); }
 .popover:has(> .pill-menu) { padding: 4px; }
+
+.children-empty { font-size: 13px; padding: 6px 0 14px; }
