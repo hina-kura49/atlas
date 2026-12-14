@@ -53,6 +53,7 @@ export default {
   '作業を足す': 'Add task',
   '{object}を足す': 'Add {object}',
   'つながった{object}はまだありません': 'No linked {object} yet',
+  '本文の欄はありません。右の「詳細」で書き足せます': 'No text fields. Use Details on the right.',
   'つながった作業はありません': 'No linked tasks',
   '証拠のファイル': 'Evidence files',
   'ダウンロード': 'Download',
