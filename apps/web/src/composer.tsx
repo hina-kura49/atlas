@@ -178,6 +178,7 @@ export const CreateRecordDialog = ({ objectKey, initial = {}, onClose }: { objec
   const queryClient = useQueryClient();
   const [key, setKey] = useState(objectKey);
   const object = useObject(key);
+  const navigate = useNavigate();
   const [data, setData] = useState<Record<string, unknown>>(() => {
     const start = objects.find((candidate) => candidate.key === objectKey);
     return start ? withDefaults(start, initial) : initial;
@@ -222,7 +223,14 @@ export const CreateRecordDialog = ({ objectKey, initial = {}, onClose }: { objec
     try {
       const created = await api<RecordRow>(`/w/${workspaceId}/records/${object.key}`, { body: { ...data, [object.titleField]: title.trim() } });
       await queryClient.invalidateQueries({ queryKey: [workspaceId] });
-      showNotice(t('{id} を作りました', { id: identifierOf(object, created) }), path(`/o/${object.key}/${created.id}`));
+      const href = path(`/o/${object.key}/${created.id}`);
+      // 案件は作ったらそのまま中に入る（対象機器や所見はその画面から足すので）
+      if (object.key === 'project' && !more) {
+        onClose();
+        navigate(href);
+        return;
+      }
+      showNotice(t('{id} を作りました', { id: identifierOf(object, created) }), href);
       if (more) {
         setData(keepForNext(data, object));
         setError(null);
