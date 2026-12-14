@@ -17,7 +17,7 @@ type Comment = { id: string; authorKind: 'user' | 'ai' | 'automation'; authorUse
 type FileRow = { id: string; name: string; size: number; sha256: string; createdAt: string };
 type Timeline = { events: TimelineEvent[]; comments: Comment[]; files: FileRow[] };
 type Automation = { id: string; name: string; enabled: boolean; trigger: AutomationTrigger };
-type Tab = 'overview' | 'activity' | 'tasks' | 'files';
+type Tab = 'overview' | 'activity' | 'tasks' | 'files' | `children:${string}`;
 
 const formatSize = (size: number) => (size > 1024 * 1024 ? `${(size / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(size / 1024)} KB`);
 
@@ -176,8 +176,10 @@ export const RecordDetailPage = () => {
   ].sort((left, right) => right.at.localeCompare(left.at));
   const tabs: { key: Tab; label: string; count?: number }[] = [
     { key: 'overview', label: t('概要') },
-    { key: 'activity', label: t('動き'), count: timeline.data?.comments.length },
+    // つながる種類ごとにタブを出す（対象機器なら所見、案件なら対象機器・所見）
+    ...otherBacklinks.map((group) => ({ key: `children:${group.object.key}` as const, label: group.object.labelPlural, count: group.records.length })),
     ...(object.key === 'task' ? [] : [{ key: 'tasks' as const, label: t('作業'), count: tasks.length }]),
+    { key: 'activity', label: t('動き'), count: timeline.data?.comments.length },
     { key: 'files', label: t('ファイル'), count: timeline.data?.files.length },
   ];
 
@@ -245,12 +247,11 @@ export const RecordDetailPage = () => {
 
       <div className={`detail-grid ${object.key === 'project' && tab === 'tasks' ? 'wide' : ''}`}>
         <div>
-          {tab === 'overview' && (
-            <>
-              {longFields.map((field) => <LongField key={`${record.id}-${field.key}`} field={field} value={record.data[field.key]} editable={canEdit} onSave={(value) => save({ [field.key]: value })} />)}
-              {otherBacklinks.map((group) => (
+          {tab === 'overview' && longFields.map((field) => <LongField key={`${record.id}-${field.key}`} field={field} value={record.data[field.key]} editable={canEdit} onSave={(value) => save({ [field.key]: value })} />)}
+          {tab === 'overview' && !longFields.length && <div className="subdued children-empty">{t('本文の欄はありません。右の「詳細」で書き足せます')}</div>}
+          {otherBacklinks.filter((group) => tab === `children:${group.object.key}`).map((group) => (
                 <div key={group.object.key} data-children={group.object.key}>
-                  <div className="section-head">
+                  <div className="section-head" style={{ marginTop: 0 }}>
                     <h2>{group.object.labelPlural}</h2><span className="subdued">{group.records.length}</span>
                     {canEdit && linksTo(group.object) && <div className="actions"><button className="btn" onClick={() => startChild(group.object)}><Plus /> {t('{object}を足す', { object: group.object.labelSingular })}</button></div>}
                   </div>
@@ -258,9 +259,7 @@ export const RecordDetailPage = () => {
                     ? <RelatedTable object={group.object} records={group.records} relations={relations} />
                     : <div className="subdued children-empty">{t('つながった{object}はまだありません', { object: group.object.labelPlural })}</div>}
                 </div>
-              ))}
-            </>
-          )}
+          ))}
 
           {tab === 'activity' && (
             <>
