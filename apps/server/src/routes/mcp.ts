@@ -198,7 +198,7 @@ const TOOLS = [
   },
   {
     name: 'delete_record',
-    description: '記録を消す。元に戻せないので、利用者がはっきり頼んだときだけ使う。',
+    description: '記録をゴミ箱に移す（30 日たつと完全に消える。それまでは画面のゴミ箱から戻せる）。利用者がはっきり頼んだときだけ使う。',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
     annotations: { destructiveHint: true },
   },

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 // 記録の変化を「出来事」として残し、自動化・Webhook・タイムラインはすべてこれを読む。
-export const EVENT_TYPES = ['record.created', 'record.updated', 'record.deleted', 'comment.created', 'file.uploaded'] as const;
+export const EVENT_TYPES = ['record.created', 'record.updated', 'record.deleted', 'record.restored', 'comment.created', 'file.uploaded'] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
 export const ACTOR_KINDS = ['user', 'api', 'automation'] as const;

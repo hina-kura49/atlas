@@ -14,6 +14,7 @@ export default {
   '作られたとき': 'is created',
   '変わったとき': 'is updated',
   '消されたとき': 'is deleted',
+  'ゴミ箱から戻されたとき': 'is restored from Trash',
   'コメントが付いたとき': 'gets a comment',
   'ファイルが付いたとき': 'gets a file',
   '{object}が': '{object}',
