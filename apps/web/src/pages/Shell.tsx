@@ -172,7 +172,8 @@ export const Shell = () => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setPaletteOpen((open) => !open);
-      } else if (!typing && !event.metaKey && !event.ctrlKey && event.key === 'c' && !paletteOpen && !creating) {
+      // ほかの画面（作成・確かめ）が開いているときは効かせない
+      } else if (!typing && !event.metaKey && !event.ctrlKey && event.key === 'c' && !paletteOpen && !creating && !document.querySelector('.overlay')) {
         event.preventDefault();
         startCreate();
       }

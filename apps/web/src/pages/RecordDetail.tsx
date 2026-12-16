@@ -38,7 +38,7 @@ const LongField = ({ field, value, editable, onSave }: { field: FieldDefinition;
       <h3>{field.label}</h3>
       {editing ? (
         <div className="stack">
-          <textarea className="textarea mono" autoFocus value={draft} onChange={(event) => setDraft(event.target.value)}
+          <textarea className="textarea mono" autoFocus rows={Math.min(32, Math.max(6, draft.split('\n').length + 2))} value={draft} onChange={(event) => setDraft(event.target.value)}
             onFocus={(event) => { const end = event.currentTarget.value.length; event.currentTarget.setSelectionRange(end, end); }}
             onKeyDown={(event) => {
               if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') save();
