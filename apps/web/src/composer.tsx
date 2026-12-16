@@ -137,7 +137,7 @@ const FieldPill = ({ field, value, onChange }: { field: FieldDefinition; value: 
           : (field.config.options ?? []).map((option) => ({ value: option.value, node: field.key === 'status' || field.key === 'priority' ? <><OptionIcon field={field} value={option.value} /> {option.label}</> : <Badge option={option} /> }));
         return (
           <div className="pill-menu">
-            <button type="button" className="pill-choice muted" onClick={() => { onChange(null); close(); }}>{t('（なし）')}</button>
+            {!choices.some((choice) => choice.value === 'none') && <button type="button" className="pill-choice muted" onClick={() => { onChange(null); close(); }}>{t('（なし）')}</button>}
             {choices.map((choice) => (
               <button type="button" key={choice.value} className={`pill-choice ${choice.value === value ? 'on' : ''}`} onClick={() => { onChange(choice.value); close(); }}>{choice.node}</button>
             ))}
