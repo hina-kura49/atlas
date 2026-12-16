@@ -21,6 +21,7 @@ export default {
   '保存': 'Save',
   'やめる': 'Cancel',
   'Markdown が使えます': 'Markdown supported',
+  '⌘Enter で保存・Esc でやめる。Markdown が使えます': '⌘Enter to save, Esc to cancel. Markdown supported',
   'クリックして書く…': 'Click to write…',
   '{object}を作成': 'created this {object}',
   '{fields}を変更': 'changed {fields}',

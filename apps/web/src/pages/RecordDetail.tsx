@@ -1,7 +1,7 @@
 import { type AutomationTrigger, type FieldDefinition, type ObjectDefinition } from '@bench/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bot, Download, FileText, MessageSquare, Paperclip, Pencil, Play, Plus, Sparkles, Trash2, Workflow } from 'lucide-react';
-import { useEffect, useState, type DragEvent } from 'react';
+import { useEffect, useState, type DragEvent, type MouseEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, ApiError, type RecordRow, type RelationTitle } from '../api';
 import { useObject, useWorkspace } from '../context';
@@ -26,23 +26,32 @@ const LongField = ({ field, value, editable, onSave }: { field: FieldDefinition;
   const [draft, setDraft] = useState('');
   const text = String(value ?? '');
   const start = () => { setDraft(text); setEditing(true); };
+  const save = () => { onSave(draft.trim() ? draft : null); setEditing(false); };
+  // 本文のどこを押しても書き始められる。リンクを押したときと、文字を選んでいるときは除く
+  const startFromClick = (event: MouseEvent) => {
+    if (!editable || (event.target as HTMLElement).closest('a')) return;
+    if (window.getSelection()?.toString()) return;
+    start();
+  };
   return (
     <div className="long-field">
-      <h3>
-        {field.label}
-        {editable && !editing && <button className="btn btn-ghost icon-btn" style={{ height: 22, width: 22 }} onClick={start} title={t('編集')}><Pencil size={12} /></button>}
-      </h3>
+      <h3>{field.label}</h3>
       {editing ? (
         <div className="stack">
-          <textarea className="textarea mono" autoFocus value={draft} onChange={(event) => setDraft(event.target.value)} />
+          <textarea className="textarea mono" autoFocus value={draft} onChange={(event) => setDraft(event.target.value)}
+            onFocus={(event) => { const end = event.currentTarget.value.length; event.currentTarget.setSelectionRange(end, end); }}
+            onKeyDown={(event) => {
+              if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') save();
+              if (event.key === 'Escape') { event.stopPropagation(); setEditing(false); }
+            }} />
           <div className="row">
-            <button className="btn btn-primary" onClick={() => { onSave(draft.trim() ? draft : null); setEditing(false); }}>{t('保存')}</button>
+            <button className="btn btn-primary" onClick={save}>{t('保存')}</button>
             <button className="btn" onClick={() => setEditing(false)}>{t('やめる')}</button>
-            <span className="help">{t('Markdown が使えます')}</span>
+            <span className="help">{t('⌘Enter で保存・Esc でやめる。Markdown が使えます')}</span>
           </div>
         </div>
       ) : (
-        <div className={`markdown ${editable ? 'editable' : ''}`} onClick={() => editable && !text && start()} onDoubleClick={() => editable && start()}>
+        <div className={`markdown ${editable ? 'editable' : ''}`} onClick={startFromClick}>
           {text ? <Md>{text}</Md> : <span className="placeholder">{editable ? t('クリックして書く…') : '—'}</span>}
         </div>
       )}

@@ -198,7 +198,7 @@ kbd { font: 500 11px/16px var(--mono); padding: 0 5px; border-radius: 4px; borde
 .long-field { margin-bottom: 24px; }
 .long-field h3 { font: 600 13px/20px var(--font); color: var(--text-strong); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
 .markdown { line-height: 1.7; color: var(--text); }
-.markdown.editable { cursor: text; border-radius: var(--radius); padding: 4px 8px; margin: 0 -8px; }
+.markdown.editable { cursor: text; border-radius: var(--radius); padding: 6px 8px; margin: 0 -8px; min-height: 48px; }
 .markdown.editable:hover { background: var(--bg-subtle); }
 .markdown p { margin: 0 0 8px; }
 .markdown p:last-child { margin-bottom: 0; }
