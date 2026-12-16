@@ -6,6 +6,7 @@ import { WorkspaceProvider, useMe } from './context';
 import { ApplyPage, InvitePage, LoginPage, SignupPage } from './pages/Auth';
 import { OpsPage } from './pages/Ops';
 import { AutomationsPage } from './pages/Automations';
+import { TrashPage } from './pages/Trash';
 import { HomePage } from './pages/Home';
 import { RecordDetailPage } from './pages/RecordDetail';
 import { RecordListPage } from './pages/RecordList';
@@ -64,6 +65,7 @@ const router = createBrowserRouter([
       { path: 'o/:objectKey', element: <RecordListPage /> },
       { path: 'o/:objectKey/:recordId', element: <RecordDetailPage /> },
       { path: 'automations', element: <AutomationsPage /> },
+      { path: 'trash', element: <TrashPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'account', element: <AccountPage /> },
     ],

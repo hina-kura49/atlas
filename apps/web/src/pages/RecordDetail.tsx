@@ -56,6 +56,8 @@ const describeEvent = (event: TimelineEvent, object: ObjectDefinition): string =
       return t('{object}を作成', { object: object.labelSingular });
     case 'record.updated':
       return t('{fields}を変更', { fields: (event.payload.changed ?? []).map((key) => object.fields.find((field) => field.key === key)?.label ?? key).join(t('・')) });
+    case 'record.restored':
+      return t('ゴミ箱から戻した');
     case 'file.uploaded':
       return t('「{name}」を添付', { name: String(event.payload.name ?? '') });
     default:
@@ -158,7 +160,7 @@ export const RecordDetailPage = () => {
     void refresh();
   };
   const remove = async () => {
-    if (!window.confirm(t('{id} を消しますか？（元に戻せません）', { id: identifierOf(object, record) }))) return;
+    if (!window.confirm(t('{id} をゴミ箱に移しますか？（30 日たつと完全に消えます。それまではゴミ箱から戻せます）', { id: identifierOf(object, record) }))) return;
     await api(`/w/${workspaceId}/records/${object.key}/${record.id}`, { method: 'DELETE' });
     await refresh();
     navigate(path(`/o/${object.key}`));
@@ -231,7 +233,7 @@ export const RecordDetailPage = () => {
               )}
             </Popover>
           )}
-          {canEdit && <button className="btn btn-ghost icon-btn btn-danger" onClick={() => void remove()} title={t('消す')}><Trash2 /></button>}
+          {canEdit && <button className="btn btn-ghost icon-btn btn-danger" onClick={() => void remove()} title={t('ゴミ箱に移す')}><Trash2 /></button>}
         </div>
       </div>
 

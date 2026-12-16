@@ -31,6 +31,7 @@ const EVENT_LABELS: Record<string, string> = {
   'record.created': '作られたとき',
   'record.updated': '変わったとき',
   'record.deleted': '消されたとき',
+  'record.restored': 'ゴミ箱から戻されたとき',
   'comment.created': 'コメントが付いたとき',
   'file.uploaded': 'ファイルが付いたとき',
 };

@@ -1,6 +1,7 @@
 import { galleryRoutes, galleryWorkspaceRoutes } from './routes/gallery.js';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { purgeExpired } from './trash.js';
 import { fileURLToPath } from 'node:url';
 import cookie from '@fastify/cookie';
 import multipart from '@fastify/multipart';
@@ -99,4 +100,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   console.log(`Reflex Atlas サーバー: http://localhost:${env.port}`);
   // 定期のきっかけを 1 分ごとに見る
   setInterval(() => void runDueSchedules().catch((error) => console.error('定期の自動化で失敗', error)), 60_000);
+  // ゴミ箱で期限（30 日）を過ぎた記録を、起動時と 1 時間ごとに完全に消す
+  const sweepTrash = () => void purgeExpired().then((count) => count && console.log(`ゴミ箱から ${count} 件を完全に消しました`)).catch((error) => console.error('ゴミ箱の片付けで失敗', error));
+  sweepTrash();
+  setInterval(sweepTrash, 3_600_000);
 }

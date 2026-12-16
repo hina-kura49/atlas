@@ -14,6 +14,7 @@ import { env } from '../env.js';
 import { emitEvent } from '../events.js';
 import { loadObject, loadObjects } from '../metadata.js';
 import { createRecord, deleteRecord, getRecord, updateRecord, type Actor, type RecordRow } from '../records.js';
+import { listTrash, purgeRecord, restoreRecord } from '../trash.js';
 import { assertUuid, parse } from '../validation.js';
 
 type WorkspaceParams = { workspaceId: string };
@@ -176,6 +177,25 @@ export const recordRoutes = async (app: FastifyInstance): Promise<void> => {
     const current = await getRecord(workspaceId, recordId);
     if (current.objectKey !== request.params.objectKey) throw new HttpError(404, '記録が見つかりません');
     await deleteRecord(workspaceId, recordId, actorOf(request));
+    return { ok: true };
+  });
+
+  // ゴミ箱: 消した記録の一覧・戻す・今すぐ完全に消す（30 日たつと自動で完全に消える）
+  app.get<{ Params: WorkspaceParams }>('/trash', async (request) => {
+    const { workspaceId } = requireRole(request, 'member');
+    return { items: await listTrash(workspaceId) };
+  });
+
+  app.post<{ Params: WorkspaceParams & { recordId: string } }>('/trash/:recordId/restore', async (request) => {
+    const { workspaceId } = requireRole(request, 'member');
+    await restoreRecord(workspaceId, assertUuid(request.params.recordId), actorOf(request));
+    return { ok: true };
+  });
+
+  // 取り返しがつかないので、管理者だけ
+  app.delete<{ Params: WorkspaceParams & { recordId: string } }>('/trash/:recordId', async (request) => {
+    const { workspaceId } = requireRole(request, 'admin');
+    await purgeRecord(workspaceId, assertUuid(request.params.recordId));
     return { ok: true };
   });
 
