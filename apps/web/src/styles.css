@@ -431,7 +431,8 @@ body { font-size: 13px; line-height: 18px; }
 .table-fit td .row { flex-wrap: nowrap; overflow: hidden; }
 
 .multi-values { flex-wrap: wrap; }
-.table-fit .multi-values { flex-wrap: nowrap; }
+.table-fit .multi-values { flex-wrap: nowrap; overflow: hidden; }
+.table-fit .multi-values > * { flex-shrink: 0; }
 .table-fit td a.rel, .table-fit td .tag { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .table-fit td .tag { display: flex; }
 /* ボード: 列を画面の幅に合わせて伸び縮みさせる */

@@ -79,13 +79,17 @@ const RelatedTable = ({ object, records, relations }: { object: ObjectDefinition
   const { path } = useWorkspace();
   const statusField = object.fields.find((field) => field.key === object.groupField);
   const leadField = object.fields.find((field) => field.key === 'severity' || field.key === 'priority');
+  // 機器は型番とファームの版が見分けの決め手なので、表にも出す
+  const extraFields = object.key === 'target' ? object.fields.filter((field) => field.key === 'model' || field.key === 'firmwareVersion') : [];
+  const sorted = [...records].sort((left, right) => left.number - right.number);
   return (
     <table className="table">
       <tbody>
-        {records.map((record) => (
+        {sorted.map((record) => (
           <tr key={record.id} data-record-id={record.id} className="clickable" onClick={() => navigate(path(`/o/${object.key}/${record.id}`))}>
             <td className="id">{identifierOf(object, record)}</td>
             <td className="primary">{titleOf(object, record)}</td>
+            {extraFields.map((field) => <td key={field.key} className={field.key === 'firmwareVersion' ? 'mono subdued' : 'subdued'}>{String(record.data[field.key] ?? '—')}</td>)}
             <td>{leadField && <FieldDisplay field={leadField} value={record.data[leadField.key]} relations={relations} />}</td>
             <td>{statusField && <Badge option={optionOf(statusField.config.options, record.data[statusField.key])} />}</td>
             <td className="subdued" style={{ textAlign: 'right' }}>{shortDate(record.updatedAt)}</td>
@@ -121,6 +125,8 @@ export const RecordDetailPage = () => {
   if (detail.isError) return <div className="page"><Empty image="/reflex/security/scan.svg" title={t('記録が見つかりません')} /></div>;
   if (!detail.data) return null;
   const { record, backlinks, relations } = detail.data;
+  // 機器・所見・作業の画面では、上の道しるべを属する案件にする（案件へ戻りやすく）
+  const parentProject = object.key !== 'project' && typeof record.data.project === 'string' ? relations[record.data.project] : undefined;
   const longFields = object.fields.filter((field) => field.type === 'longText');
   const propFields = object.fields.filter((field) => field.key !== object.titleField && field.type !== 'longText');
   const statusField = object.fields.find((field) => field.key === object.groupField && field.type === 'select' && !isArtField(field));
@@ -197,7 +203,10 @@ export const RecordDetailPage = () => {
   return (
     <div className="page">
       <div className="breadcrumb">
-        <Link to={path(`/o/${object.key}`)}>{object.labelPlural}</Link> / <span className="mono">{identifierOf(object, record)}</span>
+        {parentProject
+          ? <><Link to={path(`/o/project/${parentProject.id}`)}>{parentProject.title}</Link> / </>
+          : <><Link to={path(`/o/${object.key}`)}>{object.labelPlural}</Link> / </>}
+        <span className="mono">{identifierOf(object, record)}</span>
       </div>
       {object.key === 'target' && (
         <div className="device-hero">

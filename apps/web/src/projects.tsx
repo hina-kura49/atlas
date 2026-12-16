@@ -62,7 +62,8 @@ export const ProjectSummary = ({ project }: { project: RecordRow }) => {
   const percent = Math.round(ratio(progress) * 100);
   const start = typeof project.data.startDate === 'string' ? project.data.startDate : null;
   const end = typeof project.data.endDate === 'string' ? project.data.endDate : null;
-  const left = end ? Math.ceil((new Date(`${end}T00:00:00`).getTime() - Date.now()) / 86_400_000) : null;
+  // 完了した案件は期限を過ぎても知らせない
+  const left = end && project.data.status !== 'done' ? Math.ceil((new Date(`${end}T00:00:00`).getTime() - Date.now()) / 86_400_000) : null;
   return (
     <div className="project-summary">
       <div className="project-summary-bar">
