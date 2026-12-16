@@ -710,7 +710,7 @@ img.ws-mark { object-fit: cover; }
 .composer-head .spacer { flex: 1; }
 .composer-close { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--text-muted, #687385); cursor: pointer; }
 .composer-close:hover { background: var(--bg-hover, #f6f8fa); }
-.composer-title { margin: 14px 20px 0; padding: 0; border: 0; outline: 0; background: none; font: 600 20px/1.5 var(--font); color: var(--text-strong, #1a1f36); }
+.composer-title { display: block; width: calc(100% - 40px); margin: 14px 20px 0; padding: 0; border: 0; outline: 0; background: none; resize: none; overflow: hidden; font: 600 20px/1.5 var(--font); color: var(--text-strong, #1a1f36); }
 .composer-title::placeholder, .composer-body::placeholder { color: #a3acba; }
 .composer-body { margin: 6px 20px 0; padding: 0; border: 0; outline: 0; resize: none; background: none; font: 400 14px/1.7 var(--font); color: var(--text, #414552); overflow-y: auto; }
 .composer-art { margin: 12px 20px 0; }

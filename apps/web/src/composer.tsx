@@ -186,7 +186,11 @@ export const CreateRecordDialog = ({ objectKey, initial = {}, onClose }: { objec
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(() => localStorage.getItem('bench.createMore') === '1');
-  const titleRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const submitRef = useRef<() => void>(() => undefined);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const pills = useMemo(() => (object ? pillFieldsOf(object) : []), [object]);
   const body = object ? bodyFieldOf(object) : undefined;
@@ -199,6 +203,30 @@ export const CreateRecordDialog = ({ objectKey, initial = {}, onClose }: { objec
     element.style.height = 'auto';
     element.style.height = `${Math.min(element.scrollHeight, 320)}px`;
   }, [data, body?.key]);
+  // 題名は折り返して全部見えるように、高さを中身に合わせる
+  useEffect(() => {
+    const element = titleRef.current;
+    if (!element) return;
+    element.style.height = 'auto';
+    element.style.height = `${element.scrollHeight}px`;
+  }, [data, key]);
+  // 札のメニューを閉じたあとなど、入力の位置が画面の外に外れても、キーがこの画面に効くようにする。
+  // 外れたまま打つと、ほかの画面の早打ちのキー（C で作る など）が動いてしまうため
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const dialog = dialogRef.current;
+      if (!dialog || dialog.contains(document.activeElement)) return;
+      if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); closeRef.current(); return; }
+      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); event.stopImmediatePropagation(); submitRef.current(); return; }
+      if (!event.metaKey && !event.ctrlKey && !event.altKey && event.key.length === 1) {
+        event.stopImmediatePropagation();
+        const title = titleRef.current;
+        if (title) { title.focus(); title.setSelectionRange(title.value.length, title.value.length); }
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, []);
 
   if (!object) return null;
   const Icon = objectIcon(object);
@@ -245,6 +273,13 @@ export const CreateRecordDialog = ({ objectKey, initial = {}, onClose }: { objec
     }
   };
 
+  submitRef.current = () => void submit();
+  // 札を選んでメニューが閉じたら、題名に戻す（続けて打てるように）
+  const refocus = () => requestAnimationFrame(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.contains(document.activeElement)) titleRef.current?.focus();
+  });
+
   return (
     <div
       className="overlay composer-overlay"
@@ -254,7 +289,7 @@ export const CreateRecordDialog = ({ objectKey, initial = {}, onClose }: { objec
         if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); void submit(); }
       }}
     >
-      <div className="dialog composer" role="dialog" aria-label={t('{object}を作る', { object: object.labelSingular })}>
+      <div ref={dialogRef} onClick={refocus} className="dialog composer" role="dialog" aria-label={t('{object}を作る', { object: object.labelSingular })}>
         <div className="composer-head">
           <span className="composer-ws"><WorkspaceMark workspace={workspace} size={18} /> {workspace?.name}</span>
           <ChevronRight size={14} className="composer-sep" />
@@ -280,13 +315,14 @@ export const CreateRecordDialog = ({ objectKey, initial = {}, onClose }: { objec
           <button type="button" className="composer-close" onClick={onClose} aria-label={t('閉じる')}><X size={16} /></button>
         </div>
 
-        <input
+        <textarea
           ref={titleRef}
           className="composer-title"
+          rows={1}
           autoFocus
           placeholder={t('{object}の題名', { object: object.labelSingular })}
           value={title}
-          onChange={(event) => { set(object.titleField, event.target.value); setError(null); }}
+          onChange={(event) => { set(object.titleField, event.target.value.replace(/\s*\n\s*/g, ' ')); setError(null); }}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey && !event.metaKey && !event.ctrlKey && !event.nativeEvent.isComposing) { event.preventDefault(); void submit(); }
             if (event.key === 'ArrowDown' && body) { event.preventDefault(); bodyRef.current?.focus(); }
