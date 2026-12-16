@@ -172,8 +172,8 @@ const RecordTable = ({ object, records, relations, config, onSort, onOpen }: { o
       <table className="table table-fit">
         <thead>
           <tr>
-            {object.key === 'target' && <th style={{ width: 44 }} />}
-            <th style={{ width: 68 }}>ID</th>
+            {object.key === 'target' && <th style={{ width: 52 }} />}
+            <th style={{ width: 80 }}>ID</th>
             <th className="sortable" onClick={() => onSort(object.titleField)}>{titleField?.label} {sortOf(object.titleField) && (sortOf(object.titleField)!.direction === 'asc' ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}</th>
             {columns.map((field) => (
               <th key={field.key} className="sortable" style={{ width: COLUMN_WIDTH[field.type] ?? 140 }} onClick={() => onSort(field.key)}>
