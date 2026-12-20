@@ -1,5 +1,5 @@
 /* 部品の値は stripe-design の design-system（Stripe Connect Embedded Components UI Toolkit, Stripe, CC BY 4.0 を作り変えたもの）に合わせる。
-   図版の色は Reflex Design（Reflex Hardware Security, CC BY 4.0）。 */
+   図版の色は hwn-design（hina-kura49, CC BY 4.0）。 */
 :root {
   --brand: #533afd;
   --brand-hover: #4434d4;
@@ -438,7 +438,7 @@ body { font-size: 13px; line-height: 18px; }
 /* ボード: 列を画面の幅に合わせて伸び縮みさせる */
 .lb-col { width: auto; flex: 1 1 0; min-width: 190px; max-width: 320px; }
 
-/* グラフ（cve.reflex-hs.jp に合わせる）: 塗りと点線はふわっと出す */
+/* グラフ: 塗りと点線はふわっと出す */
 .chart-area, .chart-fade { animation: chart-fade 0.8s ease-out both; }
 .chart-end { animation: chart-fade 0.3s ease-out 0.8s both; }
 @keyframes chart-fade { from { opacity: 0; } }
@@ -496,7 +496,7 @@ body { font-size: 13px; line-height: 18px; }
 .detail-grid.wide { grid-template-columns: minmax(0, 1fr); }
 .detail-grid.wide > .detail-side { display: none; }
 
-/* パフォーマンス（cve.reflex-hs.jp に合わせる）: 灰色の台に白いカード */
+/* パフォーマンス: 灰色の台に白いカード */
 .dash-filters { display: flex; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin: 12px 0 16px; }
 .dash-pill { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--border-control); border-radius: 999px; background: var(--bg); color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer; }
 .dash-pill:hover { background: var(--bg-subtle); }
@@ -518,7 +518,7 @@ body { font-size: 13px; line-height: 18px; }
 .link-quiet:hover { color: var(--brand); }
 .card .code-block { white-space: pre-wrap; word-break: break-all; }
 
-/* ログイン（Stripe のログイン画面の形。色は Reflex の紫） */
+/* ログイン（Stripe のログイン画面の形。色は紫） */
 .auth-page { position: relative; min-height: 100vh; background: #f6f9fc; overflow: hidden; }
 .auth-stripes { position: absolute; inset: 0 0 auto 0; height: 640px; transform: skewY(-12deg); transform-origin: 0 0; pointer-events: none; }
 .auth-stripes span { position: absolute; height: 44px; }

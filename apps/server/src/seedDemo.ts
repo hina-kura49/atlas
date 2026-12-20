@@ -8,7 +8,7 @@ import { seedHistory, type HistoryContent } from './seedHistory.js';
 // 試しのアカウントを作る共通の流れ。並び・状態・深刻度・日付・つながりは言語で同じにし、文面だけを差し替える。
 // 日本語は seed.ts、英語は seedEn.ts。
 
-export const DEMO_PASSWORD = 'reflex-bench-demo';
+export const DEMO_PASSWORD = 'atlas-demo';
 
 type DeviceContent = { name: string; vendor: string };
 
@@ -43,7 +43,7 @@ export const runDemoSeed = async (content: DemoContent) => {
 
   const { userId, workspaceId } = await sql.begin(async (tx) => {
     const [user] = await tx<{ id: string }[]>`insert into users (email, name, password_hash, locale) values (${EMAIL}, ${'Demo'}, ${await hashPassword(PASSWORD)}, ${content.locale}) returning id`;
-    const [workspace] = await tx<{ id: string }[]>`insert into workspaces (name) values ('Reflex Hardware Security') returning id`;
+    const [workspace] = await tx<{ id: string }[]>`insert into workspaces (name) values ('Demo Lab') returning id`;
     await tx`insert into members (workspace_id, user_id, role) values (${workspace!.id}, ${user!.id}, 'owner')`;
     await seedStandardObjects(tx, workspace!.id);
     return { userId: user!.id, workspaceId: workspace!.id };

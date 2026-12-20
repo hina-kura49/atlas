@@ -39,7 +39,7 @@ export const TrashPage = () => {
           <p className="muted" style={{ marginTop: 4 }}>{t('消した記録は 30 日ここに残り、そのあと完全に消えます。それまでは「戻す」で元に戻せます。')}</p>
         </div>
       </div>
-      {list.isSuccess && items.length === 0 && <Empty image="/reflex/tools/logic-analyzer.svg" title={t('ゴミ箱は空です')} />}
+      {list.isSuccess && items.length === 0 && <Empty image="/art/tools/logic-analyzer.svg" title={t('ゴミ箱は空です')} />}
       {items.length > 0 && (
         <div className="table-wrap">
           <table className="table" data-trash>

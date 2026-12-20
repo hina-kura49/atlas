@@ -5,17 +5,17 @@ import { api, ApiError, type Me } from '../api';
 import { useMe } from '../context';
 import { t } from '../i18n';
 
-// Stripe のログイン画面の形（斜めの色の帯・白いカード・下に別の導線）。色は Reflex の紫
+// Stripe のログイン画面の形（斜めの色の帯・白いカード・下に別の導線）。色は紫
 const AuthLayout = ({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) => (
   <div className="auth-page">
     <div className="auth-stripes" aria-hidden="true">
       <span className="l1" /><span className="l2" /><span className="l3" /><span className="r1" /><span className="r2" /><span className="r3" />
     </div>
     <div className="auth-inner">
-      <Link to="/login" className="auth-brand"><img src="/logo.svg" alt="" /> Reflex Atlas</Link>
+      <Link to="/login" className="auth-brand"><img src="/logo.svg" alt="" /> Atlas</Link>
       <div className="auth-card">{children}</div>
       {footer && <div className="auth-switch">{footer}</div>}
-      <div className="auth-legal">© Reflex Hardware Security</div>
+      <div className="auth-legal">© hina-kura49</div>
     </div>
   </div>
 );
@@ -107,7 +107,7 @@ export const SignupPage = () => {
     return (
       <AuthLayout footer={footer}>
         <h1>{t('いまは申し込み制です')}</h1>
-        <p className="muted">{t('Reflex Atlas は先行して使う方を募集しています。申し込みを確かめたあと、登録のリンクをメールでお送りします。')}</p>
+        <p className="muted">{t('Atlas は先行して使う方を募集しています。申し込みを確かめたあと、登録のリンクをメールでお送りします。')}</p>
         <Link to="/apply" className="btn btn-primary">{t('先行利用を申し込む')}</Link>
       </AuthLayout>
     );
@@ -157,7 +157,7 @@ export const ApplyPage = () => {
   return (
     <AuthLayout footer={footer}>
       <h1>{t('先行利用を申し込む')}</h1>
-      <p className="muted auth-lead">{t('Reflex Atlas は、ハードウェアの脆弱性診断の案件・対象・所見をひとつにまとめる道具です。いまは先行して使う方を募集しています。')}</p>
+      <p className="muted auth-lead">{t('Atlas は、ハードウェアの脆弱性診断の案件・対象・所見をひとつにまとめる道具です。いまは先行して使う方を募集しています。')}</p>
       <form onSubmit={submit}>
         <label className="label" htmlFor="name">{t('お名前')}</label>
         <input id="name" className="input" autoComplete="name" autoFocus required maxLength={80} value={form.name} onChange={set('name')} />

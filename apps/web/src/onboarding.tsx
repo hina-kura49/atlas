@@ -90,11 +90,11 @@ export const WelcomeTour = () => {
   };
   return (
     <div className="overlay" onMouseDown={(event) => event.target === event.currentTarget && later()} onKeyDown={(event) => event.key === 'Escape' && later()}>
-      <div className="dialog tour" role="dialog" aria-label={t('Reflex Atlas へようこそ')}>
+      <div className="dialog tour" role="dialog" aria-label={t('Atlas へようこそ')}>
         <button className="btn btn-ghost icon-btn tour-close" title={t('閉じる')} onClick={later}><X /></button>
-        <div className="tour-art"><img src="/reflex/scenes/hero-firmware-analysis.svg" alt="" /></div>
+        <div className="tour-art"><img src="/art/scenes/hero-firmware-analysis.svg" alt="" /></div>
         <div className="tour-body">
-          <h2>{t('Reflex Atlas へようこそ')}</h2>
+          <h2>{t('Atlas へようこそ')}</h2>
           <p>{t('見本の案件を 1 つ用意して、実際に 4 つの操作を試します。2 分ほどで終わります。見本はあとでまとめて消せます。')}</p>
           <ol className="tour-plan">
             <li>{t('見本の案件を開く')}</li>

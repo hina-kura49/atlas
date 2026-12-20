@@ -12,15 +12,15 @@ export const objectIcon = (object: ObjectDefinition | undefined): LucideIcon => 
 export const identifierOf = (object: ObjectDefinition | undefined, record: Pick<RecordRow, 'number'>): string => `${object?.prefix ?? '?'}-${record.number}`;
 export const titleOf = (object: ObjectDefinition | undefined, record: RecordRow): string => String(record.data[object?.titleField ?? 'name'] ?? '') || t('（無題）');
 
-// reflex-design の図版。種類の値と同じ名前の SVG を出す。
+// hwn-design の図版。種類の値と同じ名前の SVG を出す。
 const DEVICE_ART = new Set(['router', 'ip-camera', 'smart-lock', 'smart-speaker', 'car-ecu', 'ev-charger', 'drone', 'robot-arm', 'medical-device', 'wearable', 'smartphone']);
 export const hasDeviceArt = (value: unknown): boolean => typeof value === 'string' && (DEVICE_ART.has(value) || value === 'pcb');
-export const deviceArt = (kind: unknown): string => (typeof kind === 'string' && DEVICE_ART.has(kind) ? `/reflex/devices/${kind}.svg` : '/reflex/boards/pcb.svg');
+export const deviceArt = (kind: unknown): string => (typeof kind === 'string' && DEVICE_ART.has(kind) ? `/art/devices/${kind}.svg` : '/art/boards/pcb.svg');
 export const OBJECT_ART: Record<string, string> = {
-  project: '/reflex/security/shield-lock.svg',
-  target: '/reflex/devices/router.svg',
-  finding: '/reflex/security/bug.svg',
-  task: '/reflex/tools/logic-analyzer.svg',
+  project: '/art/security/shield-lock.svg',
+  target: '/art/devices/router.svg',
+  finding: '/art/security/bug.svg',
+  task: '/art/tools/logic-analyzer.svg',
 };
 
 export const optionOf = (options: SelectOption[] | undefined, value: unknown): SelectOption | undefined => options?.find((option) => option.value === value);
@@ -29,7 +29,7 @@ export const TONE_COLOR: Record<Tone, string> = { gray: '#a3acba', violet: '#533
 
 export const Badge = ({ option }: { option: SelectOption | undefined }) =>
   option ? (
-    // cve.reflex-hs.jp と同じ色の入れ方: 文字は黒、深刻度と優先度だけしるしを付ける（赤は Critical と至急だけ）
+    // 色の入れ方: 文字は黒、深刻度と優先度だけしるしを付ける（赤は Critical と至急だけ）
     <span className="tag">
       {LEVEL_VALUES.has(option.value) && <PriorityIcon value={option.value} />}
       {option.label}

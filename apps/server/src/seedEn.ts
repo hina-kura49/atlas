@@ -37,7 +37,7 @@ const HISTORY_EN: HistoryContent = {
 };
 
 await runDemoSeed({
-  email: 'demo-en@reflex-bench.local',
+  email: 'demo-en@atlas.local',
   locale: 'en',
   project: {
     name: 'Home Wi-Fi router RX-3000 assessment', client: 'Sample Electric',

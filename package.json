@@ -1,6 +1,7 @@
 {
-  "name": "reflex-bench",
+  "name": "atlas",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.30.2",
   "engines": { "node": ">=26" },

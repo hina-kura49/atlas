@@ -97,7 +97,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   await syncStandardObjects();
   const app = await buildApp();
   await app.listen({ port: env.port, host: env.production ? '0.0.0.0' : '127.0.0.1' });
-  console.log(`Reflex Atlas サーバー: http://localhost:${env.port}`);
+  console.log(`Atlas サーバー: http://localhost:${env.port}`);
   // 定期のきっかけを 1 分ごとに見る
   setInterval(() => void runDueSchedules().catch((error) => console.error('定期の自動化で失敗', error)), 60_000);
   // ゴミ箱で期限（30 日）を過ぎた記録を、起動時と 1 時間ごとに完全に消す

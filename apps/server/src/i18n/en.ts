@@ -86,7 +86,7 @@ export const EN: Dictionary = {
   '公開した自動化': 'Shared automation',
 
   // 先行利用の申し込み
-  'いまは申し込み制です。先行利用を申し込んでください': 'Reflex Atlas is invite-only for now. Please apply for early access.',
+  'いまは申し込み制です。先行利用を申し込んでください': 'Atlas is invite-only for now. Please apply for early access.',
   'チーム・会社の名前を入れてください': 'Enter your team or company name',
   '会社・チームの名前を入れてください': 'Enter your company or team name',
   '登録のリンクが見つからないか、期限が切れています': 'This sign-up link is invalid or has expired',

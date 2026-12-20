@@ -20,5 +20,5 @@ export const env = {
   // 申し込みが来たことを知らせる先
   accessRequestNotify: process.env.ACCESS_REQUEST_NOTIFY ?? '',
   resendApiKey: process.env.RESEND_API_KEY ?? '',
-  mailFrom: process.env.MAIL_FROM ?? 'Reflex Atlas <atlas@reflex-hs.jp>',
+  mailFrom: process.env.MAIL_FROM ?? 'Atlas <atlas@example.com>',
 };

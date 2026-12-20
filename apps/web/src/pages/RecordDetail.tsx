@@ -122,7 +122,7 @@ export const RecordDetailPage = () => {
   const refresh = () => queryClient.invalidateQueries({ queryKey: [workspaceId] });
 
   if (!object) return <div className="page">{t('見つかりません')}</div>;
-  if (detail.isError) return <div className="page"><Empty image="/reflex/security/scan.svg" title={t('記録が見つかりません')} /></div>;
+  if (detail.isError) return <div className="page"><Empty image="/art/security/scan.svg" title={t('記録が見つかりません')} /></div>;
   if (!detail.data) return null;
   const { record, backlinks, relations } = detail.data;
   // 機器・所見・作業の画面では、上の道しるべを属する案件にする（案件へ戻りやすく）
@@ -337,7 +337,7 @@ export const RecordDetailPage = () => {
                 ) : (
                   <RelatedTable object={taskObject} records={tasks} relations={relations} />
                 )
-              ) : <Empty image="/reflex/tools/logic-analyzer.svg" title={t('つながった作業はありません')} />}
+              ) : <Empty image="/art/tools/logic-analyzer.svg" title={t('つながった作業はありません')} />}
             </>
           )}
 
