@@ -74,7 +74,7 @@ export default {
   '保存': 'Save',
   '設定': 'Settings',
   'データの形': 'Data model',
-  '図版: Reflex Design（Reflex Hardware Security, CC BY 4.0）。画面の部品の値: Stripe の UI Toolkit を作り変えたもの（CC BY 4.0）。': 'Illustrations: Reflex Design (Reflex Hardware Security, CC BY 4.0). UI component values: adapted from Stripe’s UI Toolkit (CC BY 4.0).',
+  '図版: hwn-design（hina-kura49, CC BY 4.0）。画面の部品の値: Stripe の UI Toolkit を作り変えたもの（CC BY 4.0）。': 'Illustrations: hwn-design (hina-kura49, CC BY 4.0). UI component values: adapted from Stripe’s UI Toolkit (CC BY 4.0).',
 
   // アカウント
   '画像を変えられませんでした': 'Couldn’t change the image',

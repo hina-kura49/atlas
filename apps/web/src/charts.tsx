@@ -28,7 +28,7 @@ const niceMax = (value: number) => {
 
 export const formatNumber = (value: number) => new Intl.NumberFormat(locale(), { notation: value >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(value);
 
-// 1 本目（今の期間）は下を薄く塗って終わりに点、2 本目からは点線（cve.reflex-hs.jp のグラフに合わせる）
+// 1 本目（今の期間）は下を薄く塗って終わりに点、2 本目からは点線
 type LineSeries = { name: string; values: (number | null)[]; color: string };
 
 export const LineChart = ({ labels, series, height = 160, formatLabel = (label) => label, endLabel }: { labels: string[]; series: LineSeries[]; height?: number; formatLabel?: (label: string) => string; endLabel?: (value: number) => string }) => {

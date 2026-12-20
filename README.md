@@ -2,7 +2,7 @@
   <img src="apps/web/public/logo.svg" width="72" height="72" alt="">
 </p>
 
-<h1 align="center">Reflex Atlas</h1>
+<h1 align="center">Atlas</h1>
 
 <p align="center">
   ハードウェアセキュリティ診断のチームのための、案件管理の SaaS。<br>
@@ -29,15 +29,15 @@
 必要なもの: Node 26 以上・pnpm・Docker
 
 ```sh
-docker run -d --name reflex-bench-db -e POSTGRES_USER=bench -e POSTGRES_PASSWORD=bench -e POSTGRES_DB=bench \
-  -p 127.0.0.1:55433:5432 -v reflex-bench-db-data:/var/lib/postgresql/data postgres:16
+docker run -d --name atlas-db -e POSTGRES_USER=bench -e POSTGRES_PASSWORD=bench -e POSTGRES_DB=bench \
+  -p 127.0.0.1:55433:5432 -v atlas-db-data:/var/lib/postgresql/data postgres:16
 cp .env.example .env
 pnpm install
 pnpm db:seed     # 試しのデータ。過去 3 か月の流れも入る
 pnpm dev         # サーバー :4100 と画面 :4173
 ```
 
-http://localhost:4173 を開き、試しのアカウント `demo@reflex-bench.local` / `reflex-bench-demo` でログインする（手元の開発用だけ）。
+http://localhost:4173 を開き、試しのアカウント `demo@atlas.local` / `atlas-demo` でログインする（手元の開発用だけ）。
 
 | コマンド | 中身 |
 | --- | --- |
@@ -52,7 +52,7 @@ http://localhost:4173 を開き、試しのアカウント `demo@reflex-bench.lo
 設定の「MCP」で鍵を作ると、各 CLI へのつなぎ方がコマンドで出る。たとえば:
 
 ```sh
-<CLI> mcp add --transport http reflex-atlas http://localhost:4173/api/mcp --header "Authorization: Bearer rbm_..."
+<CLI> mcp add --transport http atlas http://localhost:4173/api/mcp --header "Authorization: Bearer rbm_..."
 ```
 
 つないだら「PRJ-1 の High の所見を見て、作業に分けて自分に割り当てて」のように頼める。
@@ -84,6 +84,6 @@ docs/
 
 ## 権利
 
-- コード: 未定（公開の形に合わせて決める）
-- 図版（`apps/web/public/reflex/`）: [Reflex Design](https://github.com/reflex-hs/reflex-design)（Reflex Hardware Security, CC BY 4.0）
+- コード: [MIT](LICENSE)
+- 図版（`apps/web/public/art/`）: [hwn-design](https://github.com/hina-kura49/hwn-design)（hina-kura49, CC BY 4.0）
 - そのほかの素材と参考にしたもの: [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md)

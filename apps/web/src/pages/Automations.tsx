@@ -455,7 +455,7 @@ const PublishDialog = ({ automation, onClose }: { automation: Automation; onClos
       <label className="label">{t('説明')}</label>
       <textarea className="textarea" maxLength={500} style={{ minHeight: 80 }} value={description} onChange={(event) => setDescription(event.target.value)} placeholder={t('何が起きたら、何をするのか。どんなときに便利か。')} />
       <ul className="gal-notes">
-        <li>{t('Reflex Atlas を使う世界中の人に、あなたの名前（{name}）・題・説明・自動化の中身が見えます。メールアドレスとワークスペースは出ません。', { name: me.user.name })}</li>
+        <li>{t('Atlas を使う世界中の人に、あなたの名前（{name}）・題・説明・自動化の中身が見えます。メールアドレスとワークスペースは出ません。', { name: me.user.name })}</li>
         {sends && <li>{t('Webhook の送り先の URL は抜いて公開します。使う人が自分の送り先を入れます。')}</li>}
         <li>{t('記録の中身（所見や作業）は載りません。中身の文に、依頼元の名前などの秘密を書いていないか確かめてください。')}</li>
       </ul>
@@ -529,7 +529,7 @@ const CommunityGallery = ({ existing, onCustomize }: { existing: string[]; onCus
     <section className="tpl gal">
       <div className="tpl-head">
         <h2>{t('みんなの自動化')}</h2>
-        <span className="muted" style={{ fontSize: 13 }}>{t('世界中の Reflex Atlas の使い手が公開した自動化です。')}</span>
+        <span className="muted" style={{ fontSize: 13 }}>{t('世界中の Atlas の使い手が公開した自動化です。')}</span>
       </div>
       <div className="gal-bar">
         <label className="gal-search"><Search size={14} /><input value={q} onChange={(event) => setQ(event.target.value)} placeholder={t('題や説明で探す')} /></label>
@@ -626,14 +626,14 @@ export const AutomationsPage = () => {
         <div className="actions">{isAdmin && <button className="btn btn-primary" onClick={() => setEditing(true)}><Plus /> {t('自動化を作る')}</button>}</div>
       </div>
       <div className="banner">
-        <img src="/reflex/scenes/hero-iot-to-cloud.svg" alt="" />
+        <img src="/art/scenes/hero-iot-to-cloud.svg" alt="" />
         <div>
           <h2>{t('きっかけ → 条件 → すること')}</h2>
           <p className="muted">{t('記録の出来事・手での実行・定期・外からの Webhook をきっかけに、項目の変更・記録の作成・コメント・Webhook を順に行います。自動化は作った人の権限で動きます。')}</p>
         </div>
       </div>
       {automations.data?.length === 0 ? (
-        isAdmin ? null : <Empty image="/reflex/tools/jumper-wires.svg" title={t('自動化はまだありません')} />
+        isAdmin ? null : <Empty image="/art/tools/jumper-wires.svg" title={t('自動化はまだありません')} />
       ) : (
         <table className="table">
           <thead>

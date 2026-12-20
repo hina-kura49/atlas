@@ -140,7 +140,7 @@ const WorkspaceSwitcher = () => {
           <form id="new-workspace" onSubmit={create}>
             <p className="muted" style={{ marginBottom: 12 }}>{t('チームや会社、お客さんごとに分けて使えます。案件・所見・メンバー・自動化は、ワークスペースごとに別々です。')}</p>
             <label className="label" htmlFor="workspace-name">{t('名前')}</label>
-            <input id="workspace-name" className="input" autoFocus maxLength={80} placeholder={t('例: Reflex 診断チーム')} value={name} onChange={(event) => setName(event.target.value)} />
+            <input id="workspace-name" className="input" autoFocus maxLength={80} placeholder={t('例: 診断チーム')} value={name} onChange={(event) => setName(event.target.value)} />
             {error && <div className="error" style={{ marginTop: 10 }}>{error}</div>}
           </form>
         </Dialog>
@@ -194,7 +194,7 @@ export const Shell = () => {
         <aside className="sidebar">
           <div className="brand-row">
             <img src="/logo.svg" alt="" width={26} height={26} />
-            <span>Reflex Atlas</span>
+            <span>Atlas</span>
           </div>
           <WorkspaceSwitcher />
           <NavLink end to={path('')} className="nav-item"><House /> {t('ホーム')}</NavLink>

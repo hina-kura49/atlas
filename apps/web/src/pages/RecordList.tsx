@@ -471,7 +471,7 @@ export const RecordListPage = () => {
       </div>
 
       {records.data && list.length === 0 ? (
-        <Empty image={search || config.filters.length ? '/reflex/security/scan.svg' : OBJECT_ART[object.key] ?? '/reflex/boards/pcb.svg'} title={search || config.filters.length ? t('当てはまるものがありません') : t('{object}はまだありません', { object: object.labelSingular })}>
+        <Empty image={search || config.filters.length ? '/art/security/scan.svg' : OBJECT_ART[object.key] ?? '/art/boards/pcb.svg'} title={search || config.filters.length ? t('当てはまるものがありません') : t('{object}はまだありません', { object: object.labelSingular })}>
           {!search && !config.filters.length && canEdit && <button className="btn btn-primary" onClick={() => setCreating({})}><Plus /> {t('最初の{object}を作る', { object: object.labelSingular })}</button>}
         </Empty>
       ) : type === 'board' && groupKey ? (

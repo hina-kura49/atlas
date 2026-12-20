@@ -73,7 +73,7 @@ export const safePost = async (raw: string, body: string, headers: Record<string
   const response = await fetch(url, {
     method: 'POST',
     body,
-    headers: { 'content-type': 'application/json', 'user-agent': 'ReflexAtlas-Webhook/1', ...headers },
+    headers: { 'content-type': 'application/json', 'user-agent': 'Atlas-Webhook/1', ...headers },
     redirect: 'manual',
     dispatcher: guardedAgent,
     signal: AbortSignal.timeout(10_000),

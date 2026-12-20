@@ -69,7 +69,7 @@ export const PRIORITY_OPTIONS = [
   option('none', 'なし', 'gray'),
 ];
 
-// 図版は reflex-design の svg/devices と svg/boards の名前に合わせる
+// 図版は hwn-design の svg/devices と svg/boards の名前に合わせる
 export const DEVICE_KIND_OPTIONS = [
   option('router', 'ルーター', 'violet'),
   option('ip-camera', 'IP カメラ', 'violet'),

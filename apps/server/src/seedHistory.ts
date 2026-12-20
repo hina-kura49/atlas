@@ -135,7 +135,7 @@ export const seedHistory = async (workspaceId: string, userId: string, content: 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [workspace] = await sql<{ workspaceId: string; userId: string }[]>`
     select m.workspace_id, m.user_id from members m join users u on u.id = m.user_id
-    where u.email = 'demo@reflex-bench.local' and m.role = 'owner' limit 1`;
+    where u.email = 'demo@atlas.local' and m.role = 'owner' limit 1`;
   if (!workspace) console.log('試しのワークスペースがありません。先に pnpm db:seed を動かしてください');
   else {
     console.log((await seedHistory(workspace.workspaceId, workspace.userId)) ? '過去 3 か月の流れを足しました' : '過去の流れは既に入っています');

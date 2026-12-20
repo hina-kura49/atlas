@@ -73,7 +73,7 @@ export default {
   '新しく': 'New',
 
   // はじめの案内
-  'Reflex Atlas へようこそ': 'Welcome to Reflex Atlas',
+  'Atlas へようこそ': 'Welcome to Atlas',
   '見本の案件を 1 つ用意して、実際に 4 つの操作を試します。2 分ほどで終わります。見本はあとでまとめて消せます。':
     'We will set up one sample engagement so you can try 4 actions for real. It takes about 2 minutes, and you can remove the sample all at once afterwards.',
   '見本の案件を開く': 'Open the sample engagement',

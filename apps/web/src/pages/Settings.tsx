@@ -213,7 +213,7 @@ const Mcp = () => {
   const create = useMutation({ mutationFn: () => api<{ token: string }>(`/w/${workspaceId}/mcp-tokens`, { body: { name } }), onSuccess: (result) => { setCreated(result.token); void refresh(); } });
   const remove = useMutation({ mutationFn: (id: string) => api(`/w/${workspaceId}/mcp-tokens/${id}`, { method: 'DELETE' }), onSuccess: refresh });
   const url = `${window.location.origin}/api/mcp`;
-  const serverName = `reflex-atlas-${workspace.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'workspace'}`;
+  const serverName = `atlas-${workspace.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'workspace'}`;
   const key = created ?? t('<鍵>');
   const commands = [
     { label: 'Claude Code', text: `claude mcp add --transport http ${serverName} ${url} --header "Authorization: Bearer ${key}"` },
@@ -346,7 +346,7 @@ export const SettingsPage = () => {
         </>
       )}
       <p className="help">
-        {t('図版: Reflex Design（Reflex Hardware Security, CC BY 4.0）。画面の部品の値: Stripe の UI Toolkit を作り変えたもの（CC BY 4.0）。')}
+        {t('図版: hwn-design（hina-kura49, CC BY 4.0）。画面の部品の値: Stripe の UI Toolkit を作り変えたもの（CC BY 4.0）。')}
       </p>
     </div>
   );

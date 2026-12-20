@@ -29,7 +29,7 @@ const hourLabel = (hour: string) => `${hour}:00`;
 const cumulative = (values: number[]) => values.reduce<number[]>((sums, value, index) => [...sums, (sums[index - 1] ?? 0) + value], []);
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-// 1 つの指標のカード（cve.reflex-hs.jp の「パフォーマンス」のカードの形）。表で見るに切り替えられる
+// 1 つの指標のカード。表で見るに切り替えられる
 const MetricCard = ({ title, hint, pair, data, compare, to, upIsGood = true }: { title: string; hint: string; pair: Pair; data: Dashboard; compare: boolean; to: string; upIsGood?: boolean }) => {
   const { path } = useWorkspace();
   const navigate = useNavigate();
@@ -340,14 +340,14 @@ export const HomePage = () => {
       {findingObject && findings.data?.records.length ? (
         <MiniTable object={findingObject} records={findings.data.records.slice(0, 8)} relations={findings.data.relations} columns={['severity', 'status', 'project']} />
       ) : (
-        <Empty image="/reflex/security/shield-lock.svg" title={t('対応中の Critical・High はありません')} />
+        <Empty image="/art/security/shield-lock.svg" title={t('対応中の Critical・High はありません')} />
       )}
 
       <div className="section-head" style={{ marginTop: 48 }}><h2>{t('自分の作業')}</h2></div>
       {taskObject && tasks.data?.records.length ? (
         <MiniTable object={taskObject} records={tasks.data.records} relations={tasks.data.relations} columns={['priority', 'status', 'dueDate']} />
       ) : (
-        <Empty image="/reflex/tools/logic-analyzer.svg" title={t('手元の作業はありません')} />
+        <Empty image="/art/tools/logic-analyzer.svg" title={t('手元の作業はありません')} />
       )}
     </div>
   );

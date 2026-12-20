@@ -4,7 +4,7 @@ import { HISTORY_JA } from './seedHistory.js';
 // 開発用の試しのデータ。何度流しても、同じメールアドレスの人がいれば何もしない。
 // 英語の画面用は seedEn.ts（pnpm db:seed:en）。
 await runDemoSeed({
-  email: 'demo@reflex-bench.local',
+  email: 'demo@atlas.local',
   locale: null,
   project: {
     name: '家庭用 Wi-Fi ルーター RX-3000 診断', client: 'サンプル電機',

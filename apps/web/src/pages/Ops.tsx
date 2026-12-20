@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { api } from '../api';
 import { fullDate } from '../ui';
 
-// 運営の画面（Reflex の中の人だけ）。先行利用の申し込みを見て、承認すると登録のリンクを出す。
+// 運営の画面（運営の人だけ）。先行利用の申し込みを見て、承認すると登録のリンクを出す。
 // メールは自動では送らず、ここで出した文を運営のアドレスから送る
 type AccessRequest = {
   id: string; name: string; email: string; company: string; role: string; useCase: string; lang: 'ja' | 'en';
@@ -22,12 +22,12 @@ const STATUS: Record<AccessRequest['status'], { label: string; tone: string }> =
 const messageOf = (approved: Approved): { subject: string; body: string } =>
   approved.lang === 'en'
     ? {
-        subject: 'Your Reflex Atlas early access',
-        body: `Hi ${approved.name},\n\nThank you for applying for early access to Reflex Atlas. You can create your workspace from the link below (valid for ${approved.expiresInDays} days, single use):\n\n${approved.url}\n\nIf you have any questions or feedback, just reply to this email.\n\nReflex Hardware Security`,
+        subject: 'Your Atlas early access',
+        body: `Hi ${approved.name},\n\nThank you for applying for early access to Atlas. You can create your workspace from the link below (valid for ${approved.expiresInDays} days, single use):\n\n${approved.url}\n\nIf you have any questions or feedback, just reply to this email.\n\nAtlas`,
       }
     : {
-        subject: 'Reflex Atlas 先行利用のご案内',
-        body: `${approved.name} 様\n\nReflex Atlas の先行利用にお申し込みいただき、ありがとうございます。\n下のリンクから、ワークスペースを作ってお使いいただけます（${approved.expiresInDays} 日間・1 回だけ有効です）。\n\n${approved.url}\n\nご不明な点やご意見があれば、このメールにそのまま返信してください。\n\nReflex Hardware Security`,
+        subject: 'Atlas 先行利用のご案内',
+        body: `${approved.name} 様\n\nAtlas の先行利用にお申し込みいただき、ありがとうございます。\n下のリンクから、ワークスペースを作ってお使いいただけます（${approved.expiresInDays} 日間・1 回だけ有効です）。\n\n${approved.url}\n\nご不明な点やご意見があれば、このメールにそのまま返信してください。\n\nAtlas`,
       };
 
 export const OpsPage = () => {

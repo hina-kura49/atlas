@@ -49,7 +49,7 @@ export const accessRoutes = async (app: FastifyInstance): Promise<void> => {
       void sendMail({
         to: env.accessRequestNotify,
         replyTo: body.email,
-        subject: `[Reflex Atlas] 先行利用の申し込み: ${body.company} / ${body.name}`,
+        subject: `[Atlas] 先行利用の申し込み: ${body.company} / ${body.name}`,
         text: [
           `お名前: ${body.name}`,
           `メールアドレス: ${body.email}`,
